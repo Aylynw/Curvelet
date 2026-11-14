@@ -34,7 +34,7 @@ npm ci
 npm run dev
 ```
 
-That opens the web app at http://localhost:5173. The first run copies Pyodide into `packages/cas/pyodide-dist` and downloads the SymPy wheels once, checked against their published hashes.
+That opens the web app at http://curvelet.uwux.dev. The first run copies Pyodide into `packages/cas/pyodide-dist` and downloads the SymPy wheels once, checked against their published hashes.
 
 ```bash
 npm test
