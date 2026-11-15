@@ -6,7 +6,7 @@ The problems are new ones written in the style of the CSAT (수능) and its mock
 
 ## The problem pack
 
-`npm run problems:pack` makes `problems/dist/curvelet-problems.zip`: one set per unit (대수, 미적분Ⅰ, 미적분Ⅱ, 확률과 통계, 기하) with the hand-written problems of that unit from `bank.json` and, for every template of the unit at the basic, advanced and exam levels, 20 problems with fixed numbers (about 1,600 in all). Open the zip as it is with **Open a set file** in the Study tab; it replaces the set in use, and **Use the built-in set** goes back. `node scripts/problem-pack.mjs 40` makes 40 per template.
+`npm run problems:pack` makes `problems/dist/curvelet-problems.zip`: one set per unit (대수, 미적분Ⅰ, 미적분Ⅱ, 확률과 통계, 기하) with the hand-written problems of that unit from `bank.json` and, for every template of the unit at the basic, advanced and exam levels, 20 problems with fixed numbers (about 1,600 in all). Open the zip as it is with **Open a set file** in the Study tab; it replaces the set in use, and **Use the built-in set** goes back. **Add from a file** adds a set's or a pack's problems to the set in use instead; a problem with the same `id` replaces the old one. The set in use is kept on the device (IndexedDB), so a big pack stays after the app restarts. `node scripts/problem-pack.mjs 40` makes 40 per template.
 
 ## Format
 

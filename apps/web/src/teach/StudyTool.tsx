@@ -1,6 +1,6 @@
 import type { EvalSettings, SymbolicResolver } from '@math/engine';
 import { useEffect, useReducer, useRef, useState } from 'react';
-import { bankState, downloadBank, onBank, openBankFile, resetBank } from '../learn/bank';
+import { bankState, downloadBank, onBank, openBankFile, resetBank, type BankResult } from '../learn/bank';
 import type { Lang } from '../i18n';
 import { Practice } from '../learn/Practice';
 import type { IntegralAsk } from '../learn/StepsView';
@@ -121,7 +121,15 @@ function BankControl({ learn, lang, onNotice }: { learn: LearnStrings; lang: Lan
   const [busy, setBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const { bank, source } = bankState();
-  const done = (r: { count: number; skipped: number }) => onNotice(learn.bankLoaded(r.count, r.skipped));
+  const done = (r: BankResult) => {
+    const text = r.added !== undefined ? learn.bankAdded(r.added, r.count, r.skipped) : learn.bankLoaded(r.count, r.skipped);
+    onNotice(r.kept ? text : `${text}. ${learn.bankNotKept}`);
+  };
+  const mode = useRef<'replace' | 'add'>('replace');
+  const pick = (m: 'replace' | 'add') => {
+    mode.current = m;
+    fileRef.current?.click();
+  };
 
   const download = async () => {
     setBusy(true);
@@ -136,7 +144,7 @@ function BankControl({ learn, lang, onNotice }: { learn: LearnStrings; lang: Lan
   const open = async (file: File | undefined) => {
     if (!file) return;
     try {
-      done(await openBankFile(file));
+      done(await openBankFile(file, mode.current));
     } catch {
       onNotice(learn.bankBadFile);
     }
@@ -150,11 +158,14 @@ function BankControl({ learn, lang, onNotice }: { learn: LearnStrings; lang: Lan
       <button type="button" className="btn btn--small btn--quiet" onClick={download} disabled={busy}>
         {busy ? learn.bankLoading : learn.bankDownload}
       </button>
-      <button type="button" className="btn btn--small btn--quiet" onClick={() => fileRef.current?.click()}>
+      <button type="button" className="btn btn--small btn--quiet" onClick={() => pick('replace')}>
         {learn.bankFile}
       </button>
+      <button type="button" className="btn btn--small btn--quiet" title={learn.bankAddHint} onClick={() => pick('add')}>
+        {learn.bankAdd}
+      </button>
       {source !== 'bundled' && (
-        <button type="button" className="btn btn--small btn--quiet" onClick={() => done(resetBank())}>
+        <button type="button" className="btn btn--small btn--quiet" onClick={async () => done(await resetBank())}>
           {learn.bankReset}
         </button>
       )}
