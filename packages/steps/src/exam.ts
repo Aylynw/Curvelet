@@ -71,6 +71,11 @@ export function gcdInt(a: number, b: number): number {
 }
 export const m = (tex: string) => `$$${tex}$$`;
 
+/** one of several ways to ask about the same idea, so a template is not one problem with new numbers */
+export const forms = (r: Rng, list: (() => ExamMade)[]): ExamMade => r.pick(list)();
+/** working that reads the same in both languages: the English lines end with a full stop */
+export const same = (...lines: string[]) => ({ en: lines.map((l) => `${l}.`), ko: lines });
+
 export const EXAM_TEMPLATES: Record<string, ExamTemplate> = {
   // ---------------- 수학Ⅰ
   'exam-exponent': {

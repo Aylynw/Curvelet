@@ -4,7 +4,7 @@
  * harder short-answer problems do, and picks its numbers so the answer is
  * a whole number.
  */
-import { frac, gcdInt, m, minus, type ExamTemplate } from './exam';
+import { forms, frac, gcdInt, m, minus, type ExamTemplate } from './exam';
 
 const C = (n: number, k: number): number => {
   if (k < 0 || k > n) return 0;
@@ -193,20 +193,58 @@ export const FOUR_POINT: Record<string, ExamTemplate> = {
     points: 4,
     make: (r) => {
       const n = r.int(4, 6);
-      const c = r.int(2, n - 1);
-      // f(1) ≤ f(2) = c ≤ f(3) ≤ f(4): c ways before, H(n − c + 1, 2) after
-      const value = c * C(n - c + 2, 2);
-      return {
-        prompt: {
-          en: `How many functions ${m(`f : \\{1, 2, 3, 4\\} \\to \\{${Array.from({ length: n }, (_, k) => k + 1).join(', ')}\\}`)} have ${m('f(1) \\le f(2) \\le f(3) \\le f(4)')} and ${m(`f(2) = ${c}`)}?`,
-          ko: `두 집합 ${m('X = \\{1, 2, 3, 4\\}')}, ${m(`Y = \\{${Array.from({ length: n }, (_, k) => k + 1).join(', ')}\\}`)}에 대하여 ${m('f(1) \\le f(2) \\le f(3) \\le f(4)')}, ${m(`f(2) = ${c}`)}를 만족시키는 함수 ${m('f : X \\to Y')}의 개수는?`,
+      const Y = `\\{${Array.from({ length: n }, (_, k) => k + 1).join(', ')}\\}`;
+      const sets = { en: `How many functions ${m(`f : \\{1, 2, 3, 4\\} \\to ${Y}`)} have`, ko: `두 집합 ${m('X = \\{1, 2, 3, 4\\}')}, ${m(`Y = ${Y}`)}에 대하여` };
+      return forms(r, [
+        () => {
+          const c = r.int(2, n - 1);
+          // f(1) ≤ f(2) = c ≤ f(3) ≤ f(4): c ways before, H(n − c + 1, 2) after
+          const value = c * C(n - c + 2, 2);
+          return {
+            prompt: {
+              en: `${sets.en} ${m('f(1) \\le f(2) \\le f(3) \\le f(4)')} and ${m(`f(2) = ${c}`)}?`,
+              ko: `${sets.ko} ${m('f(1) \\le f(2) \\le f(3) \\le f(4)')}, ${m(`f(2) = ${c}`)}를 만족시키는 함수 ${m('f : X \\to Y')}의 개수는?`,
+            },
+            value,
+            solution: {
+              en: [`${m(`f(1) \\le ${c}`)}: ${m(String(c))} choices.`, `${m(`${c} \\le f(3) \\le f(4) \\le ${n}`)}: ${m(`{}_{${n - c + 1}}\\mathrm{H}_{2} = {}_{${n - c + 2}}\\mathrm{C}_{2} = ${C(n - c + 2, 2)}`)}.`, `${m(`${c} \\times ${C(n - c + 2, 2)} = ${value}`)}.`],
+              ko: [`${m(`f(1) \\le ${c}`)}인 경우 ${m(String(c))}가지`, `${m(`${c} \\le f(3) \\le f(4) \\le ${n}`)}인 경우 ${m(`{}_{${n - c + 1}}\\mathrm{H}_{2} = {}_{${n - c + 2}}\\mathrm{C}_{2} = ${C(n - c + 2, 2)}`)}가지`, `${m(`${c} \\times ${C(n - c + 2, 2)} = ${value}`)}`],
+            },
+          };
         },
-        value,
-        solution: {
-          en: [`${m(`f(1) \\le ${c}`)}: ${m(String(c))} choices.`, `${m(`${c} \\le f(3) \\le f(4) \\le ${n}`)}: ${m(`{}_{${n - c + 1}}\\mathrm{H}_{2} = {}_{${n - c + 2}}\\mathrm{C}_{2} = ${C(n - c + 2, 2)}`)}.`, `${m(`${c} \\times ${C(n - c + 2, 2)} = ${value}`)}.`],
-          ko: [`${m(`f(1) \\le ${c}`)}인 경우 ${m(String(c))}가지`, `${m(`${c} \\le f(3) \\le f(4) \\le ${n}`)}인 경우 ${m(`{}_{${n - c + 1}}\\mathrm{H}_{2} = {}_{${n - c + 2}}\\mathrm{C}_{2} = ${C(n - c + 2, 2)}`)}가지`, `${m(`${c} \\times ${C(n - c + 2, 2)} = ${value}`)}`],
+        () => {
+          const c = r.int(2, n - 2);
+          // f(1) < f(2) = c < f(3) < f(4): c − 1 ways before, C(n − c, 2) after
+          const value = (c - 1) * C(n - c, 2);
+          return {
+            prompt: {
+              en: `${sets.en} ${m('f(1) < f(2) < f(3) < f(4)')} and ${m(`f(2) = ${c}`)}?`,
+              ko: `${sets.ko} ${m('f(1) < f(2) < f(3) < f(4)')}, ${m(`f(2) = ${c}`)}를 만족시키는 함수 ${m('f : X \\to Y')}의 개수는?`,
+            },
+            value,
+            solution: {
+              en: [`${m(`f(1) < ${c}`)}: ${m(String(c - 1))} choices.`, `${m('f(3) < f(4)')} from the ${m(String(n - c))} numbers above ${m(String(c))}: ${m(`{}_{${n - c}}\\mathrm{C}_{2} = ${C(n - c, 2)}`)}.`, `${m(`${c - 1} \\times ${C(n - c, 2)} = ${value}`)}.`],
+              ko: [`${m(`f(1) < ${c}`)}인 경우 ${m(String(c - 1))}가지`, `${m(String(c))}보다 큰 ${m(String(n - c))}개의 수 중에서 ${m('f(3), f(4)')}를 정하는 경우 ${m(`{}_{${n - c}}\\mathrm{C}_{2} = ${C(n - c, 2)}`)}가지`, `${m(`${c - 1} \\times ${C(n - c, 2)} = ${value}`)}`],
+            },
+          };
         },
-      };
+        () => {
+          const c = r.int(2, n);
+          // f(1) ≤ f(2) ≤ f(3) ≤ f(4) = c: three values from 1..c with repetition
+          const value = C(c + 2, 3);
+          return {
+            prompt: {
+              en: `${sets.en} ${m('f(1) \\le f(2) \\le f(3) \\le f(4)')} and ${m(`f(4) = ${c}`)}?`,
+              ko: `${sets.ko} ${m('f(1) \\le f(2) \\le f(3) \\le f(4)')}, ${m(`f(4) = ${c}`)}를 만족시키는 함수 ${m('f : X \\to Y')}의 개수는?`,
+            },
+            value,
+            solution: {
+              en: [`${m(`f(1) \\le f(2) \\le f(3) \\le ${c}`)}: three of ${m(`1, 2, \\ldots, ${c}`)} with repetition, in order.`, `${m(`{}_{${c}}\\mathrm{H}_{3} = {}_{${c + 2}}\\mathrm{C}_{3} = ${value}`)}.`],
+              ko: [`${m(`f(1) \\le f(2) \\le f(3) \\le ${c}`)}이므로 ${m(`1, 2, \\ldots, ${c}`)} 중에서 중복을 허락하여 ${m('3')}개를 택하면 된다.`, `${m(`{}_{${c}}\\mathrm{H}_{3} = {}_{${c + 2}}\\mathrm{C}_{3} = ${value}`)}`],
+            },
+          };
+        },
+      ]);
     },
   },
   'exam-st-sample-mean': {
@@ -217,18 +255,54 @@ export const FOUR_POINT: Record<string, ExamTemplate> = {
         const a = r.int(2, 6);
         const n = r.pick([2, 4, 8] as const);
         if ((a * a) % (2 * n) !== 0) continue;
-        const value = (a * a) / (2 * n) + a * a;
-        return {
-          prompt: {
-            en: `A population has ${m(`\\mathrm{P}(X = 0) = \\frac{1}{4}`)}, ${m(`\\mathrm{P}(X = ${a}) = \\frac{1}{2}`)}, ${m(`\\mathrm{P}(X = ${2 * a}) = \\frac{1}{4}`)}. ${m('\\overline{X}')} is the mean of a random sample of size ${m(String(n))}. Find ${m('\\mathrm{E}(\\overline{X}^{2})')}.`,
-            ko: `모집단의 확률변수 ${m('X')}가 ${m(`\\mathrm{P}(X = 0) = \\frac{1}{4}`)}, ${m(`\\mathrm{P}(X = ${a}) = \\frac{1}{2}`)}, ${m(`\\mathrm{P}(X = ${2 * a}) = \\frac{1}{4}`)}이다. 이 모집단에서 크기가 ${m(String(n))}인 표본을 임의추출하여 구한 표본평균을 ${m('\\overline{X}')}라 할 때, ${m('\\mathrm{E}(\\overline{X}^{2})')}의 값은?`,
-          },
-          value,
-          solution: {
-            en: [`${m(`\\mathrm{E}(X) = ${a}`)}, ${m(`\\mathrm{V}(X) = \\frac{1}{4}(${a})^{2} \\times 2 = ${(a * a) / 2}`)}.`, `${m(`\\mathrm{E}(\\overline{X}) = ${a}`)}, ${m(`\\mathrm{V}(\\overline{X}) = \\frac{${(a * a) / 2}}{${n}} = ${(a * a) / (2 * n)}`)}.`, `${m(`\\mathrm{E}(\\overline{X}^{2}) = \\mathrm{V}(\\overline{X}) + \\{\\mathrm{E}(\\overline{X})\\}^{2} = ${value}`)}.`],
-            ko: [`${m(`\\mathrm{E}(X) = ${a}`)}, ${m(`\\mathrm{V}(X) = \\frac{1}{4}(${a})^{2} \\times 2 = ${(a * a) / 2}`)}`, `${m(`\\mathrm{E}(\\overline{X}) = ${a}`)}, ${m(`\\mathrm{V}(\\overline{X}) = \\frac{${(a * a) / 2}}{${n}} = ${(a * a) / (2 * n)}`)}`, `${m(`\\mathrm{E}(\\overline{X}^{2}) = \\mathrm{V}(\\overline{X}) + \\{\\mathrm{E}(\\overline{X})\\}^{2} = ${value}`)}`],
-          },
+        const V = (a * a) / 2;
+        const Vm = V / n;
+        const pop = {
+          en: `A population has ${m(`\\mathrm{P}(X = 0) = \\frac{1}{4}`)}, ${m(`\\mathrm{P}(X = ${a}) = \\frac{1}{2}`)}, ${m(`\\mathrm{P}(X = ${2 * a}) = \\frac{1}{4}`)}.`,
+          ko: `모집단의 확률변수 ${m('X')}가 ${m(`\\mathrm{P}(X = 0) = \\frac{1}{4}`)}, ${m(`\\mathrm{P}(X = ${a}) = \\frac{1}{2}`)}, ${m(`\\mathrm{P}(X = ${2 * a}) = \\frac{1}{4}`)}이다.`,
         };
+        const moments = { en: `${m(`\\mathrm{E}(X) = ${a}`)}, ${m(`\\mathrm{V}(X) = \\frac{1}{4}(${a})^{2} \\times 2 = ${V}`)}.`, ko: `${m(`\\mathrm{E}(X) = ${a}`)}, ${m(`\\mathrm{V}(X) = \\frac{1}{4}(${a})^{2} \\times 2 = ${V}`)}` };
+        return forms(r, [
+          () => {
+            const value = Vm + a * a;
+            return {
+              prompt: {
+                en: `${pop.en} ${m('\\overline{X}')} is the mean of a random sample of size ${m(String(n))}. Find ${m('\\mathrm{E}(\\overline{X}^{2})')}.`,
+                ko: `${pop.ko} 이 모집단에서 크기가 ${m(String(n))}인 표본을 임의추출하여 구한 표본평균을 ${m('\\overline{X}')}라 할 때, ${m('\\mathrm{E}(\\overline{X}^{2})')}의 값은?`,
+              },
+              value,
+              solution: {
+                en: [moments.en, `${m(`\\mathrm{E}(\\overline{X}) = ${a}`)}, ${m(`\\mathrm{V}(\\overline{X}) = \\frac{${V}}{${n}} = ${Vm}`)}.`, `${m(`\\mathrm{E}(\\overline{X}^{2}) = \\mathrm{V}(\\overline{X}) + \\{\\mathrm{E}(\\overline{X})\\}^{2} = ${value}`)}.`],
+                ko: [moments.ko, `${m(`\\mathrm{E}(\\overline{X}) = ${a}`)}, ${m(`\\mathrm{V}(\\overline{X}) = \\frac{${V}}{${n}} = ${Vm}`)}`, `${m(`\\mathrm{E}(\\overline{X}^{2}) = \\mathrm{V}(\\overline{X}) + \\{\\mathrm{E}(\\overline{X})\\}^{2} = ${value}`)}`],
+              },
+            };
+          },
+          () => {
+            const value = a + Vm;
+            return {
+              prompt: {
+                en: `${pop.en} ${m('\\overline{X}')} is the mean of a random sample of size ${m(String(n))}. Find ${m('\\mathrm{E}(\\overline{X}) + \\mathrm{V}(\\overline{X})')}.`,
+                ko: `${pop.ko} 이 모집단에서 크기가 ${m(String(n))}인 표본을 임의추출하여 구한 표본평균을 ${m('\\overline{X}')}라 할 때, ${m('\\mathrm{E}(\\overline{X}) + \\mathrm{V}(\\overline{X})')}의 값은?`,
+              },
+              value,
+              solution: {
+                en: [moments.en, `${m(`\\mathrm{E}(\\overline{X}) = ${a}`)}, ${m(`\\mathrm{V}(\\overline{X}) = \\frac{${V}}{${n}} = ${Vm}`)}.`, `The sum is ${m(String(value))}.`],
+                ko: [moments.ko, `${m(`\\mathrm{E}(\\overline{X}) = ${a}`)}, ${m(`\\mathrm{V}(\\overline{X}) = \\frac{${V}}{${n}} = ${Vm}`)}`, `따라서 ${m(String(value))}`],
+              },
+            };
+          },
+          () => ({
+            prompt: {
+              en: `${pop.en} ${m('\\overline{X}')} is the mean of a random sample of size ${m('n')}, and ${m(`\\mathrm{V}(\\overline{X}) = ${Vm}`)}. Find ${m('n')}.`,
+              ko: `${pop.ko} 이 모집단에서 크기가 ${m('n')}인 표본을 임의추출하여 구한 표본평균 ${m('\\overline{X}')}에 대하여 ${m(`\\mathrm{V}(\\overline{X}) = ${Vm}`)}일 때, ${m('n')}의 값은?`,
+            },
+            value: n,
+            solution: {
+              en: [moments.en, `${m(`\\mathrm{V}(\\overline{X}) = \\frac{${V}}{n} = ${Vm}`)}, so ${m(`n = ${n}`)}.`],
+              ko: [moments.ko, `${m(`\\mathrm{V}(\\overline{X}) = \\frac{${V}}{n} = ${Vm}`)}이므로 ${m(`n = ${n}`)}`],
+            },
+          }),
+        ]);
       }
     },
   },
@@ -237,22 +311,48 @@ export const FOUR_POINT: Record<string, ExamTemplate> = {
     points: 4,
     make: (r) => {
       const [w, b] = [r.int(3, 6), r.int(2, 5)];
-      const draw = 3;
-      // more white than black among 3: 2 or 3 white
-      const good = C(w, 2) * C(b, 1) + C(w, 3);
-      const all = C(w + b, draw);
-      const { q, p } = coprime(good, all);
-      return {
-        prompt: {
-          en: `A bag holds ${m(String(w))} white and ${m(String(b))} black balls. Three are drawn at once. The probability that there are more white than black among them is ${m('\\frac{q}{p}')}. ${pq.en}`,
-          ko: `흰 공 ${m(String(w))}개와 검은 공 ${m(String(b))}개가 들어 있는 주머니에서 임의로 ${m('3')}개의 공을 동시에 꺼낼 때, 꺼낸 흰 공의 개수가 검은 공의 개수보다 많을 확률은 ${m('\\frac{q}{p}')}이다. ${m('p + q')}의 값은? ${pq.ko}`,
-        },
-        value: p + q,
-        solution: {
-          en: [`More white means 2 or 3 white: ${m(`{}_{${w}}\\mathrm{C}_{2} \\times {}_{${b}}\\mathrm{C}_{1} + {}_{${w}}\\mathrm{C}_{3} = ${good}`)}.`, `Out of ${m(`{}_{${w + b}}\\mathrm{C}_{3} = ${all}`)}: ${m(`\\frac{${good}}{${all}} = ${frac(good, all)}`)}, so ${m(`p + q = ${p + q}`)}.`],
-          ko: [`흰 공이 2개 또는 3개인 경우: ${m(`{}_{${w}}\\mathrm{C}_{2} \\times {}_{${b}}\\mathrm{C}_{1} + {}_{${w}}\\mathrm{C}_{3} = ${good}`)}`, `전체 ${m(`{}_{${w + b}}\\mathrm{C}_{3} = ${all}`)}가지이므로 ${m(`\\frac{${good}}{${all}} = ${frac(good, all)}`)}, ${m(`p + q = ${p + q}`)}`],
-        },
+      const all = C(w + b, 3);
+      const bag = {
+        en: `A bag holds ${m(String(w))} white and ${m(String(b))} black balls. Three are drawn at once.`,
+        ko: `흰 공 ${m(String(w))}개와 검은 공 ${m(String(b))}개가 들어 있는 주머니에서 임의로 ${m('3')}개의 공을 동시에 꺼낼 때,`,
       };
+      const ask = (good: number, en: string, ko: string, workEn: string, workKo: string) => {
+        const { q, p } = coprime(good, all);
+        return {
+          prompt: { en: `${bag.en} The probability that ${en} is ${m('\\frac{q}{p}')}. ${pq.en}`, ko: `${bag.ko} ${ko} 확률은 ${m('\\frac{q}{p}')}이다. ${m('p + q')}의 값은? ${pq.ko}` },
+          value: p + q,
+          solution: {
+            en: [`${workEn}: ${m(String(good))} of ${m(`{}_{${w + b}}\\mathrm{C}_{3} = ${all}`)}.`, `${m(`\\frac{${good}}{${all}} = ${frac(good, all)}`)}, so ${m(`p + q = ${p + q}`)}.`],
+            ko: [`${workKo}: 전체 ${m(`{}_{${w + b}}\\mathrm{C}_{3} = ${all}`)}가지 중 ${m(String(good))}가지`, `${m(`\\frac{${good}}{${all}} = ${frac(good, all)}`)}이므로 ${m(`p + q = ${p + q}`)}`],
+          },
+        };
+      };
+      return forms(r, [
+        () =>
+          ask(
+            C(w, 2) * C(b, 1) + C(w, 3),
+            'there are more white than black among them',
+            '꺼낸 흰 공의 개수가 검은 공의 개수보다 많을',
+            `2 or 3 white: ${m(`{}_{${w}}\\mathrm{C}_{2} \\times {}_{${b}}\\mathrm{C}_{1} + {}_{${w}}\\mathrm{C}_{3}`)}`,
+            `흰 공이 2개 또는 3개인 경우 ${m(`{}_{${w}}\\mathrm{C}_{2} \\times {}_{${b}}\\mathrm{C}_{1} + {}_{${w}}\\mathrm{C}_{3}`)}`,
+          ),
+        () =>
+          ask(
+            C(w, 2) * C(b, 1),
+            'exactly two of them are white',
+            '흰 공이 정확히 2개 나올',
+            `${m(`{}_{${w}}\\mathrm{C}_{2} \\times {}_{${b}}\\mathrm{C}_{1}`)}`,
+            `${m(`{}_{${w}}\\mathrm{C}_{2} \\times {}_{${b}}\\mathrm{C}_{1}`)}`,
+          ),
+        () =>
+          ask(
+            all - C(w, 3),
+            'at least one of them is black',
+            '검은 공이 적어도 한 개 나올',
+            `Everything but three white: ${m(`{}_{${w + b}}\\mathrm{C}_{3} - {}_{${w}}\\mathrm{C}_{3}`)}`,
+            `여사건은 모두 흰 공인 경우이므로 ${m(`{}_{${w + b}}\\mathrm{C}_{3} - {}_{${w}}\\mathrm{C}_{3}`)}`,
+          ),
+      ]);
     },
   },
 
@@ -262,18 +362,45 @@ export const FOUR_POINT: Record<string, ExamTemplate> = {
     points: 4,
     make: (r) => {
       const [b, c, a] = r.pick([[4, 3, 5], [3, 4, 5], [8, 6, 10], [6, 8, 10], [12, 5, 13], [5, 12, 13]] as const);
-      const value = 2 * a * a;
-      return {
-        prompt: {
-          en: `${m('\\mathrm{F}, \\mathrm{F}\'')} are the foci of ${m(`\\frac{x^{2}}{${a * a}} + \\frac{y^{2}}{${b * b}} = 1`)}. For ${m('\\mathrm{P}')} on the ellipse, find the least value of ${m("\\overline{\\mathrm{PF}}^{2} + \\overline{\\mathrm{PF}'}^{2}")}.`,
-          ko: `타원 ${m(`\\frac{x^{2}}{${a * a}} + \\frac{y^{2}}{${b * b}} = 1`)}의 두 초점을 ${m("\\mathrm{F}, \\mathrm{F}'")}이라 하자. 이 타원 위의 점 ${m('\\mathrm{P}')}에 대하여 ${m("\\overline{\\mathrm{PF}}^{2} + \\overline{\\mathrm{PF}'}^{2}")}의 최솟값은?`,
-        },
-        value,
-        solution: {
-          en: [`${m(`\\overline{\\mathrm{PF}} + \\overline{\\mathrm{PF}'} = ${2 * a}`)}, so ${m(`\\overline{\\mathrm{PF}}^{2} + \\overline{\\mathrm{PF}'}^{2} = ${4 * a * a} - 2\\,\\overline{\\mathrm{PF}} \\times \\overline{\\mathrm{PF}'}`)}.`, `The product is largest, ${m(`${a}^{2} = ${a * a}`)}, when ${m(`\\overline{\\mathrm{PF}} = \\overline{\\mathrm{PF}'} = ${a}`)} (P on the y-axis).`, `Least value ${m(`${4 * a * a} - ${2 * a * a} = ${value}`)}.`],
-          ko: [`${m(`\\overline{\\mathrm{PF}} + \\overline{\\mathrm{PF}'} = ${2 * a}`)}이므로 ${m(`\\overline{\\mathrm{PF}}^{2} + \\overline{\\mathrm{PF}'}^{2} = ${4 * a * a} - 2\\,\\overline{\\mathrm{PF}} \\times \\overline{\\mathrm{PF}'}`)}`, `산술평균과 기하평균의 관계에 의하여 곱은 ${m(`\\overline{\\mathrm{PF}} = \\overline{\\mathrm{PF}'} = ${a}`)}일 때 최대 ${m(String(a * a))}`, `최솟값은 ${m(`${4 * a * a} - ${2 * a * a} = ${value}`)}`],
-        },
+      const setup = {
+        en: `${m("\\mathrm{F}, \\mathrm{F}'")} are the foci of ${m(`\\frac{x^{2}}{${a * a}} + \\frac{y^{2}}{${b * b}} = 1`)}. For ${m('\\mathrm{P}')} on the ellipse, find`,
+        ko: `타원 ${m(`\\frac{x^{2}}{${a * a}} + \\frac{y^{2}}{${b * b}} = 1`)}의 두 초점을 ${m("\\mathrm{F}, \\mathrm{F}'")}이라 하자. 이 타원 위의 점 ${m('\\mathrm{P}')}에 대하여`,
       };
+      const sum = { en: `${m(`\\overline{\\mathrm{PF}} + \\overline{\\mathrm{PF}'} = ${2 * a}`)}`, ko: `${m(`\\overline{\\mathrm{PF}} + \\overline{\\mathrm{PF}'} = ${2 * a}`)}` };
+      const squares = `\\overline{\\mathrm{PF}}^{2} + \\overline{\\mathrm{PF}'}^{2}`;
+      const identity = `${squares} = ${4 * a * a} - 2\\,\\overline{\\mathrm{PF}} \\times \\overline{\\mathrm{PF}'}`;
+      return forms(r, [
+        () => {
+          const value = 2 * a * a;
+          return {
+            prompt: { en: `${setup.en} the least value of ${m(squares)}.`, ko: `${setup.ko} ${m(squares)}의 최솟값은?` },
+            value,
+            solution: {
+              en: [`${sum.en}, so ${m(identity)}.`, `The product is largest, ${m(`${a}^{2} = ${a * a}`)}, when ${m(`\\overline{\\mathrm{PF}} = \\overline{\\mathrm{PF}'} = ${a}`)} (P on the y-axis).`, `Least value ${m(`${4 * a * a} - ${2 * a * a} = ${value}`)}.`],
+              ko: [`${sum.ko}이므로 ${m(identity)}`, `산술평균과 기하평균의 관계에 의하여 곱은 ${m(`\\overline{\\mathrm{PF}} = \\overline{\\mathrm{PF}'} = ${a}`)}일 때 최대 ${m(String(a * a))}`, `최솟값은 ${m(`${4 * a * a} - ${2 * a * a} = ${value}`)}`],
+            },
+          };
+        },
+        () => ({
+          prompt: { en: `${setup.en} the greatest value of ${m("\\overline{\\mathrm{PF}} \\times \\overline{\\mathrm{PF}'}")}.`, ko: `${setup.ko} ${m("\\overline{\\mathrm{PF}} \\times \\overline{\\mathrm{PF}'}")}의 최댓값은?` },
+          value: a * a,
+          solution: {
+            en: [`${sum.en}.`, `By the AM–GM inequality the product is at most ${m(`\\left(\\frac{${2 * a}}{2}\\right)^{2} = ${a * a}`)}, reached at ${m(`\\overline{\\mathrm{PF}} = \\overline{\\mathrm{PF}'} = ${a}`)}.`],
+            ko: [sum.ko, `산술평균과 기하평균의 관계에 의하여 곱의 최댓값은 ${m(`\\left(\\frac{${2 * a}}{2}\\right)^{2} = ${a * a}`)} (${m(`\\overline{\\mathrm{PF}} = \\overline{\\mathrm{PF}'} = ${a}`)}일 때)`],
+          },
+        }),
+        () => {
+          const value = 2 * a * a + 2 * c * c;
+          return {
+            prompt: { en: `${setup.en} the greatest value of ${m(squares)}.`, ko: `${setup.ko} ${m(squares)}의 최댓값은?` },
+            value,
+            solution: {
+              en: [`${sum.en}, so ${m(identity)}.`, `${m(`c^{2} = ${a * a} - ${b * b}`)} gives ${m(`c = ${c}`)}; the product is least at a vertex on the x-axis: ${m(`(${a} + ${c})(${a} - ${c}) = ${a * a - c * c}`)}.`, `Greatest value ${m(`${4 * a * a} - ${2 * (a * a - c * c)} = ${value}`)}.`],
+              ko: [`${sum.ko}이므로 ${m(identity)}`, `${m(`c^{2} = ${a * a} - ${b * b}`)}에서 ${m(`c = ${c}`)}이고, 곱은 점 ${m('\\mathrm{P}')}가 장축의 끝점일 때 최소 ${m(`(${a} + ${c})(${a} - ${c}) = ${a * a - c * c}`)}`, `최댓값은 ${m(`${4 * a * a} - ${2 * (a * a - c * c)} = ${value}`)}`],
+            },
+          };
+        },
+      ]);
     },
   },
   'exam-geo-dot-max': {
@@ -282,19 +409,54 @@ export const FOUR_POINT: Record<string, ExamTemplate> = {
     make: (r) => {
       for (;;) {
         const [d, c, rad] = [r.int(1, 5), r.int(1, 6), r.int(1, 5)];
-        const value = (c + rad) ** 2 - d * d;
-        if (value <= 0) continue;
-        return {
-          prompt: {
-            en: `${m(`\\mathrm{A}(-${d}, 0)`)}, ${m(`\\mathrm{B}(${d}, 0)`)}, and ${m('\\mathrm{P}')} moves on the circle ${m(`x^{2} + (${minus('y', c)})^{2} = ${rad * rad}`)}. Find the greatest value of ${m('\\overrightarrow{\\mathrm{PA}} \\cdot \\overrightarrow{\\mathrm{PB}}')}.`,
-            ko: `좌표평면 위의 두 점 ${m(`\\mathrm{A}(-${d}, 0)`)}, ${m(`\\mathrm{B}(${d}, 0)`)}과 원 ${m(`x^{2} + (${minus('y', c)})^{2} = ${rad * rad}`)} 위를 움직이는 점 ${m('\\mathrm{P}')}에 대하여 ${m('\\overrightarrow{\\mathrm{PA}} \\cdot \\overrightarrow{\\mathrm{PB}}')}의 최댓값은?`,
-          },
-          value,
-          solution: {
-            en: [`With ${m('\\mathrm{O}')} the midpoint of AB: ${m('\\overrightarrow{\\mathrm{PA}} \\cdot \\overrightarrow{\\mathrm{PB}} = |\\overrightarrow{\\mathrm{PO}}|^{2} - |\\overrightarrow{\\mathrm{OA}}|^{2}')} ${m(`= |\\overrightarrow{\\mathrm{PO}}|^{2} - ${d * d}`)}.`, `${m('|\\overrightarrow{\\mathrm{PO}}|')} is at most ${m(`${c} + ${rad} = ${c + rad}`)} (the centre ${m(`(0, ${c})`)} is ${m(String(c))} from O).`, `Greatest value ${m(`${(c + rad) ** 2} - ${d * d} = ${value}`)}.`],
-            ko: [`선분 AB의 중점은 원점 ${m('\\mathrm{O}')}이므로 ${m('\\overrightarrow{\\mathrm{PA}} \\cdot \\overrightarrow{\\mathrm{PB}} = |\\overrightarrow{\\mathrm{PO}}|^{2} - |\\overrightarrow{\\mathrm{OA}}|^{2}')} ${m(`= |\\overrightarrow{\\mathrm{PO}}|^{2} - ${d * d}`)}`, `원의 중심 ${m(`(0, ${c})`)}와 원점 사이의 거리가 ${m(String(c))}이므로 ${m('|\\overrightarrow{\\mathrm{PO}}|')}의 최댓값은 ${m(`${c} + ${rad} = ${c + rad}`)}`, `최댓값은 ${m(`${(c + rad) ** 2} - ${d * d} = ${value}`)}`],
-          },
+        const far = c + rad;
+        const near = Math.abs(c - rad);
+        if (far * far - d * d <= 0) continue;
+        const setup = {
+          en: `${m(`\\mathrm{A}(-${d}, 0)`)}, ${m(`\\mathrm{B}(${d}, 0)`)}, and ${m('\\mathrm{P}')} moves on the circle ${m(`x^{2} + (${minus('y', c)})^{2} = ${rad * rad}`)}. Find`,
+          ko: `좌표평면 위의 두 점 ${m(`\\mathrm{A}(-${d}, 0)`)}, ${m(`\\mathrm{B}(${d}, 0)`)}과 원 ${m(`x^{2} + (${minus('y', c)})^{2} = ${rad * rad}`)} 위를 움직이는 점 ${m('\\mathrm{P}')}에 대하여`,
         };
+        const mid = {
+          en: `With ${m('\\mathrm{O}')} the midpoint of AB: ${m('\\overrightarrow{\\mathrm{PA}} \\cdot \\overrightarrow{\\mathrm{PB}} = |\\overrightarrow{\\mathrm{PO}}|^{2} - |\\overrightarrow{\\mathrm{OA}}|^{2}')} ${m(`= |\\overrightarrow{\\mathrm{PO}}|^{2} - ${d * d}`)}.`,
+          ko: `선분 AB의 중점은 원점 ${m('\\mathrm{O}')}이므로 ${m('\\overrightarrow{\\mathrm{PA}} \\cdot \\overrightarrow{\\mathrm{PB}} = |\\overrightarrow{\\mathrm{PO}}|^{2} - |\\overrightarrow{\\mathrm{OA}}|^{2}')} ${m(`= |\\overrightarrow{\\mathrm{PO}}|^{2} - ${d * d}`)}`,
+        };
+        const dot = '\\overrightarrow{\\mathrm{PA}} \\cdot \\overrightarrow{\\mathrm{PB}}';
+        return forms(r, [
+          () => {
+            const value = far * far - d * d;
+            return {
+              prompt: { en: `${setup.en} the greatest value of ${m(dot)}.`, ko: `${setup.ko} ${m(dot)}의 최댓값은?` },
+              value,
+              solution: {
+                en: [mid.en, `${m('|\\overrightarrow{\\mathrm{PO}}|')} is at most ${m(`${c} + ${rad} = ${far}`)} (the centre ${m(`(0, ${c})`)} is ${m(String(c))} from O).`, `Greatest value ${m(`${far * far} - ${d * d} = ${value}`)}.`],
+                ko: [mid.ko, `원의 중심 ${m(`(0, ${c})`)}와 원점 사이의 거리가 ${m(String(c))}이므로 ${m('|\\overrightarrow{\\mathrm{PO}}|')}의 최댓값은 ${m(`${c} + ${rad} = ${far}`)}`, `최댓값은 ${m(`${far * far} - ${d * d} = ${value}`)}`],
+              },
+            };
+          },
+          () => {
+            const value = near * near - d * d;
+            return {
+              prompt: { en: `${setup.en} the least value of ${m(dot)}.`, ko: `${setup.ko} ${m(dot)}의 최솟값은?` },
+              value,
+              solution: {
+                en: [mid.en, `${m('|\\overrightarrow{\\mathrm{PO}}|')} is at least ${m(`|${c} - ${rad}| = ${near}`)} (the centre ${m(`(0, ${c})`)} is ${m(String(c))} from O).`, `Least value ${m(`${near * near} - ${d * d} = ${value}`)}.`],
+                ko: [mid.ko, `원의 중심 ${m(`(0, ${c})`)}와 원점 사이의 거리가 ${m(String(c))}이므로 ${m('|\\overrightarrow{\\mathrm{PO}}|')}의 최솟값은 ${m(`|${c} - ${rad}| = ${near}`)}`, `최솟값은 ${m(`${near * near} - ${d * d} = ${value}`)}`],
+              },
+            };
+          },
+          () => {
+            const value = 2 * far * far + 2 * d * d;
+            const sq = '|\\overrightarrow{\\mathrm{PA}}|^{2} + |\\overrightarrow{\\mathrm{PB}}|^{2}';
+            return {
+              prompt: { en: `${setup.en} the greatest value of ${m(sq)}.`, ko: `${setup.ko} ${m(sq)}의 최댓값은?` },
+              value,
+              solution: {
+                en: [`With ${m('\\mathrm{O}')} the midpoint of AB: ${m(`${sq} = 2|\\overrightarrow{\\mathrm{PO}}|^{2} + 2|\\overrightarrow{\\mathrm{OA}}|^{2} = 2|\\overrightarrow{\\mathrm{PO}}|^{2} + ${2 * d * d}`)}.`, `${m('|\\overrightarrow{\\mathrm{PO}}|')} is at most ${m(`${c} + ${rad} = ${far}`)}.`, `Greatest value ${m(`2 \\times ${far * far} + ${2 * d * d} = ${value}`)}.`],
+                ko: [`선분 AB의 중점은 원점 ${m('\\mathrm{O}')}이므로 ${m(`${sq} = 2|\\overrightarrow{\\mathrm{PO}}|^{2} + 2|\\overrightarrow{\\mathrm{OA}}|^{2} = 2|\\overrightarrow{\\mathrm{PO}}|^{2} + ${2 * d * d}`)}`, `${m('|\\overrightarrow{\\mathrm{PO}}|')}의 최댓값은 ${m(`${c} + ${rad} = ${far}`)}`, `최댓값은 ${m(`2 \\times ${far * far} + ${2 * d * d} = ${value}`)}`],
+              },
+            };
+          },
+        ]);
       }
     },
   },
@@ -306,18 +468,43 @@ export const FOUR_POINT: Record<string, ExamTemplate> = {
       const p = slope === 1 ? r.int(1, 6) : 4 * r.int(1, 3);
       // a chord through the focus with slope m: x1 + x2 = 2p + 4p/m², length = x1 + x2 + 2p
       const sum = 2 * p + (4 * p) / (slope * slope);
-      const value = sum + 2 * p;
-      return {
-        prompt: {
-          en: `A line through the focus ${m('\\mathrm{F}')} of ${m(`y^{2} = ${4 * p}x`)} with slope ${m(String(slope))} meets the parabola at ${m('\\mathrm{A}, \\mathrm{B}')}. Find ${m('\\overline{\\mathrm{AB}}')}.`,
-          ko: `포물선 ${m(`y^{2} = ${4 * p}x`)}의 초점 ${m('\\mathrm{F}')}를 지나고 기울기가 ${m(String(slope))}인 직선이 이 포물선과 만나는 두 점을 ${m('\\mathrm{A}, \\mathrm{B}')}라 할 때, 선분 ${m('\\mathrm{AB}')}의 길이는?`,
-        },
-        value,
-        solution: {
-          en: [`The line is ${m(`y = ${coef(slope, `(${minus('x', p)})`)}`)}; putting it into the parabola: ${m(`${slope * slope}x^{2} - ${2 * p * slope * slope + 4 * p}x + ${slope * slope * p * p} = 0`)}, so ${m(`x_{1} + x_{2} = ${sum}`)}.`, `By the definition of the parabola ${m('\\overline{\\mathrm{AF}} = x_{1} + ' + p)} and ${m('\\overline{\\mathrm{BF}} = x_{2} + ' + p)}.`, `${m(`\\overline{\\mathrm{AB}} = ${sum} + ${2 * p} = ${value}`)}.`],
-          ko: [`직선 ${m(`y = ${coef(slope, `(${minus('x', p)})`)}`)}를 포물선의 식에 대입하면 ${m(`${slope * slope}x^{2} - ${2 * p * slope * slope + 4 * p}x + ${slope * slope * p * p} = 0`)}이므로 ${m(`x_{1} + x_{2} = ${sum}`)}`, `포물선의 정의에 의하여 ${m('\\overline{\\mathrm{AF}} = x_{1} + ' + p)}, ${m('\\overline{\\mathrm{BF}} = x_{2} + ' + p)}`, `${m(`\\overline{\\mathrm{AB}} = ${sum} + ${2 * p} = ${value}`)}`],
-        },
+      const length = sum + 2 * p;
+      const setup = {
+        en: `A line through the focus ${m('\\mathrm{F}')} of ${m(`y^{2} = ${4 * p}x`)} with slope ${m(String(slope))} meets the parabola at ${m('\\mathrm{A}, \\mathrm{B}')}.`,
+        ko: `포물선 ${m(`y^{2} = ${4 * p}x`)}의 초점 ${m('\\mathrm{F}')}를 지나고 기울기가 ${m(String(slope))}인 직선이 이 포물선과 만나는 두 점을 ${m('\\mathrm{A}, \\mathrm{B}')}라 할 때,`,
       };
+      const meet = {
+        en: `The line is ${m(`y = ${coef(slope, `(${minus('x', p)})`)}`)}; putting it into the parabola: ${m(`${slope === 1 ? '' : slope * slope}x^{2} - ${2 * p * slope * slope + 4 * p}x + ${slope * slope * p * p} = 0`)}, so ${m(`x_{1} + x_{2} = ${sum}`)}.`,
+        ko: `직선 ${m(`y = ${coef(slope, `(${minus('x', p)})`)}`)}를 포물선의 식에 대입하면 ${m(`${slope === 1 ? '' : slope * slope}x^{2} - ${2 * p * slope * slope + 4 * p}x + ${slope * slope * p * p} = 0`)}이므로 ${m(`x_{1} + x_{2} = ${sum}`)}`,
+      };
+      return forms(r, [
+        () => ({
+          prompt: { en: `${setup.en} Find ${m('\\overline{\\mathrm{AB}}')}.`, ko: `${setup.ko} 선분 ${m('\\mathrm{AB}')}의 길이는?` },
+          value: length,
+          solution: {
+            en: [meet.en, `By the definition of the parabola ${m('\\overline{\\mathrm{AF}} = x_{1} + ' + p)} and ${m('\\overline{\\mathrm{BF}} = x_{2} + ' + p)}.`, `${m(`\\overline{\\mathrm{AB}} = ${sum} + ${2 * p} = ${length}`)}.`],
+            ko: [meet.ko, `포물선의 정의에 의하여 ${m('\\overline{\\mathrm{AF}} = x_{1} + ' + p)}, ${m('\\overline{\\mathrm{BF}} = x_{2} + ' + p)}`, `${m(`\\overline{\\mathrm{AB}} = ${sum} + ${2 * p} = ${length}`)}`],
+          },
+        }),
+        () => ({
+          prompt: { en: `${setup.en} The midpoint of ${m('\\mathrm{AB}')} is ${m('(a, b)')}. Find ${m('a')}.`, ko: `${setup.ko} 선분 ${m('\\mathrm{AB}')}의 중점의 좌표를 ${m('(a, b)')}라 하자. ${m('a')}의 값은?` },
+          value: sum / 2,
+          solution: { en: [meet.en, `${m(`a = \\frac{x_{1} + x_{2}}{2} = ${sum / 2}`)}.`], ko: [meet.ko, `${m(`a = \\frac{x_{1} + x_{2}}{2} = ${sum / 2}`)}`] },
+        }),
+        () => {
+          // x1·x2 = p² from the quadratic, so AF·BF = x1x2 + p(x1 + x2) + p²
+          const value = 2 * p * p + p * sum;
+          const prod = '\\overline{\\mathrm{AF}} \\times \\overline{\\mathrm{BF}}';
+          return {
+            prompt: { en: `${setup.en} Find ${m(prod)}.`, ko: `${setup.ko} ${m(prod)}의 값은?` },
+            value,
+            solution: {
+              en: [meet.en, `Also ${m(`x_{1}x_{2} = ${slope === 1 ? '' : `\\frac{${slope * slope * p * p}}{${slope * slope}} = `}${p * p}`)}; by the definition of the parabola ${m(`\\overline{\\mathrm{AF}} = x_{1} + ${p}`)}, ${m(`\\overline{\\mathrm{BF}} = x_{2} + ${p}`)}.`, `${m(`(x_{1} + ${p})(x_{2} + ${p}) = ${p * p} + ${p} \\times ${sum} + ${p * p} = ${value}`)}.`],
+              ko: [meet.ko, `또 ${m(`x_{1}x_{2} = ${slope === 1 ? '' : `\\frac{${slope * slope * p * p}}{${slope * slope}} = `}${p * p}`)}이고, 포물선의 정의에 의하여 ${m(`\\overline{\\mathrm{AF}} = x_{1} + ${p}`)}, ${m(`\\overline{\\mathrm{BF}} = x_{2} + ${p}`)}`, `${m(`(x_{1} + ${p})(x_{2} + ${p}) = ${p * p} + ${p} \\times ${sum} + ${p * p} = ${value}`)}`],
+            },
+          };
+        },
+      ]);
     },
   },
 };

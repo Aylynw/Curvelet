@@ -32,6 +32,17 @@ describe('practice problems', () => {
     }
   });
 
+  it('기하 and 확률과 통계 templates ask in at least three ways, not only with new numbers', () => {
+    const shape = (text: string) => text.replace(/-?\d+/g, '#');
+    const names = Object.keys(TEMPLATES).filter((n) => /^(basic|adv|exam)-(geo|st)-/.test(n) && ['geometry', 'stats'].includes(makeProblem(n, 1).topic));
+    expect(names.length).toBeGreaterThanOrEqual(25);
+    for (const name of names) {
+      const shapes = new Set<string>();
+      for (let seed = 1; seed <= 120; seed++) shapes.add(shape(makeProblem(name, seed).prompt!.ko));
+      expect(shapes.size, name).toBeGreaterThanOrEqual(3);
+    }
+  });
+
   it('every level offers problems on each of its topics', () => {
     for (const level of ['basic', 'advanced', 'exam'] as const)
       for (const topic of levelTopics(level)) for (let k = 0; k < 20; k++) expect(nextProblem(topic, Math.random, level).topic).toBe(topic);
@@ -109,7 +120,7 @@ describe('fresh problems', () => {
     const saved = LEVEL_TEMPLATES.advanced.geometry;
     LEVEL_TEMPLATES.advanced.geometry = ['adv-geo-hyperbola'];
     const all = new Set<string>();
-    for (let seed = 1; seed < 200; seed++) all.add(problemKey(makeProblem('adv-geo-hyperbola', seed)));
+    for (let seed = 1; seed < 3000; seed++) all.add(problemKey(makeProblem('adv-geo-hyperbola', seed)));
     const recent = [...all];
     const p = freshProblem('geometry', 'advanced', recent);
     expect(recent.slice(0, 3)).toContain(problemKey(p));
