@@ -1,3 +1,4 @@
+import { withParticle } from '@math/steps/src/particles';
 export type Lang = 'en' | 'ko';
 
 const en = {
@@ -273,9 +274,9 @@ const ko: Strings = {
   shareNeedsWeb: '링크는 웹 버전에서 만들 수 있습니다. 대신 그래프를 파일로 저장해 보내세요.',
   shareAsFile: '파일로 저장',
   updateNow: '새로고침해 업데이트',
-  desktopUpdate: (v: string) => `Curvelet ${v}이 나왔습니다.`,
+  desktopUpdate: (v: string) => `Curvelet ${withParticle(v, '가')} 나왔습니다.`,
   desktopUpdateNow: '업데이트하고 다시 시작',
-  desktopUpdating: (v: string) => `Curvelet ${v}을 받는 중입니다. 다 받으면 앱이 다시 시작합니다.`,
+  desktopUpdating: (v: string) => `Curvelet ${withParticle(v, '을')} 받는 중입니다. 다 받으면 앱이 다시 시작합니다.`,
   desktopUpdateFailed: '업데이트를 설치하지 못했습니다. 다음에 다시 알려드립니다.',
   addMore: '추가',
   addMoreLabel: '표, 메모, 폴더 추가',
@@ -288,8 +289,8 @@ const ko: Strings = {
   folderCount: (k: number) => `${k}줄`,
   folderOpen: (name: string) => `${name} 펼치기`,
   folderClose: (name: string) => `${name} 접기`,
-  folderHide: (name: string) => `${name}을 그래프에서 숨기기`,
-  folderShow: (name: string) => `${name}을 그래프에 보이기`,
+  folderHide: (name: string) => `${withParticle(name, '을')} 그래프에서 숨기기`,
+  folderShow: (name: string) => `${withParticle(name, '을')} 그래프에 보이기`,
   newTable: '표',
   newTableLabel: '점의 표 추가',
   tableLabel: (n: number) => `${n}번 줄 표`,
@@ -332,7 +333,7 @@ const ko: Strings = {
   pictureUntitled: '이미지',
   newPicture: '이미지',
   newPictureLabel: '그래프 아래에 까는 이미지',
-  markPoint: (at: string) => `${at}을 점으로 표시`,
+  markPoint: (at: string) => `${withParticle(at, '을')} 점으로 표시`,
   markCrossing: (at: string) => `교점 ${at} 표시`,
   fitCurves: '그래프에 맞추기',
   dragLine: '끌어서 줄 옮기기 (입력 중에는 Alt+↑ / Alt+↓)',

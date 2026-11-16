@@ -8,6 +8,7 @@ import { FIGURE_TEMPLATES } from './figures';
 import { EXAM_ALG_CALC } from './alg-calc';
 import { SITUATIONS } from './situations';
 import { CONDITION_FOUR } from './conditions';
+import { fixParticles } from './particles';
 import { ADVANCED_UNITS, BASIC_UNITS, GEOMETRY_EXAM } from './units';
 
 const EXAM_TEMPLATES = { ...BASE_EXAM, ...MORE_EXAM, ...EXAM_ALG_CALC, ...GEOMETRY_EXAM, ...FOUR_POINT, ...FIGURE_TEMPLATES, ...SITUATIONS, ...CONDITION_FOUR };
@@ -280,7 +281,10 @@ export const TEMPLATES: Record<string, Template> = {
         topic: t.unit,
         make: (r: ReturnType<typeof rng>) => {
           const made = t.make(r);
-          return { target: [], question: made.prompt.en, answer: String(made.value), value: made.value, points: t.points, prompt: made.prompt, solution: made.solution, ...(made.figure ? { figure: made.figure } : {}) };
+          // the Korean particles after math follow how the math is read (3을, 2를, a_n이)
+          const prompt = { ...made.prompt, ko: fixParticles(made.prompt.ko) };
+          const solution = { ...made.solution, ko: made.solution.ko.map(fixParticles) };
+          return { target: [], question: made.prompt.en, answer: String(made.value), value: made.value, points: t.points, prompt, solution, ...(made.figure ? { figure: made.figure } : {}) };
         },
       } satisfies Template,
     ]),
