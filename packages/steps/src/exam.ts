@@ -282,27 +282,6 @@ export const EXAM_TEMPLATES: Record<string, ExamTemplate> = {
       };
     },
   },
-  'exam-extremum': {
-    unit: 'calculus',
-    points: 4,
-    make: (r) => {
-      const a = r.int(1, 3);
-      const M = r.int(-5, 20);
-      const k = M - 2 * a ** 3;
-      const value = M - 4 * a ** 3;
-      return {
-        prompt: {
-          en: `The function ${m(`f(x) = x^{3} - ${3 * a * a}x + k`)} has a local maximum of ${m(String(M))}. Find its local minimum.`,
-          ko: `함수 ${m(`f(x) = x^{3} - ${3 * a * a}x + k`)}의 극댓값이 ${m(String(M))}일 때, 함수 ${m('f(x)')}의 극솟값은? (단, ${m('k')}는 상수이다.)`,
-        },
-        value,
-        solution: {
-          en: [`${m(`f'(x) = 3x^2 - ${3 * a * a} = 3(x + ${a})(x - ${a})`)}: a maximum at ${m(`x = ${-a}`)}, a minimum at ${m(`x = ${a}`)}.`, `${m(`f(${-a}) = ${2 * a ** 3} + k = ${M}`)}, so ${m(`k = ${k}`)}.`, `${m(`f(${a}) = ${-2 * a ** 3} + k = ${value}`)}.`],
-          ko: [`${m(`f'(x) = 3x^2 - ${3 * a * a} = 3(x + ${a})(x - ${a})`)}이므로 ${m(`x = ${-a}`)}에서 극대, ${m(`x = ${a}`)}에서 극소`, `${m(`f(${-a}) = ${2 * a ** 3} + k = ${M}`)}이므로 ${m(`k = ${k}`)}`, `극솟값은 ${m(`f(${a}) = ${-2 * a ** 3} + k = ${value}`)}`],
-        },
-      };
-    },
-  },
   'exam-integral': {
     unit: 'calculus',
     points: 3,

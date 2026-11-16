@@ -290,49 +290,8 @@ export const MORE_EXAM: Record<string, ExamTemplate> = {
       };
     },
   },
-  'exam-geo-sum': {
-    unit: 'algebra',
-    points: 4,
-    make: (r) => {
-      const ratio = r.pick([2, 3]);
-      const c = r.int(1, ratio === 2 ? 8 : 3);
-      const value = c * ratio ** 4;
-      return {
-        prompt: {
-          en: `A geometric sequence ${m('\\{a_n\\}')} with a positive common ratio has ${m(`a_1 = ${c}`)}; the sum ${m('S_n')} of its first ${m('n')} terms satisfies ${m(`\\frac{S_4}{S_2} = ${1 + ratio ** 2}`)}. Find ${m('a_5')}.`,
-          ko: `공비가 양수인 등비수열 ${m('\\{a_n\\}')}의 첫째항부터 제${m('n')}항까지의 합을 ${m('S_n')}이라 하자. ${m(`a_1 = ${c}`)}, ${m(`\\frac{S_4}{S_2} = ${1 + ratio ** 2}`)}일 때, ${m('a_5')}의 값은?`,
-        },
-        value,
-        solution: {
-          en: [`${m('S_4 = S_2 + r^{2}S_2')}, so ${m(`\\frac{S_4}{S_2} = 1 + r^{2} = ${1 + ratio ** 2}`)} and ${m(`r = ${ratio}`)}.`, `${m(`a_5 = ${c} \\times ${ratio}^{4} = ${value}`)}.`],
-          ko: [`${m('S_4 = S_2 + r^{2}S_2')}이므로 ${m(`\\frac{S_4}{S_2} = 1 + r^{2} = ${1 + ratio ** 2}`)}, ${m(`r = ${ratio}`)}`, `${m(`a_5 = ${c} \\times ${ratio}^{4} = ${value}`)}`],
-        },
-      };
-    },
-  },
 
   // =============== 수학Ⅱ
-  'exam-poly-limits': {
-    unit: 'calculus',
-    points: 4,
-    make: (r) => {
-      const [a, b, k] = [r.int(-5, 5), r.int(-5, 5), r.int(1, 3)];
-      const value = k ** 3 + a * k * k + b * k;
-      const c1 = `\\lim_{x \\to \\infty} \\frac{f(x) - x^{3}}{x^{2}} = ${a}`;
-      const c2 = `\\lim_{x \\to 0} \\frac{f(x)}{x} = ${b}`;
-      return {
-        prompt: {
-          en: `A polynomial ${m('f(x)')} satisfies ${m(c1)} and ${m(c2)}. Find ${m(`f(${k})`)}.`,
-          ko: `다항함수 ${m('f(x)')}가 ${m(c1)}, ${m(c2)}를 만족시킬 때, ${m(`f(${k})`)}의 값은?`,
-        },
-        value,
-        solution: {
-          en: [`The first limit makes ${m('f(x) - x^{3}')} a quadratic with leading coefficient ${a}: ${m(`f(x) = x^{3}${term(a, 'x^{2}', false)} + px + q`)}.`, `The second needs ${m('f(0) = 0')}, so ${m('q = 0')}, and then ${m(`p = ${b}`)}.`, `${m(`f(${k}) = ${value}`)}.`],
-          ko: [`첫째 조건에서 ${m('f(x) - x^{3}')}은 최고차항의 계수가 ${a}인 이차 이하의 다항식: ${m(`f(x) = x^{3}${term(a, 'x^{2}', false)} + px + q`)}`, `둘째 조건에서 ${m('f(0) = 0')}이므로 ${m('q = 0')}, ${m(`p = ${b}`)}`, `${m(`f(${k}) = ${value}`)}`],
-        },
-      };
-    },
-  },
   'exam-derivative-def': {
     unit: 'calculus',
     points: 3,
@@ -473,28 +432,6 @@ export const MORE_EXAM: Record<string, ExamTemplate> = {
         solution: {
           en: [`Let ${m('k = \\int_{0}^{1} f(t)\\,dt')}; then ${m(`f(x) = ${p}x^{2} ${q < 0 ? '-' : '+'} ${Math.abs(q)}kx${rr ? ` ${plus(rr)}` : ''}`)}.`, `${m(`k = ${p / 3} ${q < 0 ? '-' : '+'} ${Math.abs(q / 2) === 1 ? '' : Math.abs(q / 2)}k${rr ? ` ${plus(rr)}` : ''}`)}, so ${m(`k = ${c}`)}.`, `${m(`f(2) = ${value}`)}.`],
           ko: [`${m('k = \\int_{0}^{1} f(t)\\,dt')}로 놓으면 ${m(`f(x) = ${p}x^{2} ${q < 0 ? '-' : '+'} ${Math.abs(q)}kx${rr ? ` ${plus(rr)}` : ''}`)}`, `${m(`k = ${p / 3} ${q < 0 ? '-' : '+'} ${Math.abs(q / 2) === 1 ? '' : Math.abs(q / 2)}k${rr ? ` ${plus(rr)}` : ''}`)}이므로 ${m(`k = ${c}`)}`, `${m(`f(2) = ${value}`)}`],
-        },
-      };
-    },
-  },
-  'exam-distance': {
-    unit: 'calculus',
-    points: 4,
-    make: (r) => {
-      const p = r.pick([2, 4]);
-      const T = p + r.int(1, 3);
-      const X = (t: number) => t ** 3 - 1.5 * p * t * t;
-      const value = X(T) + p ** 3;
-      const v = `v(t) = ${polyTex([3, -3 * p, 0], 't')}`;
-      return {
-        prompt: {
-          en: `A point P moves on a number line with velocity ${m(v)} at time ${m('t \\ (t \\ge 0)')}. Find the distance P travels from ${m('t = 0')} to ${m(`t = ${T}`)}.`,
-          ko: `수직선 위를 움직이는 점 P의 시각 ${m('t \\ (t \\ge 0)')}에서의 속도가 ${m(v)}일 때, 시각 ${m('t = 0')}에서 ${m(`t = ${T}`)}까지 점 P가 움직인 거리는?`,
-        },
-        value,
-        solution: {
-          en: [`${m('v(t) < 0')} on ${m(`(0, ${p})`)} and ${m('v(t) > 0')} after.`, `${m(`\\int_{0}^{${T}} |v(t)|\\,dt = ${p ** 3 / 2} + ${value - p ** 3 / 2} = ${value}`)}.`],
-          ko: [`${m(`0 < t < ${p}`)}에서 ${m('v(t) < 0')}, ${m(`t > ${p}`)}에서 ${m('v(t) > 0')}`, `${m(`\\int_{0}^{${T}} |v(t)|\\,dt = ${p ** 3 / 2} + ${value - p ** 3 / 2} = ${value}`)}`],
         },
       };
     },

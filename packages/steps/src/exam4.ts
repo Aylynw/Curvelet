@@ -86,36 +86,6 @@ export const FOUR_POINT: Record<string, ExamTemplate> = {
       };
     },
   },
-  'exam-alg-arith-abs': {
-    unit: 'algebra',
-    points: 4,
-    make: (r) => {
-      // a(n) = d(n − mid): |a(p)| = |a(q)| with p + q = 2·mid, and a(s) given
-      for (;;) {
-        const mid = r.int(4, 8);
-        const d = r.nonzero(-4, 4);
-        const gap = r.int(1, 3);
-        const [p, q] = [mid - gap, mid + gap];
-        let s = r.int(1, 12);
-        if (s === mid) s += 1;
-        const N = r.int(mid + 2, 15);
-        const a = (n: number) => d * (n - mid);
-        const value = Array.from({ length: N }, (_, k) => Math.abs(a(k + 1))).reduce((x, y) => x + y, 0);
-        if (value > 999) continue;
-        return {
-          prompt: {
-            en: `An arithmetic sequence with nonzero common difference has ${m(`|a_{${p}}| = |a_{${q}}|`)} and ${m(`a_{${s}} = ${a(s)}`)}. Find ${m(`\\sum_{k=1}^{${N}} |a_{k}|`)}.`,
-            ko: `공차가 0이 아닌 등차수열 ${m('\\{a_{n}\\}')}에 대하여 ${m(`|a_{${p}}| = |a_{${q}}|`)}, ${m(`a_{${s}} = ${a(s)}`)}일 때, ${m(`\\sum_{k=1}^{${N}} |a_{k}|`)}의 값은?`,
-          },
-          value,
-          solution: {
-            en: [`${m(`a_{${p}} \\ne a_{${q}}`)}, so ${m(`a_{${p}} = -a_{${q}}`)}: the middle term ${m(`a_{${mid}} = 0`)}.`, `${m(`a_{${s}} = ${coef(s - mid, 'd')} = ${a(s)}`)} gives ${m(`d = ${d}`)}, so ${m(`a_{n} = ${d}(${minus('n', mid)})`)}.`, `${m(`\\sum_{k=1}^{${N}} |a_{k}| = ${Math.abs(d)}\\left(\\sum_{j=1}^{${mid - 1}} j + \\sum_{j=1}^{${N - mid}} j\\right) = ${value}`)}.`],
-            ko: [`공차가 0이 아니므로 ${m(`a_{${p}} = -a_{${q}}`)}, 즉 ${m(`a_{${mid}} = 0`)}`, `${m(`a_{${s}} = ${coef(s - mid, 'd')} = ${a(s)}`)}에서 ${m(`d = ${d}`)}, ${m(`a_{n} = ${d}(${minus('n', mid)})`)}`, `${m(`\\sum_{k=1}^{${N}} |a_{k}| = ${Math.abs(d)}\\left(\\sum_{j=1}^{${mid - 1}} j + \\sum_{j=1}^{${N - mid}} j\\right) = ${value}`)}`],
-          },
-        };
-      }
-    },
-  },
 
   // ---------------- 미적분Ⅱ
   'exam-c2-inverse-integral': {

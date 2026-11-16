@@ -68,6 +68,19 @@ describe('practice problems', () => {
     }
   });
 
+  it('4-point problems with conditions, and the older single-form 4-point ones, ask in at least three ways', () => {
+    const names = ['exam-c4-tangent-cubic', 'exam-c4-continuous-product', 'exam-a4-recurrence-threshold', 'exam-a4-trig-count', 'exam-c4-velocity-conditions', 'exam-extremum', 'exam-distance', 'exam-poly-limits', 'exam-geo-sum', 'exam-alg-arith-abs'];
+    for (const name of names) {
+      const shapes = new Set<string>();
+      for (let seed = 1; seed <= 150; seed++) {
+        const p = makeProblem(name, seed);
+        expect(p.points, name).toBe(4);
+        shapes.add(p.prompt!.ko.replace(/-?\d+/g, '#').replace(/\\(sin|cos)/g, 'T'));
+      }
+      expect(shapes.size, name).toBeGreaterThanOrEqual(3);
+    }
+  });
+
   it('every level offers problems on each of its topics', () => {
     for (const level of ['basic', 'advanced', 'exam'] as const)
       for (const topic of levelTopics(level)) for (let k = 0; k < 20; k++) expect(nextProblem(topic, Math.random, level).topic).toBe(topic);
