@@ -327,8 +327,8 @@ export const MORE_EXAM: Record<string, ExamTemplate> = {
         },
         value,
         solution: {
-          en: [`The first limit makes ${m('f(x) - x^{3}')} a quadratic with leading coefficient ${a}: ${m(`f(x) = x^{3} ${plus(a)}x^{2} + px + q`)}.`, `The second needs ${m('f(0) = 0')}, so ${m('q = 0')}, and then ${m(`p = ${b}`)}.`, `${m(`f(${k}) = ${value}`)}.`],
-          ko: [`첫째 조건에서 ${m('f(x) - x^{3}')}은 최고차항의 계수가 ${a}인 이차 이하의 다항식: ${m(`f(x) = x^{3} ${plus(a)}x^{2} + px + q`)}`, `둘째 조건에서 ${m('f(0) = 0')}이므로 ${m('q = 0')}, ${m(`p = ${b}`)}`, `${m(`f(${k}) = ${value}`)}`],
+          en: [`The first limit makes ${m('f(x) - x^{3}')} a quadratic with leading coefficient ${a}: ${m(`f(x) = x^{3}${term(a, 'x^{2}', false)} + px + q`)}.`, `The second needs ${m('f(0) = 0')}, so ${m('q = 0')}, and then ${m(`p = ${b}`)}.`, `${m(`f(${k}) = ${value}`)}.`],
+          ko: [`첫째 조건에서 ${m('f(x) - x^{3}')}은 최고차항의 계수가 ${a}인 이차 이하의 다항식: ${m(`f(x) = x^{3}${term(a, 'x^{2}', false)} + px + q`)}`, `둘째 조건에서 ${m('f(0) = 0')}이므로 ${m('q = 0')}, ${m(`p = ${b}`)}`, `${m(`f(${k}) = ${value}`)}`],
         },
       };
     },
@@ -378,7 +378,7 @@ export const MORE_EXAM: Record<string, ExamTemplate> = {
     make: (r) => {
       const k = r.int(1, 6);
       const d = r.int(-5, 5);
-      const f = `f(x) = x^{3} - ax^{2} + ${k === 1 ? '' : k}ax ${plus(d)}`;
+      const f = `f(x) = x^{3} - ax^{2} + ${k === 1 ? '' : k}ax${d === 0 ? '' : ` ${plus(d)}`}`;
       return {
         prompt: {
           en: `How many integers ${m('a')} make ${m(f)} increasing on all real numbers?`,
@@ -443,7 +443,7 @@ export const MORE_EXAM: Record<string, ExamTemplate> = {
       const b = -(c ** 3) - a * c * c;
       const k = r.int(1, 3);
       const value = 3 * k * k + 2 * a * k;
-      const eq = `\\int_{${c}}^{x} f(t)\\,dt = x^{3} + ax^{2} ${plus(b)}`;
+      const eq = `\\int_{${c}}^{x} f(t)\\,dt = x^{3} + ax^{2}${b === 0 ? '' : ` ${plus(b)}`}`;
       return {
         prompt: {
           en: `For a polynomial ${m('f(x)')} and a constant ${m('a')}, ${m(eq)} for every real ${m('x')}. Find ${m(`f(${k})`)}.`,
@@ -529,13 +529,13 @@ export const MORE_EXAM: Record<string, ExamTemplate> = {
       const k = a - 2 * t ** 3;
       return {
         prompt: {
-          en: `A line through ${m(`(0, ${k})`)} touches the curve ${m(`y = x^{3} ${plus(a)}`)}. Find its slope.`,
-          ko: `점 ${m(`(0, ${k})`)}에서 곡선 ${m(`y = x^{3} ${plus(a)}`)}에 그은 접선의 기울기는?`,
+          en: `A line through ${m(`(0, ${k})`)} touches the curve ${m(`y = x^{3}${a === 0 ? '' : ` ${plus(a)}`}`)}. Find its slope.`,
+          ko: `점 ${m(`(0, ${k})`)}에서 곡선 ${m(`y = x^{3}${a === 0 ? '' : ` ${plus(a)}`}`)}에 그은 접선의 기울기는?`,
         },
         value: 3 * t * t,
         solution: {
-          en: [`The tangent at ${m('x = s')}: ${m(`y = 3s^{2}(x - s) + s^{3} ${plus(a)}`)}.`, `Through ${m(`(0, ${k})`)}: ${m(`${k} = -2s^{3} ${plus(a)}`)}, so ${m(`s = ${t}`)} and the slope is ${m(`3s^{2} = ${3 * t * t}`)}.`],
-          ko: [`접점의 ${m('x')}좌표를 ${m('s')}라 하면 접선은 ${m(`y = 3s^{2}(x - s) + s^{3} ${plus(a)}`)}`, `점 ${m(`(0, ${k})`)}를 지나므로 ${m(`${k} = -2s^{3} ${plus(a)}`)}, ${m(`s = ${t}`)}, 기울기는 ${m(`3s^{2} = ${3 * t * t}`)}`],
+          en: [`The tangent at ${m('x = s')}: ${m(`y = 3s^{2}(x - s) + s^{3}${a === 0 ? '' : ` ${plus(a)}`}`)}.`, `Through ${m(`(0, ${k})`)}: ${m(`${k} = -2s^{3}${a === 0 ? '' : ` ${plus(a)}`}`)}, so ${m(`s = ${t}`)} and the slope is ${m(`3s^{2} = ${3 * t * t}`)}.`],
+          ko: [`접점의 ${m('x')}좌표를 ${m('s')}라 하면 접선은 ${m(`y = 3s^{2}(x - s) + s^{3}${a === 0 ? '' : ` ${plus(a)}`}`)}`, `점 ${m(`(0, ${k})`)}를 지나므로 ${m(`${k} = -2s^{3}${a === 0 ? '' : ` ${plus(a)}`}`)}, ${m(`s = ${t}`)}, 기울기는 ${m(`3s^{2} = ${3 * t * t}`)}`],
         },
       };
     },
@@ -591,13 +591,13 @@ export const MORE_EXAM: Record<string, ExamTemplate> = {
     make: (r) => {
       const [b, v] = [r.int(1, 4), r.int(1, 5)];
       const a = b * v;
-      const lim = `\\lim_{x \\to 0} \\frac{e^{${a}x} - 1}{\\ln(1 + ${b === 1 ? '' : b}x)}`;
+      const lim = `\\lim_{x \\to 0} \\frac{e^{${a === 1 ? '' : a}x} - 1}{\\ln(1 + ${b === 1 ? '' : b}x)}`;
       return {
         prompt: { en: `Find ${m(lim)}.`, ko: `${m(lim)}의 값은?` },
         value: v,
         solution: {
-          en: [`${m(`\\frac{e^{${a}x} - 1}{${a}x} \\to 1`)} and ${m(`\\frac{\\ln(1 + ${b === 1 ? '' : b}x)}{${b === 1 ? '' : b}x} \\to 1`)}.`, `The limit is ${m(`\\frac{${a}}{${b}} = ${v}`)}.`],
-          ko: [`${m(`\\frac{e^{${a}x} - 1}{${a}x} \\to 1`)}, ${m(`\\frac{\\ln(1 + ${b === 1 ? '' : b}x)}{${b === 1 ? '' : b}x} \\to 1`)}`, `극한값은 ${m(`\\frac{${a}}{${b}} = ${v}`)}`],
+          en: [`${m(`\\frac{e^{${a === 1 ? '' : a}x} - 1}{${a === 1 ? '' : a}x} \\to 1`)} and ${m(`\\frac{\\ln(1 + ${b === 1 ? '' : b}x)}{${b === 1 ? '' : b}x} \\to 1`)}.`, `The limit is ${m(`\\frac{${a}}{${b}} = ${v}`)}.`],
+          ko: [`${m(`\\frac{e^{${a === 1 ? '' : a}x} - 1}{${a === 1 ? '' : a}x} \\to 1`)}, ${m(`\\frac{\\ln(1 + ${b === 1 ? '' : b}x)}{${b === 1 ? '' : b}x} \\to 1`)}`, `극한값은 ${m(`\\frac{${a}}{${b}} = ${v}`)}`],
         },
       };
     },
@@ -646,7 +646,7 @@ export const MORE_EXAM: Record<string, ExamTemplate> = {
     make: (r) => {
       const [a, b, t] = [r.int(1, 5), r.int(-5, 5), r.int(-2, 2)];
       const Y = t ** 3 + a * t + b;
-      const f = `f(x) = x^{3} + ${a === 1 ? '' : a}x ${plus(b)}`;
+      const f = `f(x) = x^{3} + ${a === 1 ? '' : a}x${b === 0 ? '' : ` ${plus(b)}`}`;
       return {
         prompt: {
           en: `Let ${m('g')} be the inverse of ${m(f)}. Find ${m(`\\frac{1}{g'(${Y})}`)}.`,
@@ -798,13 +798,13 @@ export const MORE_EXAM: Record<string, ExamTemplate> = {
         const b = r.int(-5, 5);
         return {
           prompt: {
-            en: `A random variable ${m('X')} follows the binomial distribution ${m(`\\mathrm{B}\\left(${n}, \\frac{1}{${k}}\\right)`)}. Find ${m(`\\mathrm{V}(${a}X ${plus(b)})`)}.`,
-            ko: `확률변수 ${m('X')}가 이항분포 ${m(`\\mathrm{B}\\left(${n}, \\frac{1}{${k}}\\right)`)}를 따를 때, ${m(`\\mathrm{V}(${a}X ${plus(b)})`)}의 값은?`,
+            en: `A random variable ${m('X')} follows the binomial distribution ${m(`\\mathrm{B}\\left(${n}, \\frac{1}{${k}}\\right)`)}. Find ${m(`\\mathrm{V}(${a}X${b === 0 ? '' : ` ${plus(b)}`})`)}.`,
+            ko: `확률변수 ${m('X')}가 이항분포 ${m(`\\mathrm{B}\\left(${n}, \\frac{1}{${k}}\\right)`)}를 따를 때, ${m(`\\mathrm{V}(${a}X${b === 0 ? '' : ` ${plus(b)}`})`)}의 값은?`,
           },
           value: a * a * V,
           solution: {
-            en: [`${m(`\\mathrm{V}(X) = ${n} \\times \\frac{1}{${k}} \\times \\frac{${k - 1}}{${k}} = ${V}`)}.`, `${m(`\\mathrm{V}(${a}X ${plus(b)}) = ${a * a}\\mathrm{V}(X) = ${a * a * V}`)}.`],
-            ko: [`${m(`\\mathrm{V}(X) = ${n} \\times \\frac{1}{${k}} \\times \\frac{${k - 1}}{${k}} = ${V}`)}`, `${m(`\\mathrm{V}(${a}X ${plus(b)}) = ${a * a}\\mathrm{V}(X) = ${a * a * V}`)}`],
+            en: [`${m(`\\mathrm{V}(X) = ${n} \\times \\frac{1}{${k}} \\times \\frac{${k - 1}}{${k}} = ${V}`)}.`, `${m(`\\mathrm{V}(${a}X${b === 0 ? '' : ` ${plus(b)}`}) = ${a * a}\\mathrm{V}(X) = ${a * a * V}`)}.`],
+            ko: [`${m(`\\mathrm{V}(X) = ${n} \\times \\frac{1}{${k}} \\times \\frac{${k - 1}}{${k}} = ${V}`)}`, `${m(`\\mathrm{V}(${a}X${b === 0 ? '' : ` ${plus(b)}`}) = ${a * a}\\mathrm{V}(X) = ${a * a * V}`)}`],
           },
         };
       }

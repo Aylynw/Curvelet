@@ -5,9 +5,10 @@ import { EXAM_TEMPLATES as BASE_EXAM, type ProblemFigure, type Unit } from './ex
 import { MORE_EXAM } from './exam2';
 import { FOUR_POINT } from './exam4';
 import { FIGURE_TEMPLATES } from './figures';
+import { EXAM_ALG_CALC } from './alg-calc';
 import { ADVANCED_UNITS, BASIC_UNITS, GEOMETRY_EXAM } from './units';
 
-const EXAM_TEMPLATES = { ...BASE_EXAM, ...MORE_EXAM, ...GEOMETRY_EXAM, ...FOUR_POINT, ...FIGURE_TEMPLATES };
+const EXAM_TEMPLATES = { ...BASE_EXAM, ...MORE_EXAM, ...EXAM_ALG_CALC, ...GEOMETRY_EXAM, ...FOUR_POINT, ...FIGURE_TEMPLATES };
 /** every short-answer template: the exam ones and the basic and advanced ones by unit */
 const UNIT_TEMPLATES = { ...EXAM_TEMPLATES, ...BASIC_UNITS, ...ADVANCED_UNITS };
 import { solveSteps } from './equation';

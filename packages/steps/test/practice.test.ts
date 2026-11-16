@@ -43,6 +43,17 @@ describe('practice problems', () => {
     }
   });
 
+  it('대수 and 미적분Ⅰ templates at the basic and advanced levels, and the added exam types, ask in at least three ways', () => {
+    const shape = (text: string) => text.replace(/-?\d+/g, '#');
+    const names = Object.keys(TEMPLATES).filter((n) => /^(basic|adv)-(alg|calc)-|^exam-(alg-(nth-root|triangle-area|exp-minmax)|calc-)/.test(n));
+    expect(names.length).toBeGreaterThanOrEqual(21);
+    for (const name of names) {
+      const shapes = new Set<string>();
+      for (let seed = 1; seed <= 120; seed++) shapes.add(shape(makeProblem(name, seed).prompt!.ko));
+      expect(shapes.size, name).toBeGreaterThanOrEqual(3);
+    }
+  });
+
   it('every level offers problems on each of its topics', () => {
     for (const level of ['basic', 'advanced', 'exam'] as const)
       for (const topic of levelTopics(level)) for (let k = 0; k < 20; k++) expect(nextProblem(topic, Math.random, level).topic).toBe(topic);

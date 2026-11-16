@@ -333,8 +333,8 @@ export const EXAM_TEMPLATES: Record<string, ExamTemplate> = {
         prompt: { en: `Find the value of ${m(expr)}.`, ko: `${m(expr)}의 값은?` },
         value,
         solution: {
-          en: [`On ${m(`[-${n}, ${n}]`)} the odd terms ${m(`x^3`)} and ${m(`${q}x`)} integrate to 0.`, `${m(`2\\int_{0}^{${n}} (${polyTex([p, 0, c])}) dx = 2\\left(${frac(p * n ** 3, 3)} ${plus(c * n)}\\right) = ${value}`)}.`],
-          ko: [`구간 ${m(`[-${n}, ${n}]`)}에서 홀수 차수 항 ${m('x^3')}, ${m(`${q}x`)}의 정적분은 0`, `${m(`2\\int_{0}^{${n}} (${polyTex([p, 0, c])}) dx = 2\\left(${frac(p * n ** 3, 3)} ${plus(c * n)}\\right) = ${value}`)}`],
+          en: [`On ${m(`[-${n}, ${n}]`)} the odd terms ${m(`x^3`)} and ${m(`${q === 1 ? '' : q === -1 ? '-' : q}x`)} integrate to 0.`, `${m(`2\\int_{0}^{${n}} (${polyTex([p, 0, c])}) dx = 2\\left(${frac(p * n ** 3, 3)} ${plus(c * n)}\\right) = ${value}`)}.`],
+          ko: [`구간 ${m(`[-${n}, ${n}]`)}에서 홀수 차수 항 ${m('x^3')}, ${m(`${q === 1 ? '' : q === -1 ? '-' : q}x`)}의 정적분은 0`, `${m(`2\\int_{0}^{${n}} (${polyTex([p, 0, c])}) dx = 2\\left(${frac(p * n ** 3, 3)} ${plus(c * n)}\\right) = ${value}`)}`],
         },
       };
     },

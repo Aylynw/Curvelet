@@ -6,6 +6,7 @@
  * or two put together (advanced). GEOMETRY_EXAM adds 기하 to the
  * 평가원-style problems.
  */
+import { ADVANCED_ALG_CALC, BASIC_ALG_CALC } from './alg-calc';
 import { forms, frac, gcdInt, m, minus, plus, polyTex, same, type ExamTemplate } from './exam';
 
 
@@ -48,156 +49,10 @@ const vec = (a: readonly number[]) => `(${a.join(', ')})`;
 // Basic: one idea each
 // ======================================================================
 export const BASIC_UNITS: Record<string, ExamTemplate> = {
+  ...BASIC_ALG_CALC,
   // ---------------- 수학Ⅰ
-  'basic-alg-power': {
-    unit: 'algebra',
-    points: 2,
-    make: (r) => {
-      const n = r.pick([2, 3] as const);
-      const c = r.pick(n === 2 ? [2, 3, 5] : [2, 3]);
-      let k = r.int(1, n === 2 ? 5 : 4);
-      if (gcdInt(k, n) !== 1) k += 1;
-      while (c ** k > 999) k -= n;
-      const base = c ** n;
-      const value = c ** k;
-      return {
-        prompt: { en: `Find ${m(`${base}^{\\frac{${k}}{${n}}}`)}.`, ko: `${m(`${base}^{\\frac{${k}}{${n}}}`)}의 값은?` },
-        value,
-        solution: {
-          en: [`${m(`${base} = ${c}^{${n}}`)}, so ${m(`${base}^{\\frac{${k}}{${n}}} = ${c}^{${n} \\times \\frac{${k}}{${n}}} = ${c}^{${k}} = ${value}`)}.`],
-          ko: [`${m(`${base} = ${c}^{${n}}`)}이므로 ${m(`${base}^{\\frac{${k}}{${n}}} = ${c}^{${n} \\times \\frac{${k}}{${n}}} = ${c}^{${k}} = ${value}`)}`],
-        },
-      };
-    },
-  },
-  'basic-alg-log': {
-    unit: 'algebra',
-    points: 2,
-    make: (r) => {
-      const b = r.pick([2, 3, 5] as const);
-      const k = r.int(2, b === 2 ? 6 : 3);
-      const p = r.pick(b === 2 ? [3, 5, 6, 7, 10] : b === 3 ? [2, 4, 5, 6] : [2, 3, 4, 6]);
-      const second = frac(b ** k, p);
-      return {
-        prompt: { en: `Find ${m(`\\log_{${b}} ${p} + \\log_{${b}} ${second}`)}.`, ko: `${m(`\\log_{${b}} ${p} + \\log_{${b}} ${second}`)}의 값은?` },
-        value: k,
-        solution: {
-          en: [`The sum of logs is the log of the product: ${m(`\\log_{${b}} \\left(${p} \\times ${second}\\right) = \\log_{${b}} ${b ** k} = ${k}`)}.`],
-          ko: [`로그의 합은 곱의 로그이므로 ${m(`\\log_{${b}} \\left(${p} \\times ${second}\\right) = \\log_{${b}} ${b ** k} = ${k}`)}`],
-        },
-      };
-    },
-  },
-  'basic-alg-arithmetic': {
-    unit: 'algebra',
-    points: 2,
-    make: (r) => {
-      const [a, d, n] = [r.int(-9, 9), r.nonzero(-5, 5), r.int(5, 15)];
-      const value = a + (n - 1) * d;
-      return {
-        prompt: {
-          en: `An arithmetic sequence has ${m(`a_{1} = ${a}`)} and common difference ${m(String(d))}. Find ${m(`a_{${n}}`)}.`,
-          ko: `첫째항이 ${m(String(a))}이고 공차가 ${m(String(d))}인 등차수열 ${m('\\{a_{n}\\}')}에 대하여 ${m(`a_{${n}}`)}의 값은?`,
-        },
-        value,
-        solution: {
-          en: [`${m(`a_{n} = a_{1} + (n - 1)d`)}, so ${m(`a_{${n}} = ${a} + ${n - 1} \\times (${d}) = ${value}`)}.`],
-          ko: [`${m(`a_{n} = a_{1} + (n - 1)d`)}이므로 ${m(`a_{${n}} = ${a} + ${n - 1} \\times (${d}) = ${value}`)}`],
-        },
-      };
-    },
-  },
-  'basic-alg-trig': {
-    unit: 'algebra',
-    points: 2,
-    make: (r) => {
-      // values in halves: sin π/6 = 1/2 is 1
-      const ANGLES = [
-        ['\\sin\\frac{\\pi}{6}', 1],
-        ['\\cos\\frac{\\pi}{3}', 1],
-        ['\\cos\\frac{2}{3}\\pi', -1],
-        ['\\sin\\frac{7}{6}\\pi', -1],
-        ['\\tan\\frac{\\pi}{4}', 2],
-        ['\\tan\\frac{3}{4}\\pi', -2],
-        ['\\sin\\frac{\\pi}{2}', 2],
-        ['\\cos\\pi', -2],
-      ] as const;
-      const first = r.pick(ANGLES);
-      let second = r.pick(ANGLES);
-      while (second[0] === first[0]) second = r.pick(ANGLES);
-      const [a, b] = [2 * r.int(1, 3), 2 * r.nonzero(-3, 3)];
-      const value = (a * first[1] + b * second[1]) / 2;
-      const expr = `${a}${first[0]} ${b < 0 ? '-' : '+'} ${Math.abs(b)}${second[0]}`;
-      const half = (h: number) => (h % 2 === 0 ? String(h / 2) : frac(h, 2));
-      return {
-        prompt: { en: `Find ${m(expr)}.`, ko: `${m(expr)}의 값은?` },
-        value,
-        solution: {
-          en: [`${m(`${first[0]} = ${half(first[1])}`)} and ${m(`${second[0]} = ${half(second[1])}`)}.`, `${m(`${a} \\times \\left(${half(first[1])}\\right) ${b < 0 ? '-' : '+'} ${Math.abs(b)} \\times \\left(${half(second[1])}\\right) = ${value}`)}.`],
-          ko: [`${m(`${first[0]} = ${half(first[1])}`)}, ${m(`${second[0]} = ${half(second[1])}`)}`, `${m(`${a} \\times \\left(${half(first[1])}\\right) ${b < 0 ? '-' : '+'} ${Math.abs(b)} \\times \\left(${half(second[1])}\\right) = ${value}`)}`],
-        },
-      };
-    },
-  },
 
   // ---------------- 수학Ⅱ
-  'basic-calc-limit': {
-    unit: 'calculus',
-    points: 2,
-    make: (r) => {
-      const a = r.nonzero(-5, 5);
-      let b = r.int(-6, 6);
-      if (b === -a) b += 1;
-      // (x − a)(x + b) over (x − a)
-      const top = polyTex([1, b - a, -a * b]);
-      const value = a + b;
-      return {
-        prompt: { en: `Find ${m(`\\lim_{x \\to ${a}} \\frac{${top}}{${minus('x', a)}}`)}.`, ko: `${m(`\\lim_{x \\to ${a}} \\frac{${top}}{${minus('x', a)}}`)}의 값은?` },
-        value,
-        solution: {
-          en: [`Factor the top: ${m(`${top} = (${minus('x', a)})(${minus('x', -b)})`)}.`, `Cancel ${m(minus('x', a))}: the limit is ${m(`${a} ${plus(b)} = ${value}`)}.`],
-          ko: [`분자를 인수분해하면 ${m(`${top} = (${minus('x', a)})(${minus('x', -b)})`)}`, `분모와 분자를 약분하면 극한값은 ${m(`${a} ${plus(b)} = ${value}`)}`],
-        },
-      };
-    },
-  },
-  'basic-calc-derivative': {
-    unit: 'calculus',
-    points: 2,
-    make: (r) => {
-      const [p, q, s, t] = [r.nonzero(-3, 3), r.int(-5, 5), r.int(-6, 6), r.int(-9, 9)];
-      const a = r.int(-3, 3);
-      const value = 3 * p * a * a + 2 * q * a + s;
-      return {
-        prompt: {
-          en: `For ${m(`f(x) = ${polyTex([p, q, s, t])}`)}, find ${m(`f'(${a})`)}.`,
-          ko: `함수 ${m(`f(x) = ${polyTex([p, q, s, t])}`)}에 대하여 ${m(`f'(${a})`)}의 값은?`,
-        },
-        value,
-        solution: {
-          en: [`${m(`f'(x) = ${polyTex([3 * p, 2 * q, s])}`)}.`, `${m(`f'(${a}) = ${value}`)}.`],
-          ko: [`${m(`f'(x) = ${polyTex([3 * p, 2 * q, s])}`)}`, `${m(`f'(${a}) = ${value}`)}`],
-        },
-      };
-    },
-  },
-  'basic-calc-definite': {
-    unit: 'calculus',
-    points: 2,
-    make: (r) => {
-      const [c, d, e, k] = [r.nonzero(-2, 3), r.int(-3, 3), r.int(-5, 5), r.int(1, 3)];
-      const integrand = polyTex([3 * c, 2 * d, e]);
-      const value = c * k ** 3 + d * k * k + e * k;
-      return {
-        prompt: { en: `Find ${m(`\\int_{0}^{${k}} \\left(${integrand}\\right)dx`)}.`, ko: `${m(`\\int_{0}^{${k}} \\left(${integrand}\\right)dx`)}의 값은?` },
-        value,
-        solution: {
-          en: [`An antiderivative is ${m(polyTex([c, d, e, 0]))}.`, `At ${m(`x = ${k}`)} minus at ${m('x = 0')}: ${m(String(value))}.`],
-          ko: [`부정적분은 ${m(polyTex([c, d, e, 0]))}`, `${m(`x = ${k}`)}일 때의 값에서 ${m('x = 0')}일 때의 값을 빼면 ${m(String(value))}`],
-        },
-      };
-    },
-  },
 
   // ---------------- 미적분
   'basic-c2-seq-limit': {
@@ -224,13 +79,13 @@ export const BASIC_UNITS: Record<string, ExamTemplate> = {
       const [b, v] = [r.int(1, 4), r.int(1, 5)];
       const a = b * v;
       const fn = r.pick(['sin', 'tan'] as const);
-      const lim = `\\lim_{x \\to 0} \\frac{\\${fn} ${a}x}{${b === 1 ? '' : b}x}`;
+      const lim = `\\lim_{x \\to 0} \\frac{\\${fn} ${a === 1 ? '' : a}x}{${b === 1 ? '' : b}x}`;
       return {
         prompt: { en: `Find ${m(lim)}.`, ko: `${m(lim)}의 값은?` },
         value: v,
         solution: {
-          en: [`${m(`\\frac{\\${fn} ${a}x}{${a}x} \\to 1`)}, so the limit is ${m(`\\frac{${a}}{${b}} = ${v}`)}.`],
-          ko: [`${m(`\\frac{\\${fn} ${a}x}{${a}x} \\to 1`)}이므로 극한값은 ${m(`\\frac{${a}}{${b}} = ${v}`)}`],
+          en: [`${m(`\\frac{\\${fn} ${a === 1 ? '' : a}x}{${a === 1 ? '' : a}x} \\to 1`)}, so the limit is ${m(`\\frac{${a}}{${b}} = ${v}`)}.`],
+          ko: [`${m(`\\frac{\\${fn} ${a === 1 ? '' : a}x}{${a === 1 ? '' : a}x} \\to 1`)}이므로 극한값은 ${m(`\\frac{${a}}{${b}} = ${v}`)}`],
         },
       };
     },
@@ -616,143 +471,10 @@ export const BASIC_UNITS: Record<string, ExamTemplate> = {
 // Advanced: two ideas each
 // ======================================================================
 export const ADVANCED_UNITS: Record<string, ExamTemplate> = {
+  ...ADVANCED_ALG_CALC,
   // ---------------- 수학Ⅰ
-  'adv-alg-log-system': {
-    unit: 'algebra',
-    points: 3,
-    make: (r) => {
-      const i = r.int(1, 8);
-      let j = r.int(0, 8);
-      if (j === i) j = (j + 3) % 9;
-      const value = 2 ** i + 2 ** j;
-      return {
-        prompt: {
-          en: `Positive numbers ${m('x, y')} satisfy ${m(`\\log_{2} x + \\log_{2} y = ${i + j}`)} and ${m(`\\log_{2} x - \\log_{2} y = ${i - j}`)}. Find ${m('x + y')}.`,
-          ko: `두 양수 ${m('x, y')}가 ${m(`\\log_{2} x + \\log_{2} y = ${i + j}`)}, ${m(`\\log_{2} x - \\log_{2} y = ${i - j}`)}를 만족시킬 때, ${m('x + y')}의 값은?`,
-        },
-        value,
-        solution: {
-          en: [`Adding: ${m(`2\\log_{2} x = ${2 * i}`)}, so ${m(`x = 2^{${i}} = ${2 ** i}`)}.`, `Then ${m(`\\log_{2} y = ${j}`)}, ${m(`y = ${2 ** j}`)}, and ${m(`x + y = ${value}`)}.`],
-          ko: [`두 식을 더하면 ${m(`2\\log_{2} x = ${2 * i}`)}이므로 ${m(`x = 2^{${i}} = ${2 ** i}`)}`, `${m(`\\log_{2} y = ${j}`)}에서 ${m(`y = ${2 ** j}`)}이므로 ${m(`x + y = ${value}`)}`],
-        },
-      };
-    },
-  },
-  'adv-alg-geometric': {
-    unit: 'algebra',
-    points: 3,
-    make: (r) => {
-      const [a, q] = [r.int(1, 3), r.pick([2, 3] as const)];
-      const value = a * q ** 5;
-      return {
-        prompt: {
-          en: `A geometric sequence of positive numbers has ${m(`a_{2} = ${a * q}`)} and ${m(`a_{4} = ${a * q ** 3}`)}. Find ${m('a_{6}')}.`,
-          ko: `모든 항이 양수인 등비수열 ${m('\\{a_{n}\\}')}에 대하여 ${m(`a_{2} = ${a * q}`)}, ${m(`a_{4} = ${a * q ** 3}`)}일 때, ${m('a_{6}')}의 값은?`,
-        },
-        value,
-        solution: {
-          en: [`${m(`\\frac{a_{4}}{a_{2}} = r^{2} = ${q * q}`)}, so ${m(`r = ${q}`)}.`, `${m(`a_{6} = a_{4} r^{2} = ${a * q ** 3} \\times ${q * q} = ${value}`)}.`],
-          ko: [`${m(`\\frac{a_{4}}{a_{2}} = r^{2} = ${q * q}`)}이므로 공비 ${m(`r = ${q}`)}`, `${m(`a_{6} = a_{4} r^{2} = ${a * q ** 3} \\times ${q * q} = ${value}`)}`],
-        },
-      };
-    },
-  },
-  'adv-alg-sigma': {
-    unit: 'algebra',
-    points: 3,
-    make: (r) => {
-      const [n, c] = [r.int(4, 10), r.nonzero(-5, 5)];
-      const sq = (n * (n + 1) * (2 * n + 1)) / 6;
-      const value = sq + c * n;
-      const body = `k^{2} ${c === 0 ? '' : plus(c)}`.trim();
-      return {
-        prompt: { en: `Find ${m(`\\sum_{k=1}^{${n}} \\left(${body}\\right)`)}.`, ko: `${m(`\\sum_{k=1}^{${n}} \\left(${body}\\right)`)}의 값은?` },
-        value,
-        solution: {
-          en: [`${m(`\\sum_{k=1}^{${n}} k^{2} = \\frac{${n} \\times ${n + 1} \\times ${2 * n + 1}}{6} = ${sq}`)}.`, `Add ${m(`${n} \\times (${c})`)}: ${m(String(value))}.`],
-          ko: [`${m(`\\sum_{k=1}^{${n}} k^{2} = \\frac{${n} \\times ${n + 1} \\times ${2 * n + 1}}{6} = ${sq}`)}`, `여기에 ${m(`${n} \\times (${c})`)}를 더하면 ${m(String(value))}`],
-        },
-      };
-    },
-  },
-  'adv-alg-trig-max': {
-    unit: 'algebra',
-    points: 3,
-    make: (r) => {
-      const [a, b, R] = r.pick(TRIPLES);
-      const c = r.nonzero(-6, 6);
-      const value = R + c;
-      const f = `${a}\\sin x + ${b}\\cos x ${c === 0 ? '' : plus(c)}`.trim();
-      return {
-        prompt: { en: `Find the maximum value of ${m(`f(x) = ${f}`)}.`, ko: `함수 ${m(`f(x) = ${f}`)}의 최댓값은?` },
-        value,
-        solution: {
-          en: [`${m(`${a}\\sin x + ${b}\\cos x = ${R}\\sin(x + \\alpha)`)} with ${m(`\\sqrt{${a * a} + ${b * b}} = ${R}`)}.`, `Its largest value is ${m(String(R))}, so the maximum is ${m(`${R} ${plus(c)} = ${value}`)}.`],
-          ko: [`${m(`${a}\\sin x + ${b}\\cos x = ${R}\\sin(x + \\alpha)`)} (${m(`\\sqrt{${a * a} + ${b * b}} = ${R}`)})`, `최댓값은 ${m(`${R} ${plus(c)} = ${value}`)}`],
-        },
-      };
-    },
-  },
 
   // ---------------- 수학Ⅱ
-  'adv-calc-local-max': {
-    unit: 'calculus',
-    points: 3,
-    make: (r) => {
-      const [a, c] = [r.int(1, 3), r.int(-6, 6)];
-      const value = 2 * a ** 3 + c;
-      const f = polyTex([1, 0, -3 * a * a, c]);
-      return {
-        prompt: { en: `Find the local maximum value of ${m(`f(x) = ${f}`)}.`, ko: `함수 ${m(`f(x) = ${f}`)}의 극댓값은?` },
-        value,
-        solution: {
-          en: [`${m(`f'(x) = 3x^{2} - ${3 * a * a} = 3(x + ${a})(x - ${a})`)}.`, `${m("f'")} changes from + to − at ${m(`x = -${a}`)}: ${m(`f(-${a}) = ${value}`)}.`],
-          ko: [`${m(`f'(x) = 3x^{2} - ${3 * a * a} = 3(x + ${a})(x - ${a})`)}`, `${m(`x = -${a}`)}의 좌우에서 ${m("f'(x)")}의 부호가 양에서 음으로 바뀌므로 극댓값은 ${m(`f(-${a}) = ${value}`)}`],
-        },
-      };
-    },
-  },
-  'adv-calc-tangent': {
-    unit: 'calculus',
-    points: 3,
-    make: (r) => {
-      const [a, b, c] = [r.nonzero(-4, 4), r.int(-5, 5), r.int(-9, 9)];
-      const fa = a * a + b * a + c;
-      const slope = 2 * a + b;
-      const value = c - a * a;
-      return {
-        prompt: {
-          en: `The tangent to ${m(`y = ${polyTex([1, b, c])}`)} at ${m(`x = ${a}`)} meets the y-axis at ${m('(0, k)')}. Find ${m('k')}.`,
-          ko: `곡선 ${m(`y = ${polyTex([1, b, c])}`)} 위의 ${m(`x = ${a}`)}인 점에서의 접선의 ${m('y')}절편을 ${m('k')}라 할 때, ${m('k')}의 값은?`,
-        },
-        value,
-        solution: {
-          en: [`The point is ${m(`(${a}, ${fa})`)} and the slope is ${m(`y' = 2x ${plus(b)} = ${slope}`)}.`, `Tangent: ${m(`y = ${slope}(${minus('x', a)}) ${plus(fa)}`)}; at ${m('x = 0')}, ${m(`k = ${value}`)}.`],
-          ko: [`접점은 ${m(`(${a}, ${fa})`)}, 기울기는 ${m(`y' = 2x ${plus(b)} = ${slope}`)}`, `접선 ${m(`y = ${slope}(${minus('x', a)}) ${plus(fa)}`)}에 ${m('x = 0')}을 대입하면 ${m(`k = ${value}`)}`],
-        },
-      };
-    },
-  },
-  'adv-calc-area': {
-    unit: 'calculus',
-    points: 3,
-    make: (r) => {
-      const [a, k] = r.pick([[3, 2], [3, 4], [3, 6], [6, 1], [6, 2], [6, 3], [6, 4], [6, 5], [1, 6], [2, 3], [2, 6], [4, 3]] as const);
-      const value = (a * k ** 3) / 6;
-      const f = polyTex([a, -a * k, 0]);
-      return {
-        prompt: {
-          en: `Find the area enclosed by ${m(`y = ${f}`)} and the x-axis.`,
-          ko: `곡선 ${m(`y = ${f}`)}와 ${m('x')}축으로 둘러싸인 부분의 넓이는?`,
-        },
-        value,
-        solution: {
-          en: [`${m(`${f} = ${a === 1 ? '' : a}x(x - ${k})`)} meets the x-axis at ${m('0')} and ${m(String(k))}, and is negative between.`, `${m(`\\int_{0}^{${k}} \\left\\{-(${f})\\right\\}dx = \\frac{${a} \\times ${k}^{3}}{6} = ${value}`)}.`],
-          ko: [`${m(`${f} = ${a === 1 ? '' : a}x(x - ${k})`)}이므로 ${m('x')}축과 ${m('x = 0')}, ${m(`x = ${k}`)}에서 만나고 그 사이에서 음수`, `${m(`\\int_{0}^{${k}} \\left\\{-(${f})\\right\\}dx = \\frac{${a} \\times ${k}^{3}}{6} = ${value}`)}`],
-        },
-      };
-    },
-  },
 
   // ---------------- 미적분
   'adv-c2-chain': {
@@ -1120,7 +842,7 @@ export const ADVANCED_UNITS: Record<string, ExamTemplate> = {
         () => {
           const [up, rho, big] = r.pick(TRIPLES);
           const z0 = r.pick([1, -1]) * up;
-          const ball = `(${minus('x', h)})^{2} + (${minus('y', k)})^{2} + (${minus('z', z0)})^{2} = ${big * big}`;
+          const ball = `${sq('x', h)} + ${sq('y', k)} + ${sq('z', z0)} = ${big * big}`;
           return {
             prompt: {
               en: `The sphere ${m(ball)} meets the xy-plane in a circle. Find its radius.`,
