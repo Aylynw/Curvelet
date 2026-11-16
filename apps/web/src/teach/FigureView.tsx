@@ -63,18 +63,40 @@ export function FigureView({
 
 /**
  * Worksheet text: $…$ is math in the calculator's syntax, $$…$$ raw LaTeX,
- * a new line starts a new line.
+ * a new line starts a new line. Lines that start and end with | are a
+ * ruled table, one line per row: | $$X$$ | $$1$$ | $$2$$ |
  */
 export function RichText({ text }: { text: string }) {
-  const lines = text.split('\n');
+  const blocks: ({ kind: 'line'; text: string } | { kind: 'table'; rows: string[][] })[] = [];
+  for (const line of text.split('\n')) {
+    const t = line.trim();
+    if (t.length > 1 && t.startsWith('|') && t.endsWith('|')) {
+      const row = t.slice(1, -1).split('|').map((c) => c.trim());
+      const last = blocks[blocks.length - 1];
+      if (last?.kind === 'table') last.rows.push(row);
+      else blocks.push({ kind: 'table', rows: [row] });
+    } else blocks.push({ kind: 'line', text: line });
+  }
   return (
     <>
-      {lines.map((line, k) => (
-        <Fragment key={k}>
-          {k > 0 && <br />}
-          {pieces(line)}
-        </Fragment>
-      ))}
+      {blocks.map((b, k) =>
+        b.kind === 'table' ? (
+          <table className="rich-table" key={k}>
+            <tbody>
+              {b.rows.map((row, i) => (
+                <tr key={i}>
+                  {row.map((cell, j) => (j === 0 ? <th key={j} scope="row">{pieces(cell)}</th> : <td key={j}>{pieces(cell)}</td>))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <Fragment key={k}>
+            {k > 0 && blocks[k - 1]!.kind === 'line' && <br />}
+            {pieces(b.text)}
+          </Fragment>
+        ),
+      )}
     </>
   );
 }

@@ -6,14 +6,14 @@
  */
 import { m, minus, plus, polyTex, type ExamTemplate } from './exam';
 
-const num = (v: number) => String(Math.round(v * 1e6) / 1e6);
+export const num = (v: number) => String(Math.round(v * 1e6) / 1e6);
 /**
  * A function's graph squeezed upright like a figure on the paper: the y
  * values divided by `s` so the drawing is at most about as tall as it is
  * wide. Points on the x-axis stay where they are; nothing in the figure
  * is read off a scale, as on the 평가원 papers.
  */
-function squeeze(f: (x: number) => number, x0: number, x1: number) {
+export function squeeze(f: (x: number) => number, x0: number, x1: number) {
   let lo = 0;
   let hi = 0;
   for (let k = 0; k <= 200; k++) {
@@ -26,7 +26,7 @@ function squeeze(f: (x: number) => number, x0: number, x1: number) {
 }
 
 /** the range a function's graph needs over [x0, x1], with a margin */
-function yRange(f: (x: number) => number, x0: number, x1: number, keep: number[] = [0]) {
+export function yRange(f: (x: number) => number, x0: number, x1: number, keep: number[] = [0]) {
   let lo = Math.min(...keep);
   let hi = Math.max(...keep);
   for (let k = 0; k <= 200; k++) {

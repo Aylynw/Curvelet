@@ -110,6 +110,25 @@ export interface Scene {
 
 const strict = (op: string) => op === '<' || op === '>';
 
+/**
+ * Whether a restriction depends on the curve's value (y for y = f(x)), not
+ * only on its own variable: then it cuts the shaded region across, and the
+ * fill under the curve can't follow it. Checked on a coarse grid of the view.
+ */
+function maskLimitsValue(mask: (x: number, y: number, t: number) => boolean, dir: 'y' | 'x', v: Viewport): boolean {
+  for (let i = 0; i <= 12; i++) {
+    const a = dir === 'y' ? xmin(v) + ((xmax(v) - xmin(v)) * i) / 12 : ymin(v) + ((ymax(v) - ymin(v)) * i) / 12;
+    let first: boolean | null = null;
+    for (let j = 0; j <= 12; j++) {
+      const b = dir === 'y' ? ymin(v) + ((ymax(v) - ymin(v)) * j) / 12 : xmin(v) + ((xmax(v) - xmin(v)) * j) / 12;
+      const holds = dir === 'y' ? mask(a, b, 0) : mask(b, a, 0);
+      if (first === null) first = holds;
+      else if (holds !== first) return true;
+    }
+  }
+  return false;
+}
+
 export function buildScene(graphables: Graphable[], v: Viewport, opts: SceneOptions): Scene {
   const exam = opts.style === 'exam';
   const scene: Scene = {
@@ -236,8 +255,17 @@ export function buildScene(graphables: Graphable[], v: Viewport, opts: SceneOpti
       const [lo, hi] = g.dir === 'y' ? [xmin(v), xmax(v)] : [ymin(v), ymax(v)];
       const edges = g.edges?.(lo, hi);
       const lines = sampleCurve(g.fn, g.dir, v, opts.sampleStep ?? 1, g.mask, edges?.cuts, edges?.dots.map((d) => d.t));
-      const polys = curveRegions(lines, g.dir, g.op, v);
-      if (polys.length) scene.fills.push({ id: g.id, series, polys, rects: [] });
+      // a region whose condition limits y as well (y ≥ f(x) {y ≤ g(x)}) is shaded cell by cell, like an
+      // implicit one; one limited only along its own axis keeps the smooth fill under the curve
+      if (g.op !== '=' && g.mask && maskLimitsValue(g.mask, g.dir, v)) {
+        const { fn, dir } = g;
+        const F = dir === 'y' ? (x: number, y: number) => y - fn(x) : (x: number, y: number) => x - fn(y);
+        const rects = implicitRegion(F, g.op, v, exam ? 2 : 4, g.mask);
+        if (rects.length) scene.fills.push({ id: g.id, series, polys: [], rects });
+      } else {
+        const polys = curveRegions(lines, g.dir, g.op, v);
+        if (polys.length) scene.fills.push({ id: g.id, series, polys, rects: [] });
+      }
       scene.curves.push({ id: g.id, series, dashed: strict(g.op), lines, segs: [] });
       for (const d of edges?.dots ?? []) {
         const [px, py] = g.dir === 'y' ? [toPx(v, d.t), toPy(v, d.v)] : [toPx(v, d.v), toPy(v, d.t)];

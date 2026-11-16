@@ -148,9 +148,9 @@ export function Practice({
           {problem.source && <span className="practice__source"> {sourceText(problem.source, lang)}</span>}
         </h3>
         {exam ? (
-          <p className="practice__prompt" key={`p${problem.seed}`}>
+          <div className="practice__prompt" key={`p${problem.seed}`}>
             <RichText text={problem.prompt![lang]} />
-          </p>
+          </div>
         ) : (
           null
         )}

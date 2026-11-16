@@ -153,3 +153,23 @@ describe('line looks', () => {
     expect(svg.match(/stroke-dasharray/g)?.length).toBe(1);
   });
 });
+
+describe('regions with a condition', () => {
+  it('a condition on y cuts the shaded region across: y ≥ x² {y ≤ 1} is only between the curve and y = 1', () => {
+    const s = buildScene(graphs('y >= x^2 {y <= 1}'), V, { style: 'exam', series: () => 0 });
+    const rects = s.fills[0]!.rects;
+    expect(rects.length).toBeGreaterThan(0);
+    // rects are [x, y, w, h] in pixels: every cell's centre has x² ≤ y ≤ 1
+    for (let i = 0; i < rects.length; i += 4) {
+      const [px, py, w, h] = rects.slice(i, i + 4) as [number, number, number, number];
+      const [x, y] = [fromPx(V, px + w / 2), fromPy(V, py + h / 2)];
+      expect(y).toBeLessThanOrEqual(1 + 0.1);
+      expect(y).toBeGreaterThanOrEqual(x * x - 0.2);
+    }
+  });
+  it('a condition on x only keeps the smooth fill under the curve', () => {
+    const s = buildScene(graphs('y <= x^2 {x > 0}'), V, { style: 'exam', series: () => 0 });
+    expect(s.fills[0]!.polys.length).toBeGreaterThan(0);
+    expect(s.fills[0]!.rects.length).toBe(0);
+  });
+});

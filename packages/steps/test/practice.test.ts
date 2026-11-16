@@ -54,6 +54,20 @@ describe('practice problems', () => {
     }
   });
 
+  it('graph, table and word problems: several forms, figures where the problem says so, tables as | … | rows', () => {
+    const names = ['fig-limit-graph', 'fig-chord-area', 'fig-trig-graph', 'fig-derivative-graph', 'exam-tab-distribution', 'exam-tab-sign-chart', 'exam-word-exp-log', 'exam-word-motion', 'exam-word-count'];
+    for (const name of names) {
+      const shapes = new Set<string>();
+      for (let seed = 1; seed <= 120; seed++) {
+        const p = makeProblem(name, seed);
+        shapes.add(p.prompt!.ko.replace(/-?\d+/g, '#'));
+        if (name.startsWith('fig-')) expect(p.figure, name).toBeDefined();
+        if (name.includes('-tab-')) for (const row of p.prompt!.ko.split('\n').slice(1, -1)) expect(row, name).toMatch(/^\| .* \|$/);
+      }
+      expect(shapes.size, name).toBeGreaterThanOrEqual(2);
+    }
+  });
+
   it('every level offers problems on each of its topics', () => {
     for (const level of ['basic', 'advanced', 'exam'] as const)
       for (const topic of levelTopics(level)) for (let k = 0; k < 20; k++) expect(nextProblem(topic, Math.random, level).topic).toBe(topic);
