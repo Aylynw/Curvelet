@@ -504,24 +504,6 @@ export const MORE_EXAM: Record<string, ExamTemplate> = {
       };
     },
   },
-  'exam-geo-series': {
-    unit: 'calc2',
-    points: 3,
-    make: (r) => {
-      const k = r.int(2, 5);
-      const v = r.int(1, 9);
-      const a = (k - 1) * v;
-      const s = `\\sum_{n=1}^{\\infty} \\frac{${a}}{${k}^{n}}`;
-      return {
-        prompt: { en: `Find ${m(s)}.`, ko: `${m(s)}의 값은?` },
-        value: v,
-        solution: {
-          en: [`A geometric series with first term ${m(frac(a, k))} and ratio ${m(frac(1, k))}.`, `${m(`\\frac{${frac(a, k)}}{1 - ${frac(1, k)}} = ${v}`)}.`],
-          ko: [`첫째항 ${m(frac(a, k))}, 공비 ${m(frac(1, k))}인 등비급수`, `${m(`\\frac{${frac(a, k)}}{1 - ${frac(1, k)}} = ${v}`)}`],
-        },
-      };
-    },
-  },
   'exam-exp-log-limit': {
     unit: 'calc2',
     points: 2,

@@ -9,9 +9,10 @@ import { EXAM_ALG_CALC } from './alg-calc';
 import { SITUATIONS } from './situations';
 import { CONDITION_FOUR } from './conditions';
 import { fixParticles } from './particles';
+import { EXAM_C2 } from './calc2';
 import { ADVANCED_UNITS, BASIC_UNITS, GEOMETRY_EXAM } from './units';
 
-const EXAM_TEMPLATES = { ...BASE_EXAM, ...MORE_EXAM, ...EXAM_ALG_CALC, ...GEOMETRY_EXAM, ...FOUR_POINT, ...FIGURE_TEMPLATES, ...SITUATIONS, ...CONDITION_FOUR };
+const EXAM_TEMPLATES = { ...BASE_EXAM, ...MORE_EXAM, ...EXAM_ALG_CALC, ...GEOMETRY_EXAM, ...FOUR_POINT, ...FIGURE_TEMPLATES, ...SITUATIONS, ...CONDITION_FOUR, ...EXAM_C2 };
 /** every short-answer template: the exam ones and the basic and advanced ones by unit */
 const UNIT_TEMPLATES = { ...EXAM_TEMPLATES, ...BASIC_UNITS, ...ADVANCED_UNITS };
 import { solveSteps } from './equation';

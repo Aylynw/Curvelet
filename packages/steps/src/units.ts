@@ -7,6 +7,7 @@
  * 평가원-style problems.
  */
 import { ADVANCED_ALG_CALC, BASIC_ALG_CALC } from './alg-calc';
+import { ADVANCED_C2, BASIC_C2 } from './calc2';
 import { forms, frac, gcdInt, m, minus, plus, polyTex, same, type ExamTemplate } from './exam';
 
 
@@ -50,78 +51,12 @@ const vec = (a: readonly number[]) => `(${a.join(', ')})`;
 // ======================================================================
 export const BASIC_UNITS: Record<string, ExamTemplate> = {
   ...BASIC_ALG_CALC,
+  ...BASIC_C2,
   // ---------------- 수학Ⅰ
 
   // ---------------- 수학Ⅱ
 
   // ---------------- 미적분
-  'basic-c2-seq-limit': {
-    unit: 'calc2',
-    points: 2,
-    make: (r) => {
-      const [c, v, b, d] = [r.int(1, 5), r.nonzero(-6, 6), r.int(-9, 9), r.int(1, 9)];
-      const top = polyTex([c * v, b], 'n');
-      const bottom = polyTex([c, d], 'n');
-      return {
-        prompt: { en: `Find ${m(`\\lim_{n \\to \\infty} \\frac{${top}}{${bottom}}`)}.`, ko: `${m(`\\lim_{n \\to \\infty} \\frac{${top}}{${bottom}}`)}의 값은?` },
-        value: v,
-        solution: {
-          en: [`Divide top and bottom by ${m('n')}: ${m(`\\frac{${c * v} ${plus(b)}/n}{${c} ${plus(d)}/n} \\to \\frac{${c * v}}{${c}} = ${v}`)}.`],
-          ko: [`분모, 분자를 ${m('n')}으로 나누면 ${m(`\\frac{${c * v} ${plus(b)}/n}{${c} ${plus(d)}/n} \\to \\frac{${c * v}}{${c}} = ${v}`)}`],
-        },
-      };
-    },
-  },
-  'basic-c2-trig-limit': {
-    unit: 'calc2',
-    points: 2,
-    make: (r) => {
-      const [b, v] = [r.int(1, 4), r.int(1, 5)];
-      const a = b * v;
-      const fn = r.pick(['sin', 'tan'] as const);
-      const lim = `\\lim_{x \\to 0} \\frac{\\${fn} ${a === 1 ? '' : a}x}{${b === 1 ? '' : b}x}`;
-      return {
-        prompt: { en: `Find ${m(lim)}.`, ko: `${m(lim)}의 값은?` },
-        value: v,
-        solution: {
-          en: [`${m(`\\frac{\\${fn} ${a === 1 ? '' : a}x}{${a === 1 ? '' : a}x} \\to 1`)}, so the limit is ${m(`\\frac{${a}}{${b}} = ${v}`)}.`],
-          ko: [`${m(`\\frac{\\${fn} ${a === 1 ? '' : a}x}{${a === 1 ? '' : a}x} \\to 1`)}이므로 극한값은 ${m(`\\frac{${a}}{${b}} = ${v}`)}`],
-        },
-      };
-    },
-  },
-  'basic-c2-exp-derivative': {
-    unit: 'calc2',
-    points: 2,
-    make: (r) => {
-      const [k, a, c] = [r.int(1, 5), r.nonzero(-3, 3), r.int(-6, 6)];
-      if (r.int(0, 1)) {
-        // f(x) = k e^(ax) + c x  →  f'(0) = ka + c
-        const value = k * a + c;
-        const f = `${k === 1 ? '' : k}e^{${coef(a, 'x')}} ${c === 0 ? '' : c < 0 ? `- ${coef(-c, 'x')}` : `+ ${coef(c, 'x')}`}`.trim();
-        return {
-          prompt: { en: `For ${m(`f(x) = ${f}`)}, find ${m("f'(0)")}.`, ko: `함수 ${m(`f(x) = ${f}`)}에 대하여 ${m("f'(0)")}의 값은?` },
-          value,
-          solution: {
-            en: [`${m(`f'(x) = ${lead(k * a)}e^{${coef(a, 'x')}} ${c === 0 ? '' : plus(c)}`)}.`, `${m(`f'(0) = ${k * a} ${plus(c)} = ${value}`)}.`],
-            ko: [`${m(`f'(x) = ${lead(k * a)}e^{${coef(a, 'x')}} ${c === 0 ? '' : plus(c)}`)}`, `${m(`f'(0) = ${k * a} ${plus(c)} = ${value}`)}`],
-          },
-        };
-      }
-      // f(x) = k ln(ax + 1)... with a > 0 so it is defined at 0
-      const b = Math.abs(a);
-      const value = k * b;
-      const f = `${k === 1 ? '' : k}\\ln(${coef(b, 'x')} + 1)`;
-      return {
-        prompt: { en: `For ${m(`f(x) = ${f}`)}, find ${m("f'(0)")}.`, ko: `함수 ${m(`f(x) = ${f}`)}에 대하여 ${m("f'(0)")}의 값은?` },
-        value,
-        solution: {
-          en: [`${m(`f'(x) = \\frac{${k * b}}{${coef(b, 'x')} + 1}`)}.`, `${m(`f'(0) = ${value}`)}.`],
-          ko: [`${m(`f'(x) = \\frac{${k * b}}{${coef(b, 'x')} + 1}`)}`, `${m(`f'(0) = ${value}`)}`],
-        },
-      };
-    },
-  },
 
   // ---------------- 확률과 통계
   'basic-st-perm': {
@@ -472,63 +407,12 @@ export const BASIC_UNITS: Record<string, ExamTemplate> = {
 // ======================================================================
 export const ADVANCED_UNITS: Record<string, ExamTemplate> = {
   ...ADVANCED_ALG_CALC,
+  ...ADVANCED_C2,
   // ---------------- 수학Ⅰ
 
   // ---------------- 수학Ⅱ
 
   // ---------------- 미적분
-  'adv-c2-chain': {
-    unit: 'calc2',
-    points: 3,
-    make: (r) => {
-      const [n, a] = [r.int(2, 4), r.int(0, 3)];
-      const value = n * (1 + a) ** (n - 1) * 2;
-      const inner = `x^{2} ${a === 0 ? '' : plus(a)}`.trim();
-      return {
-        prompt: { en: `For ${m(`f(x) = (${inner})^{${n}}`)}, find ${m("f'(1)")}.`, ko: `함수 ${m(`f(x) = (${inner})^{${n}}`)}에 대하여 ${m("f'(1)")}의 값은?` },
-        value,
-        solution: {
-          en: [`By the chain rule ${m(`f'(x) = ${n}(${inner})^{${n - 1}} \\times 2x`)}.`, `${m(`f'(1) = ${n} \\times ${1 + a}^{${n - 1}} \\times 2 = ${value}`)}.`],
-          ko: [`합성함수의 미분법에 의하여 ${m(`f'(x) = ${n}(${inner})^{${n - 1}} \\times 2x`)}`, `${m(`f'(1) = ${n} \\times ${1 + a}^{${n - 1}} \\times 2 = ${value}`)}`],
-        },
-      };
-    },
-  },
-  'adv-c2-quotient': {
-    unit: 'calc2',
-    points: 3,
-    make: (r) => {
-      const [c, v, a] = [r.int(1, 3), r.nonzero(-5, 5), r.nonzero(-5, 5)];
-      const b = a * c - v * c * c;
-      const top = polyTex([a, b]);
-      const value = v;
-      return {
-        prompt: { en: `For ${m(`f(x) = \\frac{${top}}{${minus('x', -c)}}`)}, find ${m("f'(0)")}.`, ko: `함수 ${m(`f(x) = \\frac{${top}}{${minus('x', -c)}}`)}에 대하여 ${m("f'(0)")}의 값은?` },
-        value,
-        solution: {
-          en: [`${m(`f'(x) = \\frac{${a}(${minus('x', -c)}) - (${top})}{(${minus('x', -c)})^{2}}`)}.`, `${m(`f'(0) = \\frac{${a * c} - (${b})}{${c * c}} = ${value}`)}.`],
-          ko: [`${m(`f'(x) = \\frac{${a}(${minus('x', -c)}) - (${top})}{(${minus('x', -c)})^{2}}`)}`, `${m(`f'(0) = \\frac{${a * c} - (${b})}{${c * c}} = ${value}`)}`],
-        },
-      };
-    },
-  },
-  'adv-c2-telescoping': {
-    unit: 'calc2',
-    points: 3,
-    make: (r) => {
-      const [p, v] = [r.int(0, 3), r.int(1, 6)];
-      const c = v * (p + 1);
-      const term = `\\frac{${c}}{(n ${p === 0 ? '' : plus(p)})(n ${plus(p + 1)})}`.replace('(n )', 'n');
-      return {
-        prompt: { en: `Find ${m(`\\sum_{n=1}^{\\infty} ${term}`)}.`, ko: `${m(`\\sum_{n=1}^{\\infty} ${term}`)}의 값은?` },
-        value: v,
-        solution: {
-          en: [`${m(`${term} = ${c}\\left(\\frac{1}{n ${p === 0 ? '' : plus(p)}} - \\frac{1}{n ${plus(p + 1)}}\\right)`)}, so the partial sums telescope.`, `The sum is ${m(`${c} \\times \\frac{1}{${p + 1}} = ${v}`)}.`],
-          ko: [`${m(`${term} = ${c}\\left(\\frac{1}{n ${p === 0 ? '' : plus(p)}} - \\frac{1}{n ${plus(p + 1)}}\\right)`)}이므로 부분합에서 항이 차례로 지워진다`, `급수의 합은 ${m(`${c} \\times \\frac{1}{${p + 1}} = ${v}`)}`],
-        },
-      };
-    },
-  },
 
   // ---------------- 확률과 통계
   'adv-st-binomial': {

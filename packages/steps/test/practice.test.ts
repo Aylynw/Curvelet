@@ -81,6 +81,16 @@ describe('practice problems', () => {
     }
   });
 
+  it('미적분Ⅱ templates at the basic and advanced levels, the geometric series and the added exam types ask in at least three ways', () => {
+    const names = Object.keys(TEMPLATES).filter((n) => /^(basic|adv)-c2-|^exam-c2-(substitution|parts|implicit|addition|tangent)$|^exam-geo-series$/.test(n));
+    expect(names.length).toBe(12);
+    for (const name of names) {
+      const shapes = new Set<string>();
+      for (let seed = 1; seed <= 150; seed++) shapes.add(makeProblem(name, seed).prompt!.ko.replace(/-?\d+/g, '#'));
+      expect(shapes.size, name).toBeGreaterThanOrEqual(3);
+    }
+  });
+
   it('every level offers problems on each of its topics', () => {
     for (const level of ['basic', 'advanced', 'exam'] as const)
       for (const topic of levelTopics(level)) for (let k = 0; k < 20; k++) expect(nextProblem(topic, Math.random, level).topic).toBe(topic);
