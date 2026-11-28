@@ -9,7 +9,7 @@ import { readZip } from './zip';
  * this device in IndexedDB (a pack is too big for localStorage), so it works
  * offline.
  */
-export const BANK_URL = 'https://raw.githubusercontent.com/aylynuw/curvelet/main/problems/bank.json';
+export const BANK_URL = 'https://raw.githubusercontent.com/Aylynw/Curvelet/main/problems/bank.json';
 /** where 0.2.4 and earlier kept the set; moved to IndexedDB on first start */
 const OLD_KEY = 'curvelet.bank.v1';
 

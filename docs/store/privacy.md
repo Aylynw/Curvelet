@@ -26,7 +26,7 @@ Exact answers come from SymPy running inside the app (through Pyodide). The engi
 
 ## Updates (desktop app)
 
-A few seconds after it starts, the desktop app asks GitHub whether a newer version is listed on Curvelet's releases page (github.com/aylynuw/curvelet/releases). The request carries nothing about you or your work; like any web request, GitHub sees your IP address. When an update is offered, it is only downloaded and installed if you choose to.
+A few seconds after it starts, the desktop app asks GitHub whether a newer version is listed on Curvelet's releases page (github.com/Aylynw/Curvelet/releases). The request carries nothing about you or your work; like any web request, GitHub sees your IP address. When an update is offered, it is only downloaded and installed if you choose to.
 
 ## Problem sets
 
@@ -74,7 +74,7 @@ Questions about Curvelet go to aylyn@uwux.dev.
 
 ## 업데이트 (데스크톱 앱)
 
-데스크톱 앱은 실행하고 몇 초 뒤에 GitHub의 Curvelet 릴리스 페이지(github.com/aylynuw/curvelet/releases)에 새 버전이 있는지 확인합니다. 이 요청에는 사용자나 작업 내용에 관한 정보가 담기지 않으며, 다른 웹 요청과 마찬가지로 GitHub는 IP 주소를 알 수 있습니다. 업데이트는 사용자가 선택할 때에만 내려받아 설치합니다.
+데스크톱 앱은 실행하고 몇 초 뒤에 GitHub의 Curvelet 릴리스 페이지(github.com/Aylynw/Curvelet/releases)에 새 버전이 있는지 확인합니다. 이 요청에는 사용자나 작업 내용에 관한 정보가 담기지 않으며, 다른 웹 요청과 마찬가지로 GitHub는 IP 주소를 알 수 있습니다. 업데이트는 사용자가 선택할 때에만 내려받아 설치합니다.
 
 ## 문제집
 

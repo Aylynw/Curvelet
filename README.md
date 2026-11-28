@@ -4,7 +4,7 @@ A graphing calculator, symbolic calculator and geometry board that works offline
 
 ![Curvelet's graph view](docs/portfolio/app-graph.png)
 
-**Download:** installers for macOS, Windows and Linux are on the [releases page](https://github.com/aylynuw/curvelet/releases). The desktop app updates itself; if you have 0.2.0, install the next version by hand once. The macOS and Windows builds aren't code-signed yet, so the first launch shows a warning.
+**Download:** installers for macOS, Windows and Linux are on the [releases page](https://github.com/Aylynw/Curvelet/releases). The desktop app updates itself; if you have any 0.2.x version, install 0.3.0 by hand once (updates now come from this repository). The macOS and Windows builds aren't code-signed yet, so the first launch shows a warning.
 
 ## What it does
 
@@ -34,7 +34,7 @@ npm ci
 npm run dev
 ```
 
-That opens the web app at http://curvelet.uwux.dev. The first run copies Pyodide into `packages/cas/pyodide-dist` and downloads the SymPy wheels once, checked against their published hashes.
+That opens the web app at http://localhost:5173. The first run copies Pyodide into `packages/cas/pyodide-dist` and downloads the SymPy wheels once, checked against their published hashes.
 
 ```bash
 npm test
@@ -65,8 +65,8 @@ The desktop app is a [Tauri](https://tauri.app) shell around the same web app; b
 
 The Windows installers are to be signed with free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org). The application is under review; until it is approved the installers are unsigned, and Windows shows a SmartScreen warning (choose "More info", then "Run anyway").
 
-- Committers and reviewers: [aylynuw](https://github.com/aylynuw), the only maintainer
-- Approvers: [aylynuw](https://github.com/aylynuw), who approves each release by hand before it is signed
+- Committers and reviewers: [Aylynw](https://github.com/Aylynw), the only maintainer
+- Approvers: [Aylynw](https://github.com/Aylynw), who approves each release by hand before it is signed
 - Only installers built by this repository's GitHub Actions workflow from its own source are signed
 
 Privacy: the desktop app sends nothing about your work anywhere. Its only network request is a check for a newer version on this repository's releases page, a few seconds after it starts. See the [privacy policy](docs/store/privacy.md).
@@ -81,6 +81,6 @@ The name "Curvelet" and its logo are mine and aren't covered by that license. If
 
 ## 한국어 요약
 
-Curvelet은 인터넷 없이 쓰는 그래프 계산기, 기호 계산기, 기하 도구입니다. 설치 파일은 [릴리스 페이지](https://github.com/aylynuw/curvelet/releases)에 있고, 데스크톱 앱은 스스로 업데이트합니다(0.2.0을 쓰고 있다면 다음 버전만 한 번 직접 설치해 주세요).
+Curvelet은 인터넷 없이 쓰는 그래프 계산기, 기호 계산기, 기하 도구입니다. 설치 파일은 [릴리스 페이지](https://github.com/Aylynw/Curvelet/releases)에 있고, 데스크톱 앱은 스스로 업데이트합니다(0.2.x를 쓰고 있다면 저장소가 옮겨져서 0.3.0만 한 번 직접 설치해 주세요).
 
 코드는 Claude Code가 작성했고, 기능 범위와 디자인 방향을 정하고 앱에서 직접 써 보며 검증한 것은 제가 했습니다. Windows 설치 파일은 SignPath Foundation의 무료 코드 서명을 신청해 둔 상태이고, 승인 전까지는 서명이 없어 SmartScreen 경고가 뜹니다("추가 정보" → "실행"). 코드는 MIT 라이선스로 누구나 쓸 수 있지만, "Curvelet"이라는 이름과 로고는 제 것이라 라이선스에 포함되지 않습니다.

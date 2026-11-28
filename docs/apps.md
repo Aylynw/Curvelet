@@ -47,7 +47,7 @@ The app is signed ad hoc, which is enough to run it on this Mac. To give it to o
 | Linux (x64) | `.deb`, `.rpm`, `.AppImage` |
 
 - **By hand:** on GitHub, Actions → Desktop apps → Run workflow. When it finishes, the installers are under "Artifacts" on the run's page
-- **For a release:** raise the version in `apps/desktop/src-tauri/tauri.conf.json`, `apps/desktop/src-tauri/Cargo.toml` and `apps/desktop/package.json`, commit, then push a tag with the same number. The run is never cancelled, and publishes a release on this repository's [releases page](https://github.com/aylynuw/curvelet/releases) with every installer and `latest.json`:
+- **For a release:** raise the version in `apps/desktop/src-tauri/tauri.conf.json`, `apps/desktop/src-tauri/Cargo.toml` and `apps/desktop/package.json`, commit, then push a tag with the same number. The run is never cancelled, and publishes a release on this repository's [releases page](https://github.com/Aylynw/Curvelet/releases) with every installer and `latest.json`:
 
 ```bash
 git tag v0.2.1
@@ -59,7 +59,7 @@ git push origin v0.2.1
 
 ### Updates in the installed app
 
-The desktop app checks `https://github.com/aylynuw/curvelet/releases/latest/download/latest.json` a few seconds after it starts. When a newer version is listed it offers "Update and restart"; the update is downloaded, its signature checked against the public key in `tauri.conf.json`, installed and the app restarts. With no connection it says nothing and checks again next start. Versions before 0.2.1 looked for updates in a separate releases repository that no longer exists, so 0.2.1 is installed by hand once.
+The desktop app checks `https://github.com/Aylynw/Curvelet/releases/latest/download/latest.json` a few seconds after it starts. When a newer version is listed it offers "Update and restart"; the update is downloaded, its signature checked against the public key in `tauri.conf.json`, installed and the app restarts. With no connection it says nothing and checks again next start. Versions before 0.2.1 looked for updates in a separate releases repository that no longer exists, so 0.2.1 is installed by hand once. The repository moved to Aylynw/Curvelet with 0.3.0; 0.2.x apps still look at the old address, so 0.3.0 is installed by hand once too.
 
 One repository secret makes this work:
 
