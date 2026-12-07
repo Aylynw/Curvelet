@@ -533,9 +533,12 @@ export class Workspace {
     const conds = 'restrict' in stmt ? stmt.restrict : undefined;
     if (!conds?.length) return { range: () => [0, turn] };
     const ctx = this.compileContext(['x', 'y', 't', 'θ']);
+    // let f(t) = … {t > 0}, a(n) = … {n >= 1}: a condition on the parameter is a condition on x
+    const param = stmt.kind === 'define' && stmt.params?.length === 1 && stmt.params[0] !== 'x' ? stmt.params[0]! : null;
+    const onX = (n: Node) => (param ? substitute(n, new Map([[param, { type: 'ident', name: 'x' } as Node]])) : n);
     const rels = conds.map((c) => {
       if (c.type !== 'rel') throw new MathError('Inside { } write a condition, like {x > 0}');
-      return { op: c.op, left: thetaToθ(this.expand(c.left, EMPTY)), right: thetaToθ(this.expand(c.right, EMPTY)) };
+      return { op: c.op, left: thetaToθ(onX(this.expand(c.left, EMPTY))), right: thetaToθ(onX(this.expand(c.right, EMPTY))) };
     });
     const tests = rels.map(({ op, left, right }) => {
       const d = compileReal({ type: 'binary', op: '-', left, right }, ctx);
@@ -632,6 +635,17 @@ export class Workspace {
       const fit = r.value.fit;
       return { id, kind: 'curve', dir: 'y', fn: (x) => evalFit(fit, x), op: '=', label: stmt.kind === 'define' ? `y = ${stmt.name}(x)` : label };
     }
+    // seq(2n + 1, n, 1, 10): the terms as dots (n, a_n)
+    const seqHead = stmt.kind === 'expr' ? stmt.expr : stmt.kind === 'define' && !stmt.params ? stmt.body : null;
+    if (r.status === 'value' && r.value.kind === 'list' && seqHead?.type === 'call' && seqHead.name === 'seq' && seqHead.args.length >= 4 && this.env) {
+      const start = evaluate(seqHead.args[2]!, this.env, this.settings);
+      const step = seqHead.args[4] ? evaluate(seqHead.args[4], this.env, this.settings) : null;
+      if (start.kind === 'num' && (!step || step.kind === 'num')) {
+        const by = step?.kind === 'num' ? step.z.re : 1;
+        const pts = r.value.items.flatMap((z, k) => (z.im === 0 && Number.isFinite(z.re) ? [{ x: start.z.re + k * by, y: z.re }] : []));
+        return { id, kind: 'scatter', pts, ...named };
+      }
+    }
     // cobweb(f, x0, n)
     const head = stmt.kind === 'expr' ? stmt.expr : stmt.kind === 'define' && !stmt.params ? stmt.body : null;
     if (r.status === 'value' && head?.type === 'call' && head.name === 'cobweb' && this.env) {
@@ -694,6 +708,17 @@ export class Workspace {
       }
     }
 
+    // a(n) = …, a_n = …: a sequence, the dots (n, a(n)) for n = 1, 2, 3, … (from 0 when its condition allows)
+    if (stmt.kind === 'define' && stmt.params?.length === 1 && stmt.params[0] === 'n' && r.status === 'function') {
+      const body = substitute(this.expandedBody(id), new Map([['n', { type: 'ident', name: 'x' } as Node]]));
+      const fn = compileReal(body, this.compileContext(['x']));
+      const pts: Pt[] = [];
+      for (let n = mask ? 0 : 1; n <= SEQUENCE_TERMS; n++) {
+        const y = fn([n]);
+        if (Number.isFinite(y) && (!mask || mask(n, y, NaN))) pts.push({ x: n, y });
+      }
+      return { id, kind: 'scatter', pts, label: `${stmt.name}(n)` };
+    }
     // let f(x) = …: the curve y = f(x)
     if (stmt.kind === 'define' && stmt.params?.length === 1 && r.status === 'function') {
       const body = substitute(this.expandedBody(id), new Map([[stmt.params[0]!, { type: 'ident', name: 'x' } as Node]]));
@@ -1052,6 +1077,11 @@ export function asDefinition(stmt: Statement): Statement {
     walk(node);
     return found;
   };
+  // a_n = 2n + 1: the textbook's general term, the function a(n) (a sequence, drawn as dots)
+  const term = left.type === 'ident' ? /^([\p{L}]+)_n$/u.exec(left.name) : null;
+  if (term && free(term[1]!) && uses(right, 'n') && !uses(right, term[1]!) && !uses(right, left.type === 'ident' ? left.name : '')) {
+    return { kind: 'define', mutable: true, implicit: true, name: term[1]!, params: ['n'], body: right, ...(restrict ? { restrict } : {}) };
+  }
   if (left.type === 'ident' && free(left.name) && !uses(right, left.name)) {
     return { kind: 'define', mutable: true, implicit: true, name: left.name, params: null, body: right, ...(restrict ? { restrict } : {}) };
   }
@@ -1099,6 +1129,9 @@ function stepCalls(node: Node): { name: string; arg: Node }[] {
   walk(node);
   return out;
 }
+
+/** how many terms of a sequence are drawn */
+const SEQUENCE_TERMS = 200;
 
 function topOp(node: Node): string | undefined {
   return node.type === 'call' && SYMBOLIC_OPS.has(node.name) ? node.name : undefined;

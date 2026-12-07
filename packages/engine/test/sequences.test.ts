@@ -98,3 +98,38 @@ describe('cobweb diagrams and fields', () => {
     expect(sheet(['slopefield(x, 3)']).graphIssue('1')).toContain('give points');
   });
 });
+
+describe('sequences on the graph', () => {
+  const dots = (...lines: string[]) => {
+    const w = sheet(lines);
+    const g = w.graphables().find((x) => x.id === String(lines.length));
+    return { w, g: g as Extract<Graphable, { kind: 'scatter' }> | undefined };
+  };
+
+  it('draws a_n = … as dots from n = 1', () => {
+    const { w, g } = dots('a_n = 2n + 1');
+    expect(w.result('1')).toMatchObject({ status: 'function', name: 'a', params: ['n'] });
+    expect(g?.kind).toBe('scatter');
+    expect(g!.pts.slice(0, 3)).toEqual([{ x: 1, y: 3 }, { x: 2, y: 5 }, { x: 3, y: 7 }]);
+  });
+
+  it('draws a(n) = … {n >= 1} with its condition on n', () => {
+    const { g } = dots('a(n) = 2^n {n >= 0}');
+    expect(g!.pts[0]).toEqual({ x: 0, y: 1 });
+    expect(g!.pts[3]).toEqual({ x: 3, y: 8 });
+  });
+
+  it('draws seq(…) as dots (n, a_n)', () => {
+    const { g } = dots('seq(2n + 1, n, 1, 10)');
+    expect(g?.kind).toBe('scatter');
+    expect(g!.pts).toHaveLength(10);
+    expect(g!.pts[9]).toEqual({ x: 10, y: 21 });
+  });
+
+  it('keeps a condition on another function\'s own parameter', () => {
+    const w = sheet(['let f(t) = t^2 {t > 0}']);
+    const g = w.graphables()[0] as Extract<Graphable, { kind: 'curve' }>;
+    expect(g.mask!(1, 1, NaN)).toBe(true);
+    expect(g.mask!(-1, 1, NaN)).toBe(false);
+  });
+});
