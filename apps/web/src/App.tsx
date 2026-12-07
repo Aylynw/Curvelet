@@ -1128,6 +1128,7 @@ export function App() {
             }}
             onNotice={(text) => setNotice({ text })}
             calculatorLines={() => linesRef.current.map((l) => l.source).filter((src) => src.trim())}
+            keypad={keypad && <Keypad t={t} onKey={onKeypad} />}
           />
         </main>
       ) : (

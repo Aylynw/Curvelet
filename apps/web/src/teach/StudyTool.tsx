@@ -1,5 +1,5 @@
 import type { EvalSettings, SymbolicResolver } from '@math/engine';
-import { useEffect, useReducer, useRef, useState } from 'react';
+import { useEffect, useReducer, useRef, useState, type ReactNode } from 'react';
 import { bankState, downloadBank, onBank, openBankFile, resetBank, type BankResult } from '../learn/bank';
 import type { Lang } from '../i18n';
 import { Practice } from '../learn/Practice';
@@ -37,6 +37,7 @@ export function StudyTool({
   onFocusField,
   onNotice,
   calculatorLines,
+  keypad,
 }: {
   sheet: Worksheet;
   setSheet: (f: (w: Worksheet) => Worksheet) => void;
@@ -52,8 +53,21 @@ export function StudyTool({
   onFocusField: () => void;
   onNotice: (text: string) => void;
   calculatorLines: () => string[];
+  /** the on-screen keypad, under the practice problem; on a phone it is the only way to type the answer */
+  keypad?: ReactNode;
 }) {
   const [view, setViewState] = useState<View>(loadView);
+  const dockRef = useRef<HTMLDivElement>(null);
+  // on a phone the keypad covers the lower half of the screen: keep the answer field above it while typing
+  const keepAboveKeypad = (target: EventTarget) => {
+    if (!(target instanceof HTMLElement) || target.tagName !== 'MATH-FIELD') return;
+    requestAnimationFrame(() => {
+      const dock = dockRef.current;
+      if (!dock || dock.offsetHeight === 0) return;
+      target.style.scrollMarginBottom = `${dock.offsetHeight + 16}px`;
+      target.scrollIntoView({ block: 'nearest' });
+    });
+  };
   const setView = (v: View) => {
     setViewState(v);
     try {
@@ -64,7 +78,7 @@ export function StudyTool({
   };
 
   return (
-    <div className={`study study--${view}`}>
+    <div className={`study study--${view}`} onFocus={(e) => keepAboveKeypad(e.target)}>
       <div className="study__bar">
         <div className="segmented" role="group" aria-label={s.study}>
           {(['practice', 'worksheet'] as View[]).map((v) => (
@@ -110,6 +124,7 @@ export function StudyTool({
           onNotice={onNotice}
         />
       )}
+      {view === 'practice' && keypad && <div className="keypad-dock" ref={dockRef}>{keypad}</div>}
     </div>
   );
 }
