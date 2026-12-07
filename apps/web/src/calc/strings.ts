@@ -30,6 +30,8 @@ const en = {
   addingBelow: (n: number) => `Adding a line under line ${n}`,
   cancel: 'Cancel',
   fromGraph: 'From the graph:',
+  sampleVariance: 'var and stdev divide by n − 1 (sample). For dividing by n, as in school textbooks, use pvar and pstdev.',
+  trySimplify: 'Simplify it: simplify(…)',
 };
 
 export type CalcStrings = typeof en;
@@ -64,6 +66,8 @@ const ko: CalcStrings = {
   addingBelow: (n: number) => `${n}번째 줄 아래에 추가합니다`,
   cancel: '취소',
   fromGraph: '그래프의 정의:',
+  sampleVariance: 'var와 stdev는 n − 1로 나누는 표본분산·표본표준편차입니다. 교과서처럼 n으로 나누려면 pvar, pstdev를 쓰세요.',
+  trySimplify: '식 정리하기: simplify(…)',
 };
 
 export const CALC: Record<Lang, CalcStrings> = { en, ko };

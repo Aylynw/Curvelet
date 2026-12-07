@@ -55,7 +55,7 @@ const store = (key: string, value: unknown) => {
 };
 
 /** what a result shows, in the chosen format; null when it isn't an answer */
-function answer(r: Result | undefined, t: Strings): { text: string; exact?: string; math?: boolean; note?: boolean; constant?: boolean } | null {
+function answer(r: Result | undefined, t: Strings, complex = false): { text: string; exact?: string; math?: boolean; note?: boolean; constant?: boolean } | null {
   if (!r) return null;
   if (r.status === 'value') {
     if (r.value.kind === 'num' && r.value.z.im === 0) {
@@ -65,7 +65,12 @@ function answer(r: Result | undefined, t: Strings): { text: string; exact?: stri
     return { text: r.text, exact: r.exact };
   }
   if (r.status === 'symbolic') return { text: r.text, math: true, ...(r.constant ? { constant: true } : {}) };
-  if (r.status === 'solved') return { text: r.text, math: true };
+  if (r.status === 'solved') {
+    // x^2 + x + 1 = 0 in real mode: "no real solution" is the answer, not an empty line
+    if (r.special === 'none') return { text: complex ? t.noSolution : t.noRealSolution, note: true };
+    if (r.special === 'all') return { text: t.allNumbers, note: true };
+    return { text: r.text, math: true };
+  }
   if (r.status === 'function') return { text: t.functionOf(r.params.join(', ')), note: true };
   if (r.status === 'relation') return { text: r.holds ? t.yes : t.no };
   return null;
@@ -165,12 +170,12 @@ export function CalculatorTool({
     if (e.def) return e.note || /^[-−\d.\/e+ ]+$/.test(e.text) ? e : { ...e, note: true };
     if (/\bans\b/.test(e.source)) return e;
     const r = ws.result(`row:${e.id}`);
-    const a = r && r.status !== 'pending' ? answer(r, t) : null;
+    const a = r && r.status !== 'pending' ? answer(r, t, settings.complex) : null;
     return a ? { ...e, text: a.text, exact: a.exact, math: a.math, note: a.note, constant: a.constant } : e;
   };
   ws.set('cur', input);
   const result = input.trim() ? ws.result('cur') : undefined;
-  const live = answer(result, t);
+  const live = answer(result, t, settings.complex);
 
   // Ctrl/Cmd+Z steps the tape back while nothing is being typed (with text in the field it undoes the typing);
   // Shift+Ctrl/Cmd+Z or Ctrl+Y steps forward
@@ -345,6 +350,16 @@ export function CalculatorTool({
             </span>
           ) : null}
         </output>
+        {/* var(…) divides by n − 1; the school textbook's variance divides by n */}
+        {result?.status === 'value' && /\b(?:var|stdev)\s*\(/.test(input) && <p className="calc__hint">{s.sampleVariance}</p>}
+        {/* sin^2 x + cos^2 x: a formula in x on its own has no value, but it can be simplified */}
+        {result?.status === 'error' && result.undefinedNames?.length && result.undefinedNames.every((n) => n.length === 1) && !/^\s*simplify\(/.test(input) && (
+          <p className="calc__hint">
+            <button type="button" className="btn btn--small" onClick={() => setInput(`simplify(${input})`)}>
+              {s.trySimplify}
+            </button>
+          </p>
+        )}
         <div className="calc__bar">
           <div className="segmented" role="group" aria-label={s.format}>
             {(['exact', 'decimal'] as const).map((f) => (
