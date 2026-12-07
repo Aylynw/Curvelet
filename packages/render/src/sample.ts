@@ -28,6 +28,27 @@ export function sampleCurve(fn: (t: number) => number, dir: 'y' | 'x', v: Viewpo
     line = [];
   };
 
+  /** sample s where the curve was last undefined, so a line starting after it can be followed back to the edge */
+  let lastUndefined: number | null = null;
+  /**
+   * Points from the defined sample `from` toward the undefined sample `to`, closer each time
+   * (halving the gap), while the curve stays defined and on screen: where ln x or √x meet their edge.
+   */
+  const toEdge = (from: number, to: number): number[] => {
+    const pts: number[] = [];
+    let gap = to - from;
+    for (let k = 0; k < 40; k++) {
+      gap /= 2;
+      const at = to - gap;
+      const value = fn(tAt(at));
+      if (!Number.isFinite(value)) continue;
+      pts.push(...point(at, value));
+      const screen = dir === 'y' ? toPy(v, value) : toPx(v, value);
+      if (screen < -across || screen > 2 * across) break;
+    }
+    return pts;
+  };
+
   // the screen positions of the breaks (a jump in cases), in order
   const breaks = cuts.map((c) => ({ c, s: dir === 'y' ? toPx(v, c) : toPy(v, c) })).sort((a, b) => a.s - b.s);
   let nextBreak = 0;
@@ -66,10 +87,15 @@ export function sampleCurve(fn: (t: number) => number, dir: 'y' | 'x', v: Viewpo
     // outside the line's {…} conditions: not drawn
     if (mask && Number.isFinite(value) && !(dir === 'y' ? mask(t, value, NaN) : mask(value, t, NaN))) value = NaN;
     if (!Number.isFinite(value)) {
+      // the curve ran up to the edge of where it is defined (ln x leaving x > 0 the other way): follow it to that edge
+      if (prev && !mask) line.push(...toEdge(prev.s, s));
       end();
       prev = null;
+      lastUndefined = s;
       continue;
     }
+    // the curve starts at the edge of where it is defined (ln x near 0): it may plunge off screen there, so follow it in
+    if (!prev && lastUndefined !== null && s - lastUndefined <= step * 1.5 && !mask && line.length === 0) line.push(...pairsReversed(toEdge(s, lastUndefined)));
     if (prev) {
       const jump = Math.abs(out(value) - out(prev.value));
       if (jump > across / 2) {
@@ -85,6 +111,13 @@ export function sampleCurve(fn: (t: number) => number, dir: 'y' | 'x', v: Viewpo
   }
   end();
   return lines;
+}
+
+/** [x0, y0, x1, y1, …] with its points in the opposite order */
+function pairsReversed(pts: number[]): number[] {
+  const out: number[] = [];
+  for (let k = pts.length - 2; k >= 0; k -= 2) out.push(pts[k]!, pts[k + 1]!);
+  return out;
 }
 
 /** Fill polygons for y > f(x), y < f(x), x > g(y), x < g(y): each curve piece closed against the screen edge. */
