@@ -124,6 +124,15 @@ describe('textbook forms', () => {
     expect(textToLatex('sum([1, 2])')).toContain('\\operatorname{sum}');
   });
 
+  it('reads a log base written without brackets apart from its argument', () => {
+    expect(latexToText('\\log_2x=3')).toBe('log_2 x = 3');
+    expect(latexToText('\\log_{2}8')).toBe('log_2 8');
+    expect(latexToText('\\log_{10}100')).toBe('log_10 100');
+    expect(latexToText('\\log_2\\left(x\\right)=3')).toBe('log_2(x) = 3');
+    expect(latexToText('\\log x')).toBe('log x');
+    expect(parse('log_2 x = 3')).toBeTruthy();
+  });
+
   it('reads what MathLive writes for the keypad templates', () => {
     expect(latexToText('\\int_{0}^{\\pi}\\sin(x)\\,\\mathrm{d}x')).toBe('integrate(sin(x), x, 0, pi)');
     expect(latexToText('\\int x\\,dx')).toBe('integrate(x, x)');

@@ -19,6 +19,8 @@ describe('compileReal', () => {
     ['|x - 5|', 2, 3],
     ['ln(e^x)', 2.5, 2.5],
     ['log_2(x)', 8, 3],
+    ['log_2 x', 8, 3],
+    ['log_2 x^2', 4, 4],
     ['max(x, 3)', 1, 3],
     ['x!', 4, 24],
   ])('%s at %d = %d', (src, x, expected) => {

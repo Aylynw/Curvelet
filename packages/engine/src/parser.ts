@@ -11,6 +11,8 @@ export const PARENLESS_FUNCS = new Set([
   'arcsin', 'arccos', 'arctan', 'asin', 'acos', 'atan',
   'ln', 'log', 'exp', 'sqrt', 'cbrt',
 ]);
+/** log_2 x, log_3 9: a log with its base written as a subscript takes no parentheses either */
+const parenless = (name: string) => PARENLESS_FUNCS.has(name) || /^log_\d+$/.test(name);
 const TRIG = new Set(['sin', 'cos', 'tan', 'sec', 'csc', 'cot']);
 const REL_OPS = new Set(['=', '<', '>', '<=', '>=', '!=']);
 /** words that join or open parts of a line, never names multiplied in */
@@ -397,7 +399,7 @@ class Parser {
     }
     if (primes > 0) throw new MathError(`Write ${name}${"'".repeat(primes)}(x) with an argument`, t.pos);
 
-    if (PARENLESS_FUNCS.has(name)) return this.parenlessCall(name, t);
+    if (parenless(name)) return this.parenlessCall(name, t);
     return { type: 'ident', name };
   }
 
@@ -425,7 +427,7 @@ class Parser {
       }
       // argument: a chain of implicit factors, stopping at the next built-in function
       let arg = this.power();
-      while (this.peek().type === 'ident' && !PARENLESS_FUNCS.has(this.peek().value) && this.startsImplicitFactor()) {
+      while (this.peek().type === 'ident' && !parenless(this.peek().value) && this.startsImplicitFactor()) {
         arg = { type: 'binary', op: '*', left: arg, right: this.power() };
       }
       call = { type: 'call', name, args: [arg], primes: 0 };

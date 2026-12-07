@@ -455,7 +455,7 @@ function closesAtEnd(s: string): boolean {
 
 // ---------------------------------------------------------------- LaTeX → text
 
-type Piece = { text: string; kind: 'word' | 'cmd' | 'pow' | 'frac' | 'open' | 'close' | 'op' | 'space' };
+type Piece = { text: string; kind: 'word' | 'cmd' | 'pow' | 'frac' | 'open' | 'close' | 'op' | 'space' | 'logBase' };
 
 const OPEN: Record<string, string> = { '(': '(', '[': '[', '\\lbrack': '[', '\\{': '{', '\\lbrace': '{', '|': '|', '\\vert': '|', '\\lvert': '|', '\\|': '|', '.': '' };
 const CLOSE: Record<string, string> = { ')': ')', ']': ']', '\\rbrack': ']', '\\}': '}', '\\rbrace': '}', '|': '|', '\\vert': '|', '\\rvert': '|', '\\|': '|', '.': '' };
@@ -689,7 +689,15 @@ function convert(latex: string): Piece[] {
         continue;
       }
       if (t === '_') {
-        push(`_${inner.replace(/[^\p{L}\p{N}_]/gu, '')}`, 'word');
+        const sub = inner.replace(/[^\p{L}\p{N}_]/gu, '');
+        const last = pieces[pieces.length - 1];
+        // \log_2 x, \log_{2}8: the base, then the argument apart from it (not log_2x, log_28)
+        if (last?.kind === 'cmd' && last.text === 'log' && /^\d+$/.test(sub)) {
+          last.text = `log_${sub}`;
+          last.kind = 'logBase';
+          continue;
+        }
+        push(`_${sub}`, 'word');
         continue;
       }
       const last = pieces[pieces.length - 1];
@@ -772,7 +780,9 @@ function join(pieces: Piece[]): string {
     }
     const endsWord = /[\p{L}\p{N}_.']$/u.test(out);
     const startsWord = /^[\p{L}\p{N}]/u.test(p.text);
-    if (prev && endsWord) {
+    if (prev?.kind === 'logBase') {
+      if (startsWord) out += ' ';
+    } else if (prev && endsWord) {
       if (p.kind === 'frac' || prev.kind === 'frac' || prev.kind === 'pow') {
         // only where the text would read differently: names or numbers merging, brackets read as a call
         const merges = (/[\p{L}_']$/u.test(out) && startsWord) || (/\d$/.test(out) && /^[\d.]/.test(p.text));
