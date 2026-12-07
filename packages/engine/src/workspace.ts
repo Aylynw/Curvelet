@@ -880,7 +880,15 @@ export class Workspace {
     if (call.args.length !== 1) throw new MathError(`${call.name}${marks} takes 1 argument, got ${call.args.length}`);
     const p = def.params[0]!;
     const formula = this.inline(this.expandedBody(id!), new Set([p]));
-    const ans = this.runSymbolic('diff', [formula, { type: 'ident', name: p }, { type: 'num', value: call.primes }], new Set([p]));
+    let ans: Answer;
+    try {
+      ans = this.runSymbolic('diff', [formula, { type: 'ident', name: p }, { type: 'num', value: call.primes }], new Set([p]));
+    } catch (e) {
+      // still on its way, or no engine: a derivative worked out here does meanwhile
+      const quick = (e instanceof PendingError || e instanceof MathError) && this.resolver?.derivative?.(formula, p, call.primes);
+      if (!quick) throw e;
+      return substitute(quick, new Map([[p, call.args[0]!]]));
+    }
     return substitute(parseAnswer(ans.expr!), new Map([[p, call.args[0]!]]));
   }
 

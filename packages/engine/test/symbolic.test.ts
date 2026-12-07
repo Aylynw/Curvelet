@@ -14,6 +14,7 @@ import {
  */
 class FakeResolver implements SymbolicResolver {
   asked: string[] = [];
+  derivative?: SymbolicResolver["derivative"];
   holding = false;
   constructor(private table: Record<string, SymbolicAnswer>) {}
   resolve(op: string, args: Parameters<SymbolicResolver['resolve']>[1]): SymbolicAnswer | undefined {
@@ -163,5 +164,30 @@ describe('symbolic functions in the workspace', () => {
   it('refuses to redefine symbolic function names', () => {
     const { w } = setup({}, 'let diff = 3');
     expect(show(w.result('1'))).toBe("error: diff is a built-in name and can't be redefined");
+  });
+});
+
+describe("f'(x) before the symbolic engine answers", () => {
+  // a stand-in for the app's JS derivative: knows only d/dx x^2 = 2x
+  const quick = (formula: Parameters<NonNullable<SymbolicResolver['derivative']>>[0], x: string, order: number) =>
+    printNode(formula) === 'x^2' && x === 'x' && order === 1 ? parseExpression('2x') : null;
+
+  it('graphs and evaluates with the quick derivative while the answer is on its way', () => {
+    const { w, resolver } = setup({}, 'let h(x) = x^2', 'y = h\'(x)', "h'(3)");
+    resolver.holding = true;
+    resolver.derivative = quick;
+    w.refresh();
+    const curve = w.graphables().find((g) => g.id === '2');
+    expect(curve).toMatchObject({ kind: 'curve' });
+    expect((curve as { fn: (x: number) => number }).fn(5)).toBe(10);
+    expect(show(w.result('3'))).toBe('6');
+  });
+
+  it('uses it when the engine fails (offline), and still waits when it has no rule', () => {
+    const { w, resolver } = setup({}, 'let h(x) = x^2', "h'(3)", 'let g(x) = |x|', "g'(1)");
+    resolver.derivative = quick;
+    w.refresh();
+    expect(show(w.result('2'))).toBe('6');
+    expect(show(w.result('4'))).toMatch(/^error: /);
   });
 });

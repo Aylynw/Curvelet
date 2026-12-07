@@ -17,6 +17,9 @@ export class CasResolver implements SymbolicResolver {
   private inflight = 0;
   private waiters: (() => void)[] = [];
 
+  /** set by the app: a derivative worked out without SymPy, for f'(x) meanwhile */
+  derivative?: (formula: Node, x: string, order: number) => Node | null;
+
   constructor(private runtime: CasRuntime) {}
 
   /** Called after each answer arrives. Returns an unsubscribe function. */

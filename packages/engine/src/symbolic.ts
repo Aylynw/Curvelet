@@ -42,6 +42,12 @@ export type SymbolicAnswer =
  */
 export interface SymbolicResolver {
   resolve(op: string, args: Node[], settings: EvalSettings): SymbolicAnswer | undefined;
+  /**
+   * The order-th derivative of `formula` in `x`, worked out at once without the
+   * symbolic engine, or null. f'(x) uses it while the engine's answer is on its
+   * way or can't come (offline), so a graph of f' needn't wait for it.
+   */
+  derivative?(formula: Node, x: string, order: number): Node | null;
 }
 
 /**
