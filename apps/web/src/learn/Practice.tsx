@@ -187,6 +187,8 @@ export function Practice({
         </div>
       </div>
 
+      {(topic === 'calc2' || topic === 'geometry') && <p className="practice__scope">{s.outOfScope}</p>}
+
       <div className="practice__record">
         <span>{unit && unit.tried > 0 ? s.unitRecord(unit.right, unit.tried) : s.unitRecordNone}</span>
         {missedKind && (
