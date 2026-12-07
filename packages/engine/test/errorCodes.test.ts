@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Workspace } from '../src';
+import { EMPTY_ENV, evaluate, MathError, parseExpression, Workspace } from '../src';
 
 function resultOf(src: string) {
   const w = new Workspace();
@@ -33,5 +33,22 @@ describe('error codes', () => {
     expect(resultOf('x + 1')).toMatchObject({ message: 'x is not defined' });
     expect(resultOf('1 + _')).toMatchObject({ message: 'Unexpected character "_"' });
     expect(resultOf('[1, 2 = 3]')).toMatchObject({ message: 'Expected "]" but found "="' });
+  });
+});
+
+describe('did-you-mean hint', () => {
+  const thrown = (src: string) => {
+    try {
+      evaluate(parseExpression(src), EMPTY_ENV, { angle: 'rad', complex: false });
+    } catch (e) {
+      return e as MathError;
+    }
+    throw new Error('did not throw');
+  };
+  it('carries the suggested call', () => {
+    expect(thrown('sinx')).toMatchObject({ code: 'undefined-name', args: { name: 'sinx', hint: 'sin(x)' } });
+  });
+  it('has no hint when nothing is close', () => {
+    expect(thrown('qq').args).toEqual({ name: 'qq' });
   });
 });

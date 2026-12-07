@@ -508,9 +508,10 @@ const ko: Strings = {
     prefix: '식을 읽지 못했습니다: ',
     byCode: {
       'undefined-name': (a) =>
-        a.names
+        (a.names
           ? `${withParticle(a.names, '가')} 정의되지 않았습니다. 슬라이더로 만들거나 let으로 정해 주세요`
-          : `${withParticle(a.name!, '가')} 정의되지 않았습니다. 슬라이더로 만들거나 let ${a.name} = …로 정해 주세요`,
+          : `${withParticle(a.name!, '가')} 정의되지 않았습니다. 슬라이더로 만들거나 let ${a.name} = …로 정해 주세요`) +
+        (a.hint ? ` ${withParticle(a.hint, '를')} 뜻했나요?` : ''),
       'unexpected-char': (a) => `${quoted(a.char!, '는')} 식에 쓸 수 없는 문자입니다`,
       missing: (a) => `${quoted(a.token!, '가')} 빠졌습니다`,
       'expected-found': (a) => `"${a.found}" 앞에 ${quoted(a.expected!, '가')} 있어야 합니다`,

@@ -192,7 +192,7 @@ class Evaluator {
       }
       const fn = Object.keys(FUNCTIONS).find((f) => name.startsWith(f) && name.length > f.length);
       const hint = fn ? ` Did you mean ${fn}(${name.slice(fn.length)})?` : '';
-      throw new MathError(`${name} is not defined.${hint}`, undefined, 'undefined-name', { name });
+      throw new MathError(`${name} is not defined.${hint}`, undefined, 'undefined-name', fn ? { name, hint: `${fn}(${name.slice(fn.length)})` } : { name });
     }
     return parts.map((p) => this.single(p, env)).reduce((acc, v) => binary('*', acc, v));
   }
