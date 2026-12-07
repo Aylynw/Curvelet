@@ -2,6 +2,8 @@ import type { Lang } from '../i18n';
 
 const en = {
   open: 'Draw or use a photo',
+  trial: 'Experimental',
+  trialHint: 'Reading handwriting and photos is still being tested: ∫, Σ and Greek letters are not read yet.',
   close: 'Hide drawing and photo',
   modes: 'Input',
   draw: 'Draw',
@@ -27,6 +29,8 @@ export type InkStrings = typeof en;
 
 const ko: InkStrings = {
   open: '손글씨 또는 사진으로 입력',
+  trial: '실험 기능',
+  trialHint: '손글씨와 사진 읽기는 아직 시험 중입니다. ∫, Σ, 그리스 문자는 아직 읽지 못합니다.',
   close: '손글씨와 사진 닫기',
   modes: '입력 방법',
   draw: '손글씨',

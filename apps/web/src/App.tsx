@@ -1359,6 +1359,9 @@ export function App() {
               </svg>
               {inkOpen ? ink.close : ink.open}
             </button>
+            <span className="ink-toggle__trial" title={ink.trialHint}>
+              {ink.trial}
+            </span>
           </div>
           {inkOpen && (
             <Suspense fallback={<p className="ink__loading">{ink.reading}</p>}>
