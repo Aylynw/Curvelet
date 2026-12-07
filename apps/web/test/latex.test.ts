@@ -124,6 +124,17 @@ describe('textbook forms', () => {
     expect(textToLatex('sum([1, 2])')).toContain('\\operatorname{sum}');
   });
 
+  it('reads textbook combinations and systems of equations', () => {
+    expect(latexToText('{}_5C_2')).toBe('nCr(5, 2)');
+    expect(latexToText('{}_{n}\\mathrm{P}_{r}')).toBe('nPr(n, r)');
+    expect(latexToText('\\begin{cases}x+y=3\\\\x-y=1\\end{cases}')).toBe('solve(x + y = 3, x - y = 1)');
+    expect(latexToText('x+y=3,\\ x-y=1')).toBe('solve(x + y = 3, x - y = 1)');
+    // cases with conditions stay cases; a subscript on a name stays a subscript
+    expect(latexToText('\\begin{cases}x&x<0\\\\x^2&x\\ge0\\end{cases}')).toBe('{x < 0: x, x >= 0: x^2}');
+    expect(latexToText('a_1+C_2')).toBe('a_1 + C_2');
+    expect(latexToText('y=2x,\\ y=x+1')).toBe('y = 2x, y = x + 1');
+  });
+
   it('reads a log base written without brackets apart from its argument', () => {
     expect(latexToText('\\log_2x=3')).toBe('log_2 x = 3');
     expect(latexToText('\\log_{2}8')).toBe('log_2 8');

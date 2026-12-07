@@ -156,6 +156,9 @@ function casesText(inner: string): string {
     else branches.push(`${cond}: ${value}`);
   }
   if (fallback !== null) branches.push(fallback);
+  // rows of equations with no conditions: a system of equations, as a textbook writes one with a brace
+  const rows = inner.split(/\\\\/).map((row) => latexToText(row.split('&')[0] ?? '').trim()).filter(Boolean);
+  if (rows.length >= 2 && !inner.includes('&') && rows.every(isEquation)) return `solve(${rows.join(', ')})`;
   return `{${branches.join(', ')}}`;
 }
 
@@ -843,7 +846,39 @@ function tidy(text: string): string {
 
 /** LaTeX from the editor → the line's plain text. */
 export function latexToText(latex: string): string {
-  return conditionBrackets(tidy(toText(latex)));
+  const text = combinations(conditionBrackets(tidy(toText(latex))));
+  return system(text) ?? text;
+}
+
+/** ₅C₂, ₅P₂ (a subscript before C or P, as Korean textbooks write them) → nCr(5, 2), nPr(5, 2) */
+function combinations(text: string): string {
+  return text.replace(/(^|[^\p{L}\p{N}_)\]'])_([\p{L}\p{N}]+) ?([CP])_([\p{L}\p{N}]+)/gu, (_m, before: string, n: string, op: string, r: string) => `${before}n${op}r(${n}, ${r})`);
+}
+
+/** one equation: a single = and no other relation */
+const isEquation = (part: string) => /^[^=<>≤≥≠]+=[^=<>≤≥≠]+$/.test(part);
+
+/**
+ * x + y = 3, x - y = 1: equations joined by commas are a system to solve.
+ * Not definitions (let a = 1, f(x) = …) and not graphs of y = … or x = … alone.
+ */
+function system(text: string): string | null {
+  const parts: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let k = 0; k < text.length; k++) {
+    const c = text[k]!;
+    if ('([{'.includes(c)) depth++;
+    else if (')]}'.includes(c)) depth--;
+    else if (c === ',' && depth === 0) {
+      parts.push(text.slice(start, k).trim());
+      start = k + 1;
+    }
+  }
+  parts.push(text.slice(start).trim());
+  if (parts.length < 2 || !parts.every(isEquation)) return null;
+  if (parts.some((p) => /^(?:let|const)\s/.test(p) || /^[\p{L}][\p{L}\p{N}_]*\([^)]*\)\s*=/u.test(p) || /^[xy]\s*=/.test(p))) return null;
+  return `solve(${parts.join(', ')})`;
 }
 
 /** x^2*(x >= 0): a bracket holding a condition is a case's condition, not a factor, so it loses the * */
