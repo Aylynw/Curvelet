@@ -75,7 +75,6 @@ const CLICK_SLOP = 4;
 
 type Corner = 'nw' | 'ne' | 'se' | 'sw';
 
-const at = (p: Poi) => `(${coordinate(p.x)}, ${coordinate(p.y)})`;
 
 export function GraphPanel({
   graphables,
@@ -229,6 +228,10 @@ export function GraphPanel({
     guideText: figure.guides && Object.fromEntries(Object.entries(figure.guides).map(([k, v]) => [k, v === null ? null : prettyGuide(v)])),
     coord: numberForm === 'exact' ? (n: number) => (Number.isInteger(n) ? String(n) : prettyExact(toFraction(n, 1000) ?? exactNumber(n)) ?? coordinate(n)) : undefined,
   };
+
+  /** a number in the point list: √2, π/2, 1/3 when shown exactly and it is one, else a short decimal */
+  const num = (n: number) => sceneOpts.coord?.(n) ?? coordinate(n);
+  const at = (p: Pick<Poi, 'x' | 'y'>) => `(${num(p.x)}, ${num(p.y)})`;
 
   const selectedGraph = graphables.find((g) => g.id === selected && g.kind !== 'point') ?? null;
   // the selected shape's handles: the pairs written in its line, and the named points it is built on
@@ -1138,8 +1141,8 @@ export function GraphPanel({
               type="button"
               className="gcross"
               style={{ left: toPx(viewport, q.x), top: toPy(viewport, q.y) }}
-              title={t.markCrossing(at({ x: q.x, y: q.y } as Poi))}
-              aria-label={t.markCrossing(at({ x: q.x, y: q.y } as Poi))}
+              title={t.markCrossing(at(q))}
+              aria-label={t.markCrossing(at(q))}
               onClick={() => onAddPoint(q.x, q.y)}
             />
           ))}
@@ -1337,7 +1340,7 @@ export function GraphPanel({
                     {sameCurve.map((o) => (
                       <li key={`overlap-${o.from}-${o.ids.join()}`} className="poi__overlap">
                         <span>{t.overlapWith(lineNumber(o.ids[1]))}</span>
-                        <span className="num poi__at">{`${coordinate(o.from)} ≤ x ≤ ${coordinate(o.to)}`}</span>
+                        <span className="num poi__at">{`${num(o.from)} ≤ x ≤ ${num(o.to)}`}</span>
                       </li>
                     ))}
                   </ul>
