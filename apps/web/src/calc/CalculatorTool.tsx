@@ -145,6 +145,18 @@ export function CalculatorTool({
   useEffect(() => onAnswer(rerender), [onAnswer]);
 
   useEffect(() => store(TAPE_KEY, tape), [tape]);
+  // on a phone the tape runs above the input: open at the input and the latest results, not the oldest line
+  const displayBox = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    // the tape's math is typeset over the first moments, which sets the height: follow it for a second
+    const timers = [100, 400, 1000].map((ms) =>
+      setTimeout(() => {
+        const box = displayBox.current?.getBoundingClientRect();
+        if (box && box.bottom > innerHeight) displayBox.current!.scrollIntoView({ block: 'end' });
+      }, ms),
+    );
+    return () => timers.forEach(clearTimeout);
+  }, []);
   useEffect(() => {
     tapeRef.current?.lastElementChild?.scrollIntoView({ block: 'nearest' });
   }, [tape.length]);
@@ -309,7 +321,7 @@ export function CalculatorTool({
         )}
       </section>
 
-      <section className="calc__display">
+      <section className="calc__display" ref={displayBox}>
         {place && tape.some((e) => e.id === place.id) && (
           <div className="calc__place">
             <span>{place.kind === 'edit' ? s.editingLine(tape.findIndex((e) => e.id === place.id) + 1) : s.addingBelow(tape.findIndex((e) => e.id === place.id) + 1)}</span>
