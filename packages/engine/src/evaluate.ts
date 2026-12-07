@@ -192,7 +192,7 @@ class Evaluator {
       }
       const fn = Object.keys(FUNCTIONS).find((f) => name.startsWith(f) && name.length > f.length);
       const hint = fn ? ` Did you mean ${fn}(${name.slice(fn.length)})?` : '';
-      throw new MathError(`${name} is not defined.${hint}`);
+      throw new MathError(`${name} is not defined.${hint}`, undefined, 'undefined-name', { name });
     }
     return parts.map((p) => this.single(p, env)).reduce((acc, v) => binary('*', acc, v));
   }
@@ -208,7 +208,8 @@ class Evaluator {
     const { name, primes } = node;
     if (primes > 0 || SYMBOLIC_OPS.has(name)) {
       // the workspace replaces these before evaluating; reaching here means no symbolic engine
-      throw new MathError(`${primes > 0 ? `${name}${"'".repeat(primes)}` : name} needs the symbolic engine`);
+      const op = primes > 0 ? `${name}${"'".repeat(primes)}` : name;
+      throw new MathError(`${op} needs the symbolic engine`, undefined, 'needs-symbolic', { op });
     }
 
     const user = env.func(name);
@@ -280,7 +281,7 @@ class Evaluator {
     if (splitName(name, isKnown) && node.args.length === 1) {
       return binary('*', this.ident(name, env), this.eval(node.args[0]!, env));
     }
-    throw new MathError(`${name} is not defined`);
+    throw new MathError(`${name} is not defined`, undefined, 'undefined-name', { name });
   }
 
   /** a name in front of a bracket that multiplies it (a number), rather than a function */

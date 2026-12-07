@@ -51,7 +51,9 @@ class Parser {
   private expectOp(value: string): Token {
     const t = this.next();
     if (t.type !== 'op' || t.value !== value) {
-      throw new MathError(t.type === 'eof' ? `Missing "${value}"` : `Expected "${value}" but found "${t.value}"`, t.pos);
+      throw t.type === 'eof'
+        ? new MathError(`Missing "${value}"`, t.pos, 'missing', { token: value })
+        : new MathError(`Expected "${value}" but found "${t.value}"`, t.pos, 'expected-found', { expected: value, found: t.value });
     }
     return t;
   }
@@ -63,7 +65,9 @@ class Parser {
   expectEnd(): void {
     const t = this.peek();
     if (t.type !== 'eof') {
-      throw new MathError(t.value === ')' ? 'Unmatched ")"' : `Unexpected "${t.value}"`, t.pos);
+      throw t.value === ')'
+        ? new MathError('Unmatched ")"', t.pos, 'unmatched', { token: ')' })
+        : new MathError(`Unexpected "${t.value}"`, t.pos);
     }
   }
 

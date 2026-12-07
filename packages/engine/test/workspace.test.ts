@@ -60,6 +60,8 @@ describe('errors', () => {
       status: 'error',
       message: 'c, m, x are not defined',
       undefinedNames: ['c', 'm', 'x'],
+      code: 'undefined-name',
+      args: { names: 'c, m, x' },
     });
   });
 

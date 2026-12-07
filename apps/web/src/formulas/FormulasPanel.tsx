@@ -2,7 +2,8 @@ import { Workspace, type EvalSettings, type SymbolicResolver } from '@math/engin
 import { useEffect, useMemo, useReducer, useState } from 'react';
 import { MathText } from '../components/MathText';
 import { NumberText } from '../components/ResultView';
-import { REFERENCE, type Lang } from '../i18n';
+import { errorText } from '../errorText';
+import { REFERENCE, STRINGS, type Lang } from '../i18n';
 import { FORMULAS, formulaLines, inputName, SUBJECTS, type Formula, type Subject } from './library';
 import { loadPrefs, savePrefs, type FormulaPrefs, type FormulaStrings } from './strings';
 
@@ -211,7 +212,7 @@ function FormulaCard({
               </label>
             ))}
           </div>
-          <Result f={f} values={values} s={s} settings={settings} resolver={resolver} onAnswer={onAnswer} />
+          <Result f={f} values={values} s={s} lang={lang} settings={settings} resolver={resolver} onAnswer={onAnswer} />
           <button type="button" className="btn btn--small btn--primary formula__insert" onClick={() => onInsert(values)}>
             {s.insert}
           </button>
@@ -226,6 +227,7 @@ function Result({
   f,
   values,
   s,
+  lang,
   settings,
   resolver,
   onAnswer,
@@ -233,6 +235,7 @@ function Result({
   f: Formula;
   values: Record<string, string>;
   s: FormulaStrings;
+  lang: Lang;
   settings: EvalSettings;
   resolver?: SymbolicResolver;
   onAnswer: (l: () => void) => () => void;
@@ -246,14 +249,14 @@ function Result({
     // the first input with an error says what to fix
     const k = f.inputs.findIndex((_, n) => w.result(String(n))?.status === 'error');
     const e = k >= 0 ? w.result(String(k)) : undefined;
-    return { res: w.result(String(lines.length - 1)), bad: e?.status === 'error' ? `${inputName(f.inputs[k]!.name)}: ${e.message}` : null };
+    return { res: w.result(String(lines.length - 1)), bad: e?.status === 'error' ? `${inputName(f.inputs[k]!.name)}: ${errorText(e, STRINGS[lang])}` : null };
     // version: SymPy answered
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [f, values, settings, resolver, version]);
+  }, [f, values, settings, resolver, version, lang]);
   let body: React.ReactNode;
   if (bad) body = <span className="result__error">{bad}</span>;
   else if (!res || res.status === 'pending') body = <span className="result__note">{s.working}</span>;
-  else if (res.status === 'error') body = <span className="result__error">{res.message}</span>;
+  else if (res.status === 'error') body = <span className="result__error">{errorText(res, STRINGS[lang])}</span>;
   else if (res.status === 'value')
     body = (
       <span className="result__value">

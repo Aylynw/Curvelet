@@ -124,7 +124,7 @@ function compile(node: Node, ctx: CompileContext, fns: Record<string, (a: number
         return (v) => factors.reduce((acc, f) => acc * f(v), 1);
       }
       if (node.name === 'i') throw new MathError('Complex numbers can’t be graphed on the real plane');
-      throw new MathError(`${node.name} is not defined`);
+      throw new MathError(`${node.name} is not defined`, undefined, 'undefined-name', { name: node.name });
     }
     case 'unary': {
       const a = c(node.arg);
@@ -296,7 +296,7 @@ function compileC(node: Node, ctx: ComplexContext, fns: Record<string, (a: Compl
         const factors = parts.map((p) => c({ type: 'ident', name: p }));
         return (z) => factors.reduce((acc, f) => acc.mul(f(z)), Complex.ONE);
       }
-      throw new MathError(`${node.name} is not defined`);
+      throw new MathError(`${node.name} is not defined`, undefined, 'undefined-name', { name: node.name });
     }
     case 'unary': {
       const a = c(node.arg);

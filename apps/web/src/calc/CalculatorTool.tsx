@@ -4,6 +4,7 @@ import { Keypad, type KeyAction } from '../components/Keypad';
 import { MathInput } from '../components/MathInput';
 import { MathText } from '../components/MathText';
 import { NumberText } from '../components/ResultView';
+import { errorText } from '../errorText';
 import type { Strings } from '../i18n';
 import { textToLatex } from '../math/latex';
 import type { MathfieldElement } from '../math/mathlive';
@@ -355,7 +356,7 @@ export function CalculatorTool({
           {result?.status === 'pending' ? (
             <span className="calc__note">{s.waiting}</span>
           ) : result?.status === 'error' ? (
-            <span className="calc__note calc__note--error">{result.message}</span>
+            <span className="calc__note calc__note--error">{errorText(result, t)}</span>
           ) : display !== null ? (
             <span className="calc__big">
               {format === 'decimal' && live?.exact && '≈ '}

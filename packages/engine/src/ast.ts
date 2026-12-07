@@ -41,11 +41,17 @@ export type Statement =
       body: Node;
     };
 
+/** Which kind of problem an error is, so a screen in another language can word it itself. */
+export type ErrorCode = 'undefined-name' | 'unexpected-char' | 'missing' | 'expected-found' | 'unmatched' | 'domain' | 'needs-symbolic';
+
 export class MathError extends Error {
   constructor(
     message: string,
     /** character offset in the source, when known */
     public pos?: number,
+    public code?: ErrorCode,
+    /** the pieces the message is built from (a name, a token), for rewording it */
+    public args?: Record<string, string>,
   ) {
     super(message);
     this.name = 'MathError';

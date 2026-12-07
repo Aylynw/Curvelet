@@ -1,5 +1,6 @@
 import { formatComplex, formatReal, formatValue, polygonArea, type Complex, type Result, type Shape, type Value } from '@math/engine';
 import type { ReactNode } from 'react';
+import { errorText } from '../errorText';
 import type { Strings } from '../i18n';
 import { MathText } from './MathText';
 import { exactNumber } from '../calc/fraction';
@@ -274,7 +275,7 @@ function ResultViewInner({
       return (
         <span className="result__error" role="status">
           <span>
-            {result.message}
+            {errorText(result, t)}
           </span>
           {definable.length > 0 && (
             <span className="result__actions">

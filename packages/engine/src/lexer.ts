@@ -69,7 +69,7 @@ export function tokenize(src: string): Token[] {
       i += op.length;
       continue;
     }
-    throw new MathError(`Unexpected character "${ch}"`, i);
+    throw new MathError(`Unexpected character "${ch}"`, i, 'unexpected-char', { char: ch });
   }
   tokens.push({ type: 'eof', value: '', pos: src.length });
   return tokens;

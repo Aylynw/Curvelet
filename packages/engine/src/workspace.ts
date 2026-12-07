@@ -1,4 +1,4 @@
-import { liftPower, MathError, type Node, type RelOp, type Statement } from './ast';
+import { liftPower, MathError, type ErrorCode, type Node, type RelOp, type Statement } from './ast';
 import { CONSTANTS, DEFAULT_SETTINGS, FUNCTIONS, VALUE_FUNCTIONS, isBuiltinName, logBase, type EvalSettings } from './builtins';
 import { compileComplex, compileReal, type CompileContext, type ComplexFn } from './compile';
 import { GEOMETRY_FUNCTIONS, type Pt, type Shape } from './geometry';
@@ -44,7 +44,7 @@ export type Result =
   /** waiting for the symbolic engine */
   | { status: 'pending' }
   /** `undefinedNames` lists names that could become sliders */
-  | { status: 'error'; message: string; pos?: number; undefinedNames?: string[] };
+  | { status: 'error'; message: string; pos?: number; undefinedNames?: string[]; code?: ErrorCode; args?: Record<string, string> };
 
 /** Where a line's {…} conditions hold; t is the parameter of parametric and polar curves (NaN otherwise). */
 export type Mask = (x: number, y: number, t: number) => boolean;
@@ -178,7 +178,7 @@ export class Workspace {
   setValue(name: string, value: number): string[] {
     const id = this.owners.get(name);
     const def = id ? this.def(id) : null;
-    if (!id || !def) throw new MathError(`${name} is not defined`);
+    if (!id || !def) throw new MathError(`${name} is not defined`, undefined, 'undefined-name', { name });
     if (def.params) throw new MathError(`${name} is a function, not a value`);
     if (!def.mutable) throw new MathError(`${name} is a const and can't be changed`);
     // a = 2 stays without let; let a = 2 keeps it
@@ -934,7 +934,7 @@ export class Workspace {
   }
 
   private runSymbolic(op: string, args: Node[], bound: Set<string>): Answer {
-    if (!this.resolver) throw new MathError(`${op} needs the symbolic engine, which isn't loaded here`);
+    if (!this.resolver) throw new MathError(`${op} needs the symbolic engine, which isn't loaded here`, undefined, 'needs-symbolic', { op });
     const inlined = args.map((a) => this.inline(a, bound));
     const ans = this.resolver.resolve(op, inlined, this.settings);
     if (!ans) throw new PendingError();
@@ -1424,6 +1424,9 @@ function undefinedError(names: Set<string>): MathError & { undefinedNames: strin
   const list = [...names].sort();
   const err = new MathError(
     list.length === 1 ? `${list[0]} is not defined` : `${list.join(', ')} are not defined`,
+    undefined,
+    'undefined-name',
+    list.length === 1 ? { name: list[0]! } : { names: list.join(', ') },
   ) as MathError & { undefinedNames: string[] };
   err.undefinedNames = list;
   return err;
@@ -1433,6 +1436,10 @@ function errorResult(e: MathError & { undefinedNames?: string[] }): Result {
   const r: Result = { status: 'error', message: e.message };
   if (e.pos !== undefined) r.pos = e.pos;
   if (e.undefinedNames) r.undefinedNames = e.undefinedNames;
+  if (e.code) {
+    r.code = e.code;
+    if (e.args) r.args = e.args;
+  }
   return r;
 }
 

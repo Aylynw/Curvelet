@@ -1,4 +1,4 @@
-export { MathError, type Node, type Statement, type BinaryOp, type RelOp, type Restriction } from './ast';
+export { MathError, type ErrorCode, type Node, type Statement, type BinaryOp, type RelOp, type Restriction } from './ast';
 export { tokenize, type Token } from './lexer';
 export { parse, parseExpression } from './parser';
 export { Complex } from './complex';

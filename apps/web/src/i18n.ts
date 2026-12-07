@@ -1,5 +1,14 @@
+import type { ErrorCode } from '@math/engine';
 import { withParticle } from '@math/steps/src/particles';
+import { quoted } from './errorText';
 export type Lang = 'en' | 'ko';
+
+/** Engine errors worded for a screen. English leaves this empty and shows the engine's own message. */
+export interface ErrorStrings {
+  /** put before the English message of an error that has no wording here */
+  prefix?: string;
+  byCode?: Partial<Record<ErrorCode, (args: Record<string, string>) => string>>;
+}
 
 const en = {
   appName: 'Curvelet',
@@ -246,6 +255,7 @@ const en = {
   moveRight: 'Move right',
   backspace: 'Delete character',
   enter: 'Enter',
+  errors: {} as ErrorStrings,
 };
 
 export type Strings = typeof en;
@@ -494,6 +504,21 @@ const ko: Strings = {
   moveRight: '오른쪽으로 이동',
   backspace: '한 글자 지우기',
   enter: '입력',
+  errors: {
+    prefix: '식을 읽지 못했습니다: ',
+    byCode: {
+      'undefined-name': (a) =>
+        a.names
+          ? `${withParticle(a.names, '가')} 정의되지 않았습니다. 슬라이더로 만들거나 let으로 정해 주세요`
+          : `${withParticle(a.name!, '가')} 정의되지 않았습니다. 슬라이더로 만들거나 let ${a.name} = …로 정해 주세요`,
+      'unexpected-char': (a) => `${quoted(a.char!, '는')} 식에 쓸 수 없는 문자입니다`,
+      missing: (a) => `${quoted(a.token!, '가')} 빠졌습니다`,
+      'expected-found': (a) => `"${a.found}" 앞에 ${quoted(a.expected!, '가')} 있어야 합니다`,
+      unmatched: (a) => `짝이 없는 "${a.token}"입니다`,
+      domain: (a) => `${a.fn}에 쓸 수 없는 값입니다`,
+      'needs-symbolic': (a) => `${withParticle(a.op!, '은')} 기호 계산 엔진이 있어야 풀 수 있습니다`,
+    },
+  },
 };
 
 export const STRINGS: Record<Lang, Strings> = { en, ko };

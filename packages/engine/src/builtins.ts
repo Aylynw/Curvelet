@@ -47,12 +47,12 @@ function cosExact(z: Complex, s: EvalSettings): Complex {
 }
 
 function real(z: Complex, fname: string): number {
-  if (!z.isReal()) throw new MathError(`${fname} needs real numbers`);
+  if (!z.isReal()) throw new MathError(`${fname} needs real numbers`, undefined, 'domain', { fn: fname });
   return z.re;
 }
 function integer(z: Complex, fname: string): number {
   const x = real(z, fname);
-  if (!Number.isInteger(x)) throw new MathError(`${fname} needs whole numbers`);
+  if (!Number.isInteger(x)) throw new MathError(`${fname} needs whole numbers`, undefined, 'domain', { fn: fname });
   return x;
 }
 const R = (x: number) => new Complex(x);
@@ -138,7 +138,7 @@ export const FUNCTIONS: Record<string, Builtin> = {
     arity: [2, 2],
     fn: ([x, n]) => {
       const k = integer(n!, 'root');
-      if (k === 0) throw new MathError('root(x, 0) is undefined');
+      if (k === 0) throw new MathError('root(x, 0) is undefined', undefined, 'domain', { fn: 'root' });
       return x!.isReal() && (x!.re >= 0 || k % 2 !== 0) ? R(realRoot(x!.re, k)) : x!.pow(R(1 / k));
     },
   },
@@ -160,7 +160,7 @@ export const FUNCTIONS: Record<string, Builtin> = {
     fn: ([a, b]) => {
       const x = real(a!, 'mod');
       const m = real(b!, 'mod');
-      if (m === 0) throw new MathError('mod by 0 is undefined');
+      if (m === 0) throw new MathError('mod by 0 is undefined', undefined, 'domain', { fn: 'mod' });
       return R(((x % m) + m) % m);
     },
   },
