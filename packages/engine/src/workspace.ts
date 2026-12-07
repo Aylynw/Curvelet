@@ -742,6 +742,18 @@ export class Workspace {
         // a condition on something else (a slider): no boundary along this axis
       }
     }
+    // floor, ceil, round and sign jump where their argument crosses an integer (a half, zero): the same breaks and dots as cases
+    for (const { name, arg } of stepCalls(node)) {
+      try {
+        const g = compileReal(arg, this.compileContext([t]));
+        const u = (a: number) => g([a]);
+        if (name === 'sign') sides.push(u);
+        else if (name === 'round') sides.push((a) => Math.cos(Math.PI * u(a)));
+        else sides.push((a) => Math.sin(Math.PI * u(a)));
+      } catch {
+        // an argument with a slider or another variable: no boundary along this axis
+      }
+    }
     return sides.length ? { edges: (lo, hi) => findEdges(fn, sides, lo, hi) } : {};
   }
 
@@ -1055,6 +1067,37 @@ export function asDefinition(stmt: Statement): Statement {
 /** a < b is b > a */
 function flip(op: RelOp): RelOp {
   return op === '<' ? '>' : op === '>' ? '<' : op === '<=' ? '>=' : op === '>=' ? '<=' : op;
+}
+
+/** floor(u), ceil(u), round(u), sign(u) anywhere in a formula: functions that jump */
+function stepCalls(node: Node): { name: string; arg: Node }[] {
+  const out: { name: string; arg: Node }[] = [];
+  const walk = (n: Node) => {
+    switch (n.type) {
+      case 'call':
+        if (['floor', 'ceil', 'round', 'sign'].includes(n.name) && n.args.length === 1 && n.primes === 0) out.push({ name: n.name, arg: n.args[0]! });
+        n.args.forEach(walk);
+        return;
+      case 'unary':
+      case 'abs':
+      case 'factorial':
+        walk(n.arg);
+        return;
+      case 'binary':
+      case 'rel':
+        walk(n.left);
+        walk(n.right);
+        return;
+      case 'list':
+      case 'tuple':
+        n.items.forEach(walk);
+        return;
+      default:
+        return;
+    }
+  };
+  walk(node);
+  return out;
 }
 
 function topOp(node: Node): string | undefined {

@@ -75,6 +75,18 @@ describe('the ends of cases on a graph', () => {
     expect(e.dots.find((d) => !d.open)).toMatchObject({ t: 2, v: 5 });
     expect(e.dots.find((d) => d.open)!.v).toBeCloseTo(4, 5);
   });
+  it('floor, ceil, round and sign break at their jumps, with ● and ○', () => {
+    const e = edges('y = floor(x)', -2.5, 2.5);
+    expect(e.cuts).toEqual([-2, -1, 0, 1, 2]);
+    // floor(1) = 1 is on the graph; the step below ends in ○ at (1, 0)
+    expect(e.dots).toEqual(expect.arrayContaining([{ t: 1, v: 1, open: false }]));
+    expect(e.dots.find((d) => d.t === 1 && d.open)!.v).toBeCloseTo(0, 5);
+    expect(edges('y = ceil(x/2)', -3, 3).cuts).toEqual([-2, 0, 2]);
+    expect(edges('y = round(x)', -1, 1).cuts).toEqual([-0.5, 0.5]);
+    expect(edges('y = sign(x - 1)', -3, 3).cuts).toEqual([1]);
+    // 2x + floor(x)'s steps are still steps
+    expect(edges('y = 2x + floor(x)', 0.5, 1.5).cuts).toEqual([1]);
+  });
   it('a continuous join has nothing to mark', () => {
     expect(edges('y = {x < 0: -x, x^2}')).toEqual({ cuts: [], dots: [] });
   });
