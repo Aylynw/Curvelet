@@ -35,6 +35,7 @@ import { MathText } from '../components/MathText';
 import { Menu, type MenuItem } from './Menu';
 import { fromLocal, nice, toLocal, type GraphPicture } from './pictures';
 import { useNumberForm } from '../numberForm';
+import { ChunkBoundary, lazyRetry } from '../components/ChunkBoundary';
 import { exactNumber, prettyExact, toFraction } from '../calc/fraction';
 import { crossingsWith, exactCrossing, literalPoints, pointNames, primOfShape, setLiteral, shiftLiterals, type Prim } from './handles';
 import { decodedImage, pickPicture, pictureFile, readPicture, type Picture } from '../pictures';
@@ -49,7 +50,7 @@ import { plainGuide, prettyGuide } from './guideText';
 import type { LearnStrings } from '../learn/strings';
 
 // three.js loads only when the 3D view is opened
-const Graph3D = lazy(() => import('./Graph3D'));
+const Graph3D = lazyRetry(() => import('./Graph3D'));
 
 export interface FigureOptions {
   /** the flat graph, a printed exam figure, or the 3D view */
@@ -1068,9 +1069,11 @@ export function GraphPanel({
   if (view3d) {
     return (
       <div className="graph">
-        <Suspense fallback={<div className="graph__stage graph3d"><p className="graph3d__failed">{t.loading3d}</p></div>}>
-          <Graph3D ref={view3dRef} surfaces={surfaces} seriesOf={seriesOf} t={t} onInsert={onInsert} />
-        </Suspense>
+        <ChunkBoundary message={t.chunkFailed} retry={t.tryAgain}>
+          <Suspense fallback={<div className="graph__stage graph3d"><p className="graph3d__failed">{t.loading3d}</p></div>}>
+            <Graph3D ref={view3dRef} surfaces={surfaces} seriesOf={seriesOf} t={t} onInsert={onInsert} />
+          </Suspense>
+        </ChunkBoundary>
         <div className="hud hud--top-left">{styles}</div>
         <div className="hud hud--top-right">
           {exportMenu([{ key: 'png', label: 'PNG', run: () => view3dRef.current?.png() }])}

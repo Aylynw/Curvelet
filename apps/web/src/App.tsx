@@ -4,6 +4,7 @@ import { DEFAULT_SETTINGS, Workspace, type EvalSettings } from '@math/engine';
 import { Suspense, lazy, useCallback, useEffect, useMemo, useReducer, useRef, useState, type KeyboardEvent } from 'react';
 import { createWorkerRuntime, type EngineState } from './cas/workerRuntime';
 import { quickDerivative } from './cas/quickDerivative';
+import { ChunkBoundary, lazyRetry } from './components/ChunkBoundary';
 import { GraphPanel, type FigureOptions } from './graph/GraphPanel';
 import type { Sweep } from './graph/animate';
 import { decodeShared, encodeShared, shareBase, shareUrl, sharedFromLocation } from './share';
@@ -106,12 +107,12 @@ function Segmented<T extends string>({
   );
 }
 
-const CalculatorTool = lazy(() => import('./calc/CalculatorTool').then((m) => ({ default: m.CalculatorTool })));
-const GeometryTool = lazy(() => import('./geo/GeometryTool').then((m) => ({ default: m.GeometryTool })));
-const StudyTool = lazy(() => import('./teach/StudyTool').then((m) => ({ default: m.StudyTool })));
-const InkPanel = lazy(() => import('./ink/InkPanel').then((m) => ({ default: m.InkPanel })));
-const TutorialPanel = lazy(() => import('./tutorial/TutorialPanel'));
-const FormulasPanel = lazy(() => import('./formulas/FormulasPanel').then((m) => ({ default: m.FormulasPanel })));
+const CalculatorTool = lazyRetry(() => import('./calc/CalculatorTool').then((m) => ({ default: m.CalculatorTool })));
+const GeometryTool = lazyRetry(() => import('./geo/GeometryTool').then((m) => ({ default: m.GeometryTool })));
+const StudyTool = lazyRetry(() => import('./teach/StudyTool').then((m) => ({ default: m.StudyTool })));
+const InkPanel = lazyRetry(() => import('./ink/InkPanel').then((m) => ({ default: m.InkPanel })));
+const TutorialPanel = lazyRetry(() => import('./tutorial/TutorialPanel'));
+const FormulasPanel = lazyRetry(() => import('./formulas/FormulasPanel').then((m) => ({ default: m.FormulasPanel })));
 /** a line worth keeping: math, a table, a note or a folder */
 const hasContent = (l: Line) => !!l.source.trim() || l.note !== undefined || !!l.folder || !!l.table;
 
@@ -1073,6 +1074,7 @@ export function App() {
         </div>
       )}
 
+      <ChunkBoundary message={t.chunkFailed} retry={t.tryAgain}>
       <Suspense fallback={<main className="workspace workspace--tool" aria-busy="true" />}>
       {starting ? (
         <StartView
@@ -1440,6 +1442,7 @@ export function App() {
       </main>
       )}
       </Suspense>
+      </ChunkBoundary>
 
       <SettingsDialog
         open={dialog === 'settings'}

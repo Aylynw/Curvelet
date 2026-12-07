@@ -1035,3 +1035,6 @@ textarea.input { resize: vertical; line-height: 1.5; }
   .geo__hint { position: static; flex: none; max-width: none; border-radius: 0; box-shadow: none; border-bottom: var(--rule-hair) solid var(--color-rule-2); font-size: var(--text-xs); }
   .geo__svg { flex: 1; min-height: 0; }
 }
+
+/* a part of the app that couldn't be fetched */
+.chunk-failed { display: grid; place-content: center; justify-items: center; gap: var(--space-sm); min-height: 40vh; padding: var(--space-lg); text-align: center; color: var(--color-muted); }
