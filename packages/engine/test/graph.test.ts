@@ -216,3 +216,16 @@ describe('a number in front of a bracket with a power', () => {
     expect(s?.status === 'value' && Number(s.text)).toBeCloseTo(Math.sin(1) ** 2, 10);
   });
 });
+
+describe('a region between two curves written as a chain', () => {
+  it('reads x^2 - 2 <= y <= x as the area between them', () => {
+    const w = new Workspace();
+    w.set('1', 'x^2 - 2 <= y <= x');
+    const g = w.graphables()[0] as Extract<Graphable, { kind: 'curve' }>;
+    expect(g).toMatchObject({ kind: 'curve', dir: 'y', op: '>=' });
+    expect(g.fn(1)).toBe(-1);
+    // (0, 0) is between y = -2 and y = 0; (0, 1) is above y = x
+    expect(g.mask!(0, 0, NaN)).toBe(true);
+    expect(g.mask!(0, 1, NaN)).toBe(false);
+  });
+});

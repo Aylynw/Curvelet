@@ -81,6 +81,16 @@ class Parser {
     if (t.type === 'op' && REL_OPS.has(t.value)) {
       this.next();
       const right = this.value();
+      // x^2 - 2 <= y <= x: the region between two curves, read as x^2 - 2 <= y {y <= x}
+      const more = this.peek();
+      if (right.type === 'ident' && right.name === 'y' && t.value !== '=' && more.type === 'op' && REL_OPS.has(more.value) && more.value !== '=') {
+        this.next();
+        const far = this.value();
+        const restrict = this.restriction();
+        this.expectEnd();
+        const between: Node = { type: 'rel', op: more.value as RelOp, left: right, right: far };
+        return { kind: 'relation', op: t.value as RelOp, left, right, restrict: [between, ...(restrict.restrict ?? [])] };
+      }
       const restrict = this.restriction();
       this.expectEnd();
       return { kind: 'relation', op: t.value as RelOp, left, right, ...restrict };

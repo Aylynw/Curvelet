@@ -779,7 +779,28 @@ export class Workspace {
         // an argument with a slider or another variable: no boundary along this axis
       }
     }
-    return sides.length ? { edges: (lo, hi) => findEdges(fn, sides, lo, hi) } : {};
+    // (x^2 - 1)/(x - 1): where a denominator is 0 but the curve closes up on both sides, a hole ○
+    const denominators: ((a: number) => number)[] = [];
+    for (const d of denominatorsOf(node)) {
+      try {
+        const g = compileReal(d, this.compileContext([t]));
+        denominators.push((a) => g([a]));
+      } catch {
+        // a denominator with a slider: nothing to mark along this axis
+      }
+    }
+    if (!sides.length && !denominators.length) return {};
+    return {
+      edges: (lo, hi) => {
+        const out = sides.length ? findEdges(fn, sides, lo, hi) : { cuts: [], dots: [] };
+        if (denominators.length) {
+          // only holes: a pole (1/(x - 1)) jumps, and the sampler already breaks it
+          const poles = findEdges(fn, denominators, lo, hi);
+          for (const d of poles.dots) if (d.open && !poles.cuts.includes(d.t) && !out.dots.some((q) => q.t === d.t)) out.dots.push(d);
+        }
+        return out;
+      },
+    };
   }
 
   private exprResult(expr: Node, env: Env): Result {
@@ -1102,6 +1123,36 @@ export function asDefinition(stmt: Statement): Statement {
 /** a < b is b > a */
 function flip(op: RelOp): RelOp {
   return op === '<' ? '>' : op === '>' ? '<' : op === '<=' ? '>=' : op === '>=' ? '<=' : op;
+}
+
+/** the denominators of a formula's fractions */
+function denominatorsOf(node: Node): Node[] {
+  const out: Node[] = [];
+  const walk = (n: Node) => {
+    switch (n.type) {
+      case 'binary':
+        if (n.op === '/') out.push(n.right);
+        walk(n.left);
+        walk(n.right);
+        return;
+      case 'call':
+        n.args.forEach(walk);
+        return;
+      case 'unary':
+      case 'abs':
+      case 'factorial':
+        walk(n.arg);
+        return;
+      case 'list':
+      case 'tuple':
+        n.items.forEach(walk);
+        return;
+      default:
+        return;
+    }
+  };
+  walk(node);
+  return out;
 }
 
 /** floor(u), ceil(u), round(u), sign(u) anywhere in a formula: functions that jump */

@@ -87,6 +87,15 @@ describe('the ends of cases on a graph', () => {
     // 2x + floor(x)'s steps are still steps
     expect(edges('y = 2x + floor(x)', 0.5, 1.5).cuts).toEqual([1]);
   });
+  it('a hole where a fraction is 0/0 but the curve closes up, and nothing at a pole', () => {
+    const e = edges('y = (x^2 - 1)/(x - 1)', -3, 3);
+    expect(e.cuts).toEqual([]);
+    expect(e.dots).toHaveLength(1);
+    expect(e.dots[0]).toMatchObject({ t: 1, open: true });
+    expect(e.dots[0]!.v).toBeCloseTo(2, 5);
+    expect(edges('y = 1/(x - 1)', -3, 3)).toEqual({ cuts: [], dots: [] });
+    expect(edges('y = sin(x)/x', -3, 3).dots[0]!.v).toBeCloseTo(1, 5);
+  });
   it('a continuous join has nothing to mark', () => {
     expect(edges('y = {x < 0: -x, x^2}')).toEqual({ cuts: [], dots: [] });
   });
