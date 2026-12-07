@@ -1,7 +1,7 @@
 import type { EvalSettings, Node } from '@math/engine';
 import { printNode } from '@math/engine';
-import { checkAnswer, freshProblem, levelTopics, problemKey, type Level, type Problem, type Topic, type Verdict } from '@math/steps';
-import { useRef, useState } from 'react';
+import { checkAnswer, freshProblem, LEVEL_TEMPLATES, levelTopics, makeProblem, problemKey, TEMPLATES, type Level, type Problem, type Topic, type Verdict } from '@math/steps';
+import { useEffect, useReducer, useRef, useState } from 'react';
 import type { Lang } from '../i18n';
 import { FigureView, RichText } from '../teach/FigureView';
 import { sheetFigure } from '../teach/figureFrom';
@@ -10,6 +10,8 @@ import { MathInput } from '../components/MathInput';
 import { LatexText, MathText } from '../components/MathText';
 import { textToLatex } from '../math/latex';
 import type { MathfieldElement } from '../math/mathlive';
+import { saveBlob } from '../files/save';
+import { mergeProgress, nextMissed, onProgress, progress, progressFile, readProgressFile, record, setProgress, unitKey, type Event } from './progress';
 import { markSeen, recentOf } from './recent';
 import { sourceText } from './source';
 import { StepsView, type IntegralAsk } from './StepsView';
@@ -57,6 +59,7 @@ export function Practice({
   onFocusField,
   askIntegral,
   onAnswer,
+  onNotice,
 }: {
   s: LearnStrings;
   lang: Lang;
@@ -71,8 +74,15 @@ export function Practice({
   onFocusField: () => void;
   askIntegral: IntegralAsk;
   onAnswer: (listener: () => void) => () => void;
+  onNotice: (text: string) => void;
 }) {
   const [{ level, topic }, setPref] = useState(loadPref);
+  const [, redraw] = useReducer((n: number) => n + 1, 0);
+  useEffect(() => onProgress(redraw), []);
+  /** what this problem has put in the record so far, so each counts once */
+  const told = useRef({ tried: false, right: false, missed: false, retry: false, checked: false });
+  const tell = (e: Event) => setProgress(record(progress(), level, topic, problem.template, e));
+  const fileRef = useRef<HTMLInputElement>(null);
   const [problem, setProblem] = useState<Problem>(() => newProblem(topic, level));
   const exam = problem.value !== undefined;
   const [input, setInput] = useState('');
@@ -92,11 +102,41 @@ export function Practice({
       // kept for this visit
     }
     setProblem(newProblem(t, l));
+    told.current = { tried: false, right: false, missed: false, retry: false, checked: false };
     setInput('');
     setVerdict(null);
     setRevealed(false);
     setSteps(false);
     setScore((sc) => ({ ...sc, counted: false, solved: false }));
+  };
+
+  const exists = (t: string) => t in TEMPLATES && (LEVEL_TEMPLATES[level][topic] ?? []).includes(t);
+  const missedKind = nextMissed(progress(), level, topic, exists);
+  const unit = progress()[unitKey(level, topic)];
+  /** a kind of problem missed before, with new numbers (a set's problem comes back as it was) */
+  const retryMissed = () => {
+    if (!missedKind) return;
+    const p = makeProblem(missedKind, Math.floor(Math.random() * 2 ** 31));
+    markSeen(level, topic, problemKey(p));
+    setProblem(p);
+    told.current = { tried: false, right: false, missed: false, retry: true, checked: false };
+    setInput('');
+    setVerdict(null);
+    setRevealed(false);
+    setSteps(false);
+    setScore((sc) => ({ ...sc, counted: false, solved: false }));
+  };
+
+  const saveRecord = async () => {
+    const r = await saveBlob(new Blob([progressFile(progress())], { type: 'application/json' }), 'curvelet-기록.json');
+    if (r === 'failed') onNotice(s.recordSaveFailed);
+  };
+  const openRecord = async (file: File | undefined) => {
+    if (!file) return;
+    const from = readProgressFile(await file.text());
+    if (!from) return onNotice(s.recordBadFile);
+    const kept = setProgress(mergeProgress(progress(), from));
+    onNotice(kept ? s.recordLoaded : `${s.recordLoaded}. ${s.recordNotKept}`);
   };
 
   const check = () => {
@@ -107,6 +147,12 @@ export function Practice({
     setVerdict(v);
     setChecks((n) => n + 1);
     if (v.correct === false && v.reason === 'empty') return;
+    const t = told.current;
+    if (!t.tried) tell('tried');
+    if (v.correct && !revealed && !t.right) tell('right');
+    if (v.correct && t.retry && !t.checked) tell('fixed');
+    if (!v.correct && !t.missed) tell('missed');
+    told.current = { ...t, tried: true, checked: true, right: t.right || (v.correct && !revealed), missed: t.missed || !v.correct };
     setScore((sc) => ({
       right: sc.right + (v.correct && !sc.solved && !revealed ? 1 : 0),
       tried: sc.tried + (sc.counted ? 0 : 1),
@@ -139,6 +185,15 @@ export function Practice({
             </button>
           ))}
         </div>
+      </div>
+
+      <div className="practice__record">
+        <span>{unit && unit.tried > 0 ? s.unitRecord(unit.right, unit.tried) : s.unitRecordNone}</span>
+        {missedKind && (
+          <button type="button" className="btn btn--small" onClick={retryMissed}>
+            {s.retryMissed(unit!.missed.filter(exists).length)}
+          </button>
+        )}
       </div>
 
       <section className="practice__card" aria-labelledby="practice-task">
@@ -208,7 +263,14 @@ export function Practice({
           <button type="button" className="btn" aria-expanded={steps} onClick={() => setSteps((v) => !v)}>
             {steps ? s.hideSteps : s.showSteps}
           </button>
-          <button type="button" className="btn" aria-expanded={revealed} onClick={() => setRevealed(true)}>
+          <button type="button" className="btn" aria-expanded={revealed} onClick={() => {
+              setRevealed(true);
+              // looking before solving counts as missed
+              if (!score.solved && !told.current.missed) {
+                tell('missed');
+                told.current = { ...told.current, missed: true };
+              }
+            }}>
             {s.reveal}
           </button>
           <button type="button" className="btn btn--quiet practice__next" onClick={() => fresh(topic)}>
@@ -265,6 +327,25 @@ export function Practice({
       </section>
 
       {score.tried > 0 && <p className="practice__score">{s.score(score.right, score.tried)}</p>}
+      <div className="practice__files">
+        <span className="practice__files-hint">{s.recordHint}</span>
+        <button type="button" className="btn btn--small btn--quiet" onClick={saveRecord}>
+          {s.recordSave}
+        </button>
+        <button type="button" className="btn btn--small btn--quiet" onClick={() => fileRef.current?.click()}>
+          {s.recordOpen}
+        </button>
+        <input
+          ref={fileRef}
+          type="file"
+          accept=".json,application/json"
+          hidden
+          onChange={(e) => {
+            void openRecord(e.target.files?.[0]);
+            e.target.value = '';
+          }}
+        />
+      </div>
     </div>
   );
 }

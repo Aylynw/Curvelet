@@ -101,6 +101,7 @@ export function StudyTool({
             onFocusField={onFocusField}
             askIntegral={askIntegral}
             onAnswer={onAnswer}
+            onNotice={onNotice}
             onAddToSheet={(p) => setSheet((w) => ({ ...w, problems: [...w.problems, toSheetProblem(p, lang, learn)] }))}
             onMakeSheet={(level, topic) => {
               const made = generateProblems(level, topic, 10, lang, learn);

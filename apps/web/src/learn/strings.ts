@@ -148,6 +148,16 @@ const en = {
   },
   answerIs: 'One correct answer:',
   score: (right: number, tried: number) => `${right} of ${tried} right this session`,
+  unitRecord: (right: number, tried: number) => `This unit so far: ${right} of ${tried} right (${Math.round((100 * right) / tried)}%)`,
+  unitRecordNone: 'No problems tried in this unit yet',
+  retryMissed: (n: number) => `Retry a missed problem (${n})`,
+  recordHint: 'Your record stays on this device.',
+  recordSave: 'Save record to a file',
+  recordOpen: 'Open a record file',
+  recordLoaded: 'Record file added',
+  recordNotKept: 'It could not be stored, so it lasts until you close the app',
+  recordBadFile: 'This file is not a Curvelet practice record.',
+  recordSaveFailed: 'The record could not be saved.',
 };
 
 export type LearnStrings = typeof en;
@@ -295,6 +305,16 @@ const ko: LearnStrings = {
   },
   answerIs: '정답의 예:',
   score: (right, tried) => `이번에 ${tried}문제 중 ${right}문제 정답`,
+  unitRecord: (right, tried) => `이 단원 기록: ${tried}문제 중 ${right}문제 정답(${Math.round((100 * right) / tried)}%)`,
+  unitRecordNone: '이 단원은 아직 푼 문제가 없습니다',
+  retryMissed: (n) => `틀린 문제 다시 풀기(${n}유형)`,
+  recordHint: '기록은 이 기기에만 저장됩니다.',
+  recordSave: '기록을 파일로 저장',
+  recordOpen: '기록 파일 불러오기',
+  recordLoaded: '기록 파일을 합쳤습니다',
+  recordNotKept: '저장 공간에 넣지 못해 앱을 닫으면 사라집니다',
+  recordBadFile: 'Curvelet 연습 기록 파일이 아닙니다.',
+  recordSaveFailed: '기록을 저장하지 못했습니다.',
 };
 
 export const LEARN: Record<Lang, LearnStrings> = { en, ko };
