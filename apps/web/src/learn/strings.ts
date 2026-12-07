@@ -1,5 +1,12 @@
-import type { EqRule } from '@math/steps';
+import { withParticle, type EqRule } from '@math/steps';
 import type { Lang } from '../i18n';
+
+/** the particle that fits after the math `tex`, as it is read: 8을, x를, 3x로 */
+const after = (tex: string, particle: '을' | '를' | '로' | '으로') => {
+  // a/b at the end is read numerator last: 1/2 → 2분의 1
+  const read = tex.replace(/(\w+)\/(\w+)$/, '\\frac{$1}{$2}');
+  return withParticle(read, particle).slice(read.length);
+};
 
 /**
  * Wording for steps, graph explanations and practice. Math inside a sentence
@@ -194,15 +201,15 @@ const ko: LearnStrings = {
   },
   int: {
     AddRule: '합의 적분: 항마다 적분합니다.',
-    ConstantTimesRule: (c: string) => `상수배: $${c}$를 적분 밖으로 꺼냅니다.`,
+    ConstantTimesRule: (c: string) => `상수배: $${c}$${after(c, '를')} 적분 밖으로 꺼냅니다.`,
     ConstantRule: '상수 $c$의 적분은 $cx$입니다.',
     PowerRule: '거듭제곱의 적분: 지수를 1 올리고 새 지수로 나눕니다.',
     ExpRule: '$e^x$의 적분은 $e^x$입니다($a^x$는 $a^x/ln(a)$).',
     ReciprocalRule: '$1/x$의 적분은 $ln(x)$입니다(x > 0일 때, 일반적으로 ln|x|).',
-    URule: (u: string) => `치환적분: $u = ${u}$로 두고 $u$에 대해 적분한 뒤 $${u}$를 되돌려 넣습니다.`,
+    URule: (u: string) => `치환적분: $u = ${u}$${after(u, '로')} 두고 $u$에 대해 적분한 뒤 $${u}$${after(u, '를')} 되돌려 넣습니다.`,
     PartsRule: (u: string, dv: string) => `부분적분 ∫ u dv = uv − ∫ v du, $u = ${u}$, $dv = ${dv}$ dx.`,
     CyclicPartsRule: '부분적분을 두 번 하면 같은 적분이 다시 나오므로 그 적분에 대해 풉니다.',
-    RewriteRule: (r: string) => `피적분함수를 $${r}$로 바꿉니다.`,
+    RewriteRule: (r: string) => `피적분함수를 $${r}$${after(r, '로')} 바꿉니다.`,
     ArctanRule: '기본 적분: $1/(x^2 + 1)$의 적분은 $arctan(x)$입니다.',
     basic: '기본 적분입니다.',
     special: '특수함수가 필요한 적분입니다.',

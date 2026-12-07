@@ -1,4 +1,5 @@
 export { diffSteps, flattenDiff, NoSteps, type DiffRule, type DiffStep } from './derivative';
+export { integralSteps } from './integral';
 export { solveSteps, type EqRule, type EqStep, type EqSteps } from './equation';
 export { tidy } from './ast';
 export { Q, toPoly, polyNode, type Poly } from './rational';

@@ -1,5 +1,5 @@
 import { parseExpression, printNode, type EvalSettings, type IntegralStep, type Node, type SymbolicAnswer } from '@math/engine';
-import { diffSteps, flattenDiff, NoSteps, solveSteps, type DiffStep, type EqStep } from '@math/steps';
+import { diffSteps, flattenDiff, integralSteps, NoSteps, solveSteps, type DiffStep, type EqStep } from '@math/steps';
 import { Fragment, useEffect, useReducer, type ReactNode } from 'react';
 import { LatexText, MathText } from '../components/MathText';
 import { textToLatex } from '../math/latex';
@@ -50,6 +50,8 @@ export function StepsView({
     return v?.type === 'ident' ? v.name : fallback;
   };
 
+  // the integrals students practise are worked out here, without loading SymPy
+  const own = call.op === 'integrate' && call.args.length <= 2 ? ownIntegral(call.args[0]!, variable(1)) : null;
   let body: ReactNode;
   if (call.op === 'diff') {
     const order = call.args[2]?.type === 'num' ? call.args[2].value : 1;
@@ -75,6 +77,8 @@ export function StepsView({
     const x = variable(1);
     const [left, right] = target.type === 'rel' && target.op === '=' ? [target.left, target.right] : [target, { type: 'num', value: 0 } as Node];
     body = <EqList steps={solveSteps(left, right, x, settings.complex).steps} s={s} />;
+  } else if (own) {
+    body = <IntList step={own} x={variable(1)} s={s} />;
   } else if (call.op === 'integrate') {
     const answer = askIntegral(call.args);
     if (!answer) body = <p className="steps__note">{s.stepsLoading}</p>;
@@ -203,6 +207,15 @@ function EqList({ steps, s }: { steps: EqStep[]; s: LearnStrings }) {
   );
 }
 
+/** our own steps for an indefinite integral, or null to ask SymPy */
+function ownIntegral(f: Node, x: string): IntegralStep | null {
+  try {
+    return integralSteps(f, x);
+  } catch {
+    return null;
+  }
+}
+
 const BASIC = new Set(['SinRule', 'CosRule', 'Sec2Rule', 'Csc2Rule', 'SecTanRule', 'CscCotRule', 'SinhRule', 'CoshRule', 'TanRule', 'CotRule']);
 const SPECIAL = new Set(['ErfRule', 'FresnelSRule', 'FresnelCRule', 'LiRule', 'EiRule', 'SiRule', 'CiRule', 'ShiRule', 'ChiRule', 'PolylogRule', 'UpperGammaRule', 'EllipticFRule', 'EllipticERule']);
 
@@ -233,7 +246,7 @@ function intNote(st: IntegralStep, s: LearnStrings): string {
 function flattenInt(step: IntegralStep, v: string, depth: number): { step: IntegralStep; v: string; depth: number }[] {
   // SymPy offers alternatives; the first is the one it used
   if (step.rule === 'AlternativeRule' && step.parts?.[0]) return flattenInt(step.parts[0], v, depth);
-  const inner = step.rule === 'URule' ? 'u' : v;
+  const inner = step.rule === 'URule' ? String(step.u_var ?? 'u') : v;
   return [{ step, v, depth }, ...(step.parts ?? []).flatMap((p) => flattenInt(p, inner, depth + 1))];
 }
 
