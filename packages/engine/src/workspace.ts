@@ -837,6 +837,11 @@ export class Workspace {
       const exact = printNode(node);
       if (exact !== r.text) r.exact = exact;
     }
+    // 2^100, 30!, nCr(60, 30): past 2^53 a double loses the last digits; whole-number arithmetic keeps them all
+    if (!r.exact && value.kind === 'num' && Math.abs(value.z.re) >= 2 ** 53) {
+      const whole = bigInteger(node);
+      if (whole !== null) r.exact = whole.toString();
+    }
     return r;
   }
 
@@ -1128,6 +1133,61 @@ function stepCalls(node: Node): { name: string; arg: Node }[] {
   };
   walk(node);
   return out;
+}
+
+/**
+ * A formula of whole numbers with + − × ^ ! nCr nPr, worked out exactly with
+ * BigInt; null for anything else (a division, a variable, a negative power).
+ */
+function bigInteger(node: Node): bigint | null {
+  const LIMIT = 100_000n; // digits grow fast: 100000! is half a million digits
+  const go = (n: Node): bigint | null => {
+    switch (n.type) {
+      case 'num':
+        return Number.isSafeInteger(n.value) ? BigInt(n.value) : null;
+      case 'unary': {
+        const a = go(n.arg);
+        return a === null ? null : -a;
+      }
+      case 'factorial': {
+        const a = go(n.arg);
+        if (a === null || a < 0n || a > 5000n) return null;
+        let out = 1n;
+        for (let k = 2n; k <= a; k++) out *= k;
+        return out;
+      }
+      case 'binary': {
+        const a = go(n.left);
+        const b = go(n.right);
+        if (a === null || b === null) return null;
+        if (n.op === '+') return a + b;
+        if (n.op === '-') return a - b;
+        if (n.op === '*') return a * b;
+        if (n.op === '^' && b >= 0n && b <= LIMIT && (a.toString(2).length - 1) * Number(b) < 1_000_000) return a ** b;
+        return null;
+      }
+      case 'call': {
+        if ((n.name === 'nCr' || n.name === 'nPr') && n.args.length === 2 && n.primes === 0) {
+          const total = go(n.args[0]!);
+          const k = go(n.args[1]!);
+          if (total === null || k === null || k < 0n || k > total || k > 5000n) return null;
+          let out = 1n;
+          for (let j = 0n; j < k; j++) out *= total - j;
+          if (n.name === 'nCr') {
+            let f = 1n;
+            for (let j = 2n; j <= k; j++) f *= j;
+            out /= f;
+          }
+          return out;
+        }
+        if (n.name === 'factorial' && n.args.length === 1) return go({ type: 'factorial', arg: n.args[0]! });
+        return null;
+      }
+      default:
+        return null;
+    }
+  };
+  return go(node);
 }
 
 /** how many terms of a sequence are drawn */

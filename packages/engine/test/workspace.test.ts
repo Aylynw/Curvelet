@@ -232,3 +232,22 @@ describe('definitions without let', () => {
     expect(r(1)?.status).toBe('error');
   });
 });
+
+describe('whole numbers past 2^53', () => {
+  const exact = (src: string) => {
+    const r = ws(src).result('1');
+    return r?.status === 'value' ? r.exact : undefined;
+  };
+  it('keeps every digit in the exact form', () => {
+    expect(exact('2^100')).toBe('1267650600228229401496703205376');
+    expect(exact('25!')).toBe('15511210043330985984000000');
+    expect(exact('nCr(60, 30)')).toBe('118264581564861424');
+    expect(exact('nPr(30, 15)')).toBe('202843204931727360000');
+    expect(exact('3^40 - 1')).toBe('12157665459056928800');
+  });
+  it('leaves small numbers and non-integers alone', () => {
+    expect(exact('2^10')).toBeUndefined();
+    expect(exact('2^100 / 3')).toBeUndefined();
+    expect(exact('1.5^100')).toBeUndefined();
+  });
+});

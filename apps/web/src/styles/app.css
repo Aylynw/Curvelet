@@ -613,6 +613,7 @@ textarea.input { resize: vertical; line-height: 1.5; }
 .calc__big--quiet { color: var(--color-muted); }
 .calc__note { font-size: var(--text-sm); color: var(--color-muted); }
 .calc__note--error { color: var(--color-error); }
+.calc__digits { display: block; font-family: var(--font-math); overflow-wrap: anywhere; word-break: break-all; text-align: right; }
 .calc__hint { margin: var(--space-3xs) 0 0; font-size: var(--text-sm); line-height: 1.45; color: var(--color-muted); }
 .calc__bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
 .calc__spacer { flex: 1; }

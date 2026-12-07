@@ -75,6 +75,11 @@ function answer(r: Result | undefined, t: Strings, complex = false): { text: str
   if (r.status === 'relation') return { text: r.holds ? t.yes : t.no };
   return null;
 }
+/** a whole number too long for one line (2^100, 50!): digits that wrap, instead of typeset math that runs off the edge */
+const LONG_WHOLE = /^-?\d{16,}$/;
+function Exact({ text }: { text: string }) {
+  return LONG_WHOLE.test(text) ? <span className="calc__digits">{text}</span> : <MathText text={text} block />;
+}
 const shown = (a: { text: string; exact?: string }, f: Format) => (f === 'exact' && a.exact ? a.exact : a.text);
 
 /**
@@ -265,7 +270,7 @@ export function CalculatorTool({
                     <MathText text={e.source} />
                   </span>
                   <span className="calc__ans">
-                    {e.note ? <span className="calc__note">{e.text}</span> : format === 'exact' && e.exact ? <MathText text={e.exact} block /> : e.math ? <MathText text={e.constant ? `${e.text} + C` : e.text} block /> : <NumberText text={e.text} />}
+                    {e.note ? <span className="calc__note">{e.text}</span> : format === 'exact' && e.exact ? <Exact text={e.exact} /> : e.math ? <MathText text={e.constant ? `${e.text} + C` : e.text} block /> : <NumberText text={e.text} />}
                   </span>
                 </button>
                 <span className="calc__row-tools">
@@ -342,11 +347,11 @@ export function CalculatorTool({
           ) : display !== null ? (
             <span className="calc__big">
               {format === 'decimal' && live?.exact && '≈ '}
-              {live?.note ? <span className="calc__note">{display}</span> : (format === 'exact' && live?.exact) || live?.math ? <MathText text={live?.constant ? `${display} + C` : display} block /> : <NumberText text={display} />}
+              {live?.note ? <span className="calc__note">{display}</span> : format === 'exact' && live?.exact && LONG_WHOLE.test(display) ? <Exact text={display} /> : (format === 'exact' && live?.exact) || live?.math ? <MathText text={live?.constant ? `${display} + C` : display} block /> : <NumberText text={display} />}
             </span>
           ) : last && !input.trim() ? (
             <span className="calc__big calc__big--quiet">
-              {format === 'exact' && last.exact ? <MathText text={last.exact} block /> : last.math ? <MathText text={last.constant ? `${last.text} + C` : last.text} block /> : <NumberText text={last.text} />}
+              {format === 'exact' && last.exact ? <Exact text={last.exact} /> : last.math ? <MathText text={last.constant ? `${last.text} + C` : last.text} block /> : <NumberText text={last.text} />}
             </span>
           ) : null}
         </output>
