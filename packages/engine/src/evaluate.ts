@@ -24,7 +24,7 @@ export const EMPTY_ENV: Env = { value: () => undefined, func: () => undefined };
  * Functions whose arguments aren't all plain values: seq binds its variable,
  * iterate and cobweb take a function's name, the fields have free x and y.
  */
-export const SPECIAL_FORMS = new Set(['seq', 'iterate', 'cobweb', 'slopefield', 'vectorfield', 'piecewise', 'if', 'and', 'or']);
+export const SPECIAL_FORMS = new Set(['seq', 'iterate', 'cobweb', 'slopefield', 'vectorfield', 'piecewise', 'if', 'and', 'or', 'plusminus']);
 export const FIELD_FORMS = new Set(['slopefield', 'vectorfield']);
 
 const LIMIT = 10000;
@@ -230,6 +230,12 @@ class Evaluator {
     if (name === 'piecewise' || name === 'if') return this.piecewise(node.args, env);
     if (name === 'and' || name === 'or') throw new MathError(`${name} joins conditions inside cases, like {x > 0 and x < 2: 1, 0}`);
     if (name === 'seq') return this.seq(node, env);
+    if (name === 'plusminus' && node.args.length === 2) {
+      const a = this.eval(node.args[0]!, env);
+      const b = this.eval(node.args[1]!, env);
+      if (a.kind !== 'num' || b.kind !== 'num') throw new MathError('± works on numbers, like 3 ± 2');
+      return list([a.z.add(b.z), a.z.sub(b.z)]);
+    }
     if (name === 'iterate' || name === 'cobweb') return this.iterate(node, env);
     if (FIELD_FORMS.has(name)) throw new MathError(`${name} is drawn on the graph and has no value of its own`);
 

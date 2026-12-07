@@ -82,6 +82,20 @@ describe('graphables', () => {
     expect((g as Implicit).fn(3, 0)).toBe(0);
   });
 
+  it('draws both signs of ±', () => {
+    const [g, h] = graphs('y = ±sqrt(4 - x^2)', 'y = 1 ± x');
+    expect(g).toMatchObject({ kind: 'implicit', op: '=' });
+    expect((g as Implicit).fn(0, 2)).toBeCloseTo(0, 12);
+    expect((g as Implicit).fn(0, -2)).toBeCloseTo(0, 12);
+    expect(Math.abs((g as Implicit).fn(0, 1))).toBeGreaterThan(0.5);
+    expect((h as Implicit).fn(2, 3)).toBeCloseTo(0, 12);
+    expect((h as Implicit).fn(2, -1)).toBeCloseTo(0, 12);
+    const w = new Workspace();
+    w.set('1', 'y < ±x');
+    w.graphables();
+    expect(w.graphIssue('1')).toContain('±');
+  });
+
   it('uses defined values, and updates when they change', () => {
     const w = new Workspace();
     w.set('1', 'let a = 2');

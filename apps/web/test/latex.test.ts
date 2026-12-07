@@ -176,3 +176,10 @@ describe('shown results', () => {
     expect(textToLatex('x^4/4', { display: true })).toBe('\\frac{x^{4}}{4}');
   });
 });
+
+describe('±', () => {
+  it('keeps \\pm as ± for the engine', () => {
+    expect(latexToText('y=\\pm\\sqrt{4-x^2}')).toBe('y = ± sqrt(4 - x^2)');
+    expect(latexToText('x=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}')).toBe('x = (-b ± sqrt(b^2 - 4ac))/(2a)');
+  });
+});

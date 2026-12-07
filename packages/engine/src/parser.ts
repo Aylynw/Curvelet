@@ -256,10 +256,11 @@ class Parser {
   }
 
   expr(): Node {
-    let left = this.term();
-    while (this.isOp('+') || this.isOp('-')) {
-      const op = this.next().value as '+' | '-';
-      left = { type: 'binary', op, left, right: this.term() };
+    // ±x, a ± b: both values, plusminus(a, b) (a is 0 for ±x)
+    let left: Node = this.isOp('±') ? (this.next(), { type: 'call', name: 'plusminus', args: [{ type: 'num', value: 0 }, this.term()], primes: 0 }) : this.term();
+    while (this.isOp('+') || this.isOp('-') || this.isOp('±')) {
+      const op = this.next().value as '+' | '-' | '±';
+      left = op === '±' ? { type: 'call', name: 'plusminus', args: [left, this.term()], primes: 0 } : { type: 'binary', op, left, right: this.term() };
     }
     return left;
   }

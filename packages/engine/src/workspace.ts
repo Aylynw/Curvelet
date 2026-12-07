@@ -737,6 +737,13 @@ export class Workspace {
     // every point but one curve: nothing useful to draw
     if (stmt.op === '!=') throw new MathError('≠ is every point except the curve: graph the = line instead, or use {x ≠ a} to leave out a point');
 
+    // y = ±√(4 − x²): both signs at once, drawn as (L₊ − R₊)(L₋ − R₋) = 0
+    if (hasPlusMinus(left) || hasPlusMinus(right)) {
+      if (stmt.op !== '=') throw new MathError('± draws two curves; write each sign on its own line for an inequality');
+      const side = (sign: '+' | '-'): Node => ({ type: 'binary', op: '-', left: choosePlusMinus(left, sign), right: choosePlusMinus(right, sign) });
+      const both = compileReal({ type: 'binary', op: '*', left: side('+'), right: side('-') }, this.compileContext(['x', 'y']));
+      return { id, kind: 'implicit', fn: (x, y) => both([x, y]), op: '=', label, ...masked };
+    }
     // y = f(x), f(x) < y, x = g(y): draw as a curve; anything else as F(x, y) = 0
     for (const v of ['y', 'x'] as const) {
       const t = v === 'y' ? 'x' : 'y';
@@ -1434,4 +1441,32 @@ function sameResult(a: Result | undefined, b: Result): boolean {
   // results are small plain objects; compare by content, with complex values by text
   const strip = (r: Result) => (r.status === 'value' ? { ...r, value: undefined } : r);
   return JSON.stringify(strip(a)) === JSON.stringify(strip(b));
+}
+
+function hasPlusMinus(node: Node): boolean {
+  return JSON.stringify(node).includes('"name":"plusminus"');
+}
+
+/** every a ± b taken with one sign */
+function choosePlusMinus(node: Node, sign: '+' | '-'): Node {
+  const pick = (n: Node): Node => choosePlusMinus(n, sign);
+  switch (node.type) {
+    case 'num':
+    case 'ident':
+      return node;
+    case 'unary':
+    case 'abs':
+    case 'factorial':
+      return { ...node, arg: pick(node.arg) };
+    case 'binary':
+    case 'rel':
+      return { ...node, left: pick(node.left), right: pick(node.right) };
+    case 'list':
+      return { ...node, items: node.items.map(pick) };
+    case 'tuple':
+      return { ...node, items: [pick(node.items[0]), pick(node.items[1])] };
+    case 'call':
+      if (node.name === 'plusminus' && node.args.length === 2) return { type: 'binary', op: sign, left: pick(node.args[0]!), right: pick(node.args[1]!) };
+      return { ...node, args: node.args.map(pick) };
+  }
 }

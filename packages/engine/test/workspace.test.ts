@@ -251,3 +251,12 @@ describe('whole numbers past 2^53', () => {
     expect(exact('1.5^100')).toBeUndefined();
   });
 });
+
+describe('±', () => {
+  it('gives both values', () => {
+    const w = ws('3 ± 2', '±4', '(-2 ± sqrt(4 + 12)) / 2');
+    expect(text(w.result('1'))).toBe('[5, 1]');
+    expect(text(w.result('2'))).toBe('[4, -4]');
+    expect(text(w.result('3'))).toBe('[1, -3]');
+  });
+});
