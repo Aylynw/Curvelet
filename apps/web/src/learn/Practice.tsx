@@ -1,10 +1,13 @@
 import type { EvalSettings, Node } from '@math/engine';
 import { printNode } from '@math/engine';
 import { checkAnswer, freshProblem, LEVEL_TEMPLATES, levelTopics, makeProblem, problemKey, TEMPLATES, type Level, type Problem, type Topic, type Verdict } from '@math/steps';
-import { useEffect, useReducer, useRef, useState } from 'react';
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { Lang } from '../i18n';
 import { FigureView, RichText } from '../teach/FigureView';
 import { sheetFigure } from '../teach/figureFrom';
+import { Explain } from './Explain';
+import { PracticePlot } from './PracticePlot';
+import { problemGraph } from './problemGraph';
 import { latexToText } from '../math/latex';
 import { MathInput } from '../components/MathInput';
 import { LatexText, MathText } from '../components/MathText';
@@ -89,6 +92,7 @@ export function Practice({
   const [verdict, setVerdict] = useState<Verdict | null>(null);
   const [revealed, setRevealed] = useState(false);
   const [steps, setSteps] = useState(false);
+  const [graphOpen, setGraphOpen] = useState(false);
   const [score, setScore] = useState({ right: 0, tried: 0, counted: false, solved: false });
   const field = useRef<MathfieldElement | null>(null);
   const [added, setAdded] = useState<number | null>(null);
@@ -107,8 +111,13 @@ export function Practice({
     setVerdict(null);
     setRevealed(false);
     setSteps(false);
+    setGraphOpen(false);
     setScore((sc) => ({ ...sc, counted: false, solved: false }));
   };
+
+  const graph = useMemo(() => problemGraph(problem, settings), [problem, settings]);
+  /** after a wrong answer or a look at the answer: the function's graph and what it does */
+  const offerGraph = !!graph && (revealed || (verdict?.correct === false && verdict.reason !== 'empty'));
 
   const exists = (t: string) => t in TEMPLATES && (LEVEL_TEMPLATES[level][topic] ?? []).includes(t);
   const missedKind = nextMissed(progress(), level, topic, exists);
@@ -124,6 +133,7 @@ export function Practice({
     setVerdict(null);
     setRevealed(false);
     setSteps(false);
+    setGraphOpen(false);
     setScore((sc) => ({ ...sc, counted: false, solved: false }));
   };
 
@@ -249,7 +259,11 @@ export function Practice({
               fieldRef(el);
             }}
             onFocus={onFocusField}
-            onEnter={check}
+            onEnter={() => {
+              check();
+              // with the on-screen keypad, close it so the verdict and what follows show
+              if (keyboard === 'none') field.current?.blur();
+            }}
             onBackspaceEmpty={() => {}}
             onMoveOut={() => {}}
           />
@@ -287,6 +301,21 @@ export function Practice({
             </span>
           )}
         </p>
+
+        {offerGraph && (
+          <div className="practice__graph">
+            <button type="button" className="btn btn--small" aria-expanded={graphOpen} onClick={() => setGraphOpen((v) => !v)}>
+              {graphOpen ? s.hideGraph : s.showGraph}
+            </button>
+            {graphOpen && (
+              <>
+                <PracticePlot fn={graph!.fn} view={graph!.view} label={s.figureLabel} />
+                <p className="practice__graph-note">{s.graphNote[problem.topic === 'equation' ? 'equation' : 'function']}</p>
+                <Explain fn={graph!.fn} s={s} />
+              </>
+            )}
+          </div>
+        )}
 
         {revealed && (
           <p className="practice__answer">
