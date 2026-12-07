@@ -1,7 +1,7 @@
 export * from './viewport';
 export { sampleCurve, sampleParametric, curveRegions, contour, implicitRegion, type Polyline } from './sample';
 export { buildScene, coordinate, piLabel, piStep, planeAt, type Scene, type SceneOptions, type Style, type Label } from './scene';
-export { pointsOfInterest, curveAt, tidy, type Poi, type PoiKind } from './analysis';
+export { pointsOfInterest, overlaps, curveAt, tidy, type Overlap, type Poi, type PoiKind } from './analysis';
 export { sceneToSvg } from './svg';
 export { sceneToPdf, type PdfImage } from './pdf';
 export { sceneToTikz } from './tikz';

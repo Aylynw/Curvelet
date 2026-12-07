@@ -10,6 +10,7 @@ import {
   drawScene,
   panBy,
   planeAt,
+  overlaps,
   pointsOfInterest,
   toPx,
   toPy,
@@ -252,6 +253,12 @@ export function GraphPanel({
   const pois = useMemo(
     () => (selectedGraph && size.width ? pointsOfInterest(graphables, viewport, selectedGraph.id) : []),
     // viewport is rebuilt from view and size
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [graphables, selectedGraph, view, size],
+  );
+  /** stretches where the selected curve lies on another one (y = x and the edge of y ≤ x) */
+  const sameCurve = useMemo(
+    () => (selectedGraph && size.width ? overlaps(graphables, viewport, selectedGraph.id) : []),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [graphables, selectedGraph, view, size],
   );
@@ -1300,7 +1307,7 @@ export function GraphPanel({
                   <p className="info__hint">{t.poiOnlyExplicit}</p>
                 ) : explaining ? (
                   <Explain fn={explicit.fn} s={learn} />
-                ) : pois.length === 0 ? (
+                ) : pois.length === 0 && sameCurve.length === 0 ? (
                   <p className="info__hint">{t.poiNone}</p>
                 ) : (
                   <ul className="poi__list">
@@ -1325,6 +1332,12 @@ export function GraphPanel({
                             <path d="M8 1.5v2.5M8 12v2.5M1.5 8h2.5M12 8h2.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
                           </svg>
                         </button>
+                      </li>
+                    ))}
+                    {sameCurve.map((o) => (
+                      <li key={`overlap-${o.from}-${o.ids.join()}`} className="poi__overlap">
+                        <span>{t.overlapWith(lineNumber(o.ids[1]))}</span>
+                        <span className="num poi__at">{`${coordinate(o.from)} ≤ x ≤ ${coordinate(o.to)}`}</span>
                       </li>
                     ))}
                   </ul>

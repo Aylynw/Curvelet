@@ -83,6 +83,51 @@ function roots(h: (x: number) => number, v: Viewport): number[] {
   return out;
 }
 
+/** f and h give the same value at x (both defined there) */
+function agree(f: (x: number) => number, h: (x: number) => number, x: number): boolean {
+  const a = f(x);
+  const b = h(x);
+  return Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b));
+}
+
+/** The edge between x where `inside` holds and y where it doesn't, by halving. */
+function edge(inside: (x: number) => boolean, x: number, y: number): number {
+  for (let k = 0; k < 60; k++) {
+    const m = (x + y) / 2;
+    if (inside(m)) x = m;
+    else y = m;
+  }
+  return x;
+}
+
+/** Where f and h are one curve in view: runs of 3 or more grid samples in a row where they agree. */
+function sameRuns(f: (x: number) => number, h: (x: number) => number, v: Viewport): [number, number][] {
+  const out: [number, number][] = [];
+  const step = 2 / v.scale;
+  const same = (x: number) => agree(f, h, x);
+  let start: number | null = null;
+  let count = 0;
+  let last = xmin(v);
+  const close = (next: number) => {
+    if (start !== null && count >= 3) {
+      const lo = start - step >= xmin(v) && !same(start - step) ? edge(same, start, start - step) : start;
+      const hi = next <= xmax(v) && !same(next) ? edge(same, last, next) : last;
+      out.push([lo, hi]);
+    }
+    start = null;
+    count = 0;
+  };
+  for (let x = xmin(v); x <= xmax(v) + step / 2; x += step) {
+    if (same(x)) {
+      if (start === null) start = x;
+      count++;
+      last = x;
+    } else close(x);
+  }
+  close(Infinity);
+  return out;
+}
+
 function extrema(f: (x: number) => number, v: Viewport): { x: number; kind: 'max' | 'min' }[] {
   const out: { x: number; kind: 'max' | 'min' }[] = [];
   const step = 2 / v.scale;
@@ -136,9 +181,37 @@ export function pointsOfInterest(graphables: Graphable[], v: Viewport, selected:
   for (const other of graphables) {
     if (other.id === g.id || other.kind !== 'curve' || other.dir !== 'y') continue;
     const h = realFn(other as Explicit);
-    for (const x of roots((t) => f(t) - h(t), v)) add(x, 'intersection', [g.id, other.id]);
+    // where the two are one curve (y = x and an inequality's edge y ≤ x), every point "meets": those are an overlap, not intersections
+    const step = 2 / v.scale;
+    const runs = sameRuns(f, h, v);
+    for (const x of roots((t) => f(t) - h(t), v)) {
+      if (runs.some(([lo, hi]) => x >= lo - step && x <= hi + step)) continue;
+      add(x, 'intersection', [g.id, other.id]);
+    }
   }
   return pois.sort((a, b) => a.x - b.x || a.kind.localeCompare(b.kind));
+}
+
+/** A stretch where the selected curve and another y = f(x) curve are the same curve. */
+export interface Overlap {
+  from: number;
+  to: number;
+  /** the selected curve, then the other */
+  ids: [string, string];
+}
+
+/** Where the selected y = f(x) curve lies on top of another one, within the view. */
+export function overlaps(graphables: Graphable[], v: Viewport, selected: string): Overlap[] {
+  const g = graphables.find((k) => k.id === selected);
+  if (!g || g.kind !== 'curve' || g.dir !== 'y') return [];
+  const f = realFn(g as Explicit);
+  const out: Overlap[] = [];
+  for (const other of graphables) {
+    if (other.id === g.id || other.kind !== 'curve' || other.dir !== 'y') continue;
+    const h = realFn(other as Explicit);
+    for (const [from, to] of sameRuns(f, h, v)) out.push({ from: tidy(from), to: tidy(to), ids: [g.id, other.id] });
+  }
+  return out.sort((a, b) => a.from - b.from);
 }
 
 /** The curve drawn nearest to a screen point, if within `reach` pixels. */

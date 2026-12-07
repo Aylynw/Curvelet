@@ -232,6 +232,9 @@ sup { font-size: 0.7em; line-height: 0; }
 .poi__item { width: 100%; min-height: 30px; display: flex; justify-content: space-between; gap: var(--space-sm); padding: 0 var(--space-xs); border: 0; border-radius: var(--radius-sm); font-size: var(--text-sm); text-align: left; }
 .poi__item[aria-pressed="true"] { background: var(--color-accent-soft); }
 .poi__with, .poi__at { color: var(--color-muted); }
+.poi__list li.poi__overlap { min-height: 30px; justify-content: space-between; gap: var(--space-sm); padding: 0 var(--space-xs); font-size: var(--text-sm); }
+/* the range lines up with the points' coordinates, which have the mark button after them */
+.poi__overlap .poi__at { margin-right: calc(28px + var(--space-3xs) - var(--space-xs)); white-space: nowrap; }
 .poi__at { font-family: var(--font-math); }
 .animate { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); font-size: var(--text-sm); }
 .animate__title { font-weight: 500; }

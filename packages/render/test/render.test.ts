@@ -160,7 +160,7 @@ describe('scenes', () => {
   });
 });
 
-import { curveAt, pointsOfInterest, sampleParametric, sceneToPdf, sceneToTikz } from '../src';
+import { curveAt, overlaps, pointsOfInterest, sampleParametric, sceneToPdf, sceneToTikz } from '../src';
 
 describe('parametric and polar curves', () => {
   it('samples a circle, every point on it', () => {
@@ -202,6 +202,15 @@ describe('points of interest', () => {
       { x: 2, y: 0, kind: 'x-intercept', ids: ['1'] },
       { x: 3, y: 3, kind: 'intersection', ids: ['1', '2'] },
     ]);
+  });
+
+  it('calls a curve lying on another an overlap, not a run of intersections', () => {
+    // y = x and the region's edge y ≤ x, which only exists where y ≥ x^2 - 2 (-1 ≤ x ≤ 2)
+    const gs = graphs('y = x', 'y <= x {y >= x^2 - 2}');
+    expect(pointsOfInterest(gs, V, '1').filter((p) => p.kind === 'intersection')).toEqual([]);
+    expect(overlaps(gs, V, '1')).toEqual([{ from: -1, to: 2, ids: ['1', '2'] }]);
+    // curves that only cross still have their intersections, and no overlap
+    expect(overlaps(graphs('y = x^2 - 2x', 'y = x'), V, '1')).toEqual([]);
   });
 
   it('finds a maximum and a root where the curve only touches the axis', () => {

@@ -193,6 +193,8 @@ const en = {
     intersection: 'Intersection',
   } as Record<string, string>,
   poiWith: (n: number) => `with line ${n}`,
+  /** the selected curve lies on line n for a stretch: the same curve there, so not a list of intersections */
+  overlapWith: (n: number) => `Same curve as line ${n}`,
   poiNone: 'No intercepts, turning points or intersections in view. Move or zoom to look further.',
   poiOnlyExplicit: 'Points of interest are found for curves written as y = f(x).',
   poiHint: 'Select a curve on the graph, or its line in the worksheet, to see its intercepts, turning points and intersections.',
@@ -437,6 +439,7 @@ const ko: Strings = {
     intersection: '교점',
   },
   poiWith: (n) => `${n}번 줄과`,
+  overlapWith: (n) => `${n}번 줄과 겹침`,
   poiNone: '보이는 범위에 절편, 극점, 교점이 없습니다. 화면을 옮기거나 확대해 보세요.',
   poiOnlyExplicit: '특별한 점은 y = f(x) 꼴의 곡선에서 찾습니다.',
   poiHint: '그래프에서 곡선을 선택하거나 작업지에서 그 줄을 선택하면 절편, 극점, 교점을 보여 줍니다.',
