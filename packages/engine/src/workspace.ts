@@ -847,6 +847,8 @@ export class Workspace {
       case 'tuple':
         return { ...node, items: [this.expand(node.items[0], bound), this.expand(node.items[1], bound)] };
       case 'call': {
+        const line = this.tangentLine(node, bound);
+        if (line) return this.expand(line, bound);
         const call: CallNode = { ...node, args: node.args.map((a) => this.expand(a, bound)) };
         if (SYMBOLIC_OPS.has(call.name)) {
           const ans = this.runSymbolic(call.name, call.args, bound);
@@ -868,6 +870,22 @@ export class Workspace {
     if (!ans) throw new PendingError();
     if (!ans.ok) throw new MathError(ans.error);
     return ans;
+  }
+
+  /**
+   * tangent(f, a) for a function f of one variable: the tangent line at x = a,
+   * f'(a)(x - a) + f(a). (tangent(circle, P) is geometry's and stays as it is.)
+   */
+  private tangentLine(node: CallNode, bound: Set<string>): Node | null {
+    if (node.name !== 'tangent' || node.args.length !== 2 || this.owners.has('tangent')) return null;
+    const [f, a] = node.args as [Node, Node];
+    if (f.type !== 'ident' || bound.has(f.name)) return null;
+    const id = this.owners.get(f.name);
+    const def = id !== undefined ? this.def(id) : null;
+    if (!def?.params || def.params.length !== 1) return null;
+    const at = (primes: number): Node => ({ type: 'call', name: f.name, args: [a], primes });
+    const slope: Node = { type: 'binary', op: '*', left: at(1), right: { type: 'binary', op: '-', left: { type: 'ident', name: 'x' }, right: a } };
+    return { type: 'binary', op: '+', left: slope, right: at(0) };
   }
 
   /** f'(a), f''(a): differentiate f's formula, then put a in for its parameter. */

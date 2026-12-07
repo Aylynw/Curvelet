@@ -506,6 +506,7 @@ export const REFERENCE: Record<Lang, RefGroup[]> = {
       title: 'Calculus',
       items: [
         { syntax: "f'(x)  f''(x)  diff(f, x)", note: 'derivatives; diff(f, x, 3) for the third' },
+        { syntax: 'tangent(f, a)', note: "the tangent line to y = f(x) at x = a: f'(a)(x − a) + f(a)" },
         { syntax: 'integrate(f, x)  integrate(f, x, a, b)', note: 'indefinite and definite integrals' },
         { syntax: 'limit(f, x, a)  limit(f, x, inf)', note: 'limits, also at infinity' },
         { syntax: 'taylor(f, x, a, n)', note: 'Taylor polynomial of degree n around a' },
@@ -642,6 +643,7 @@ export const REFERENCE: Record<Lang, RefGroup[]> = {
       title: '미적분',
       items: [
         { syntax: "f'(x)  f''(x)  diff(f, x)", note: '도함수. 세 번 미분은 diff(f, x, 3)' },
+        { syntax: 'tangent(f, a)', note: "x = a에서 y = f(x)의 접선: f'(a)(x − a) + f(a)" },
         { syntax: 'integrate(f, x)  integrate(f, x, a, b)', note: '부정적분과 정적분' },
         { syntax: 'limit(f, x, a)  limit(f, x, inf)', note: '극한. 무한대에서도 가능' },
         { syntax: 'taylor(f, x, a, n)', note: 'a 근처의 n차 테일러 다항식' },

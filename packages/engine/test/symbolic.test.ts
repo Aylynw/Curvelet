@@ -190,4 +190,15 @@ describe("f'(x) before the symbolic engine answers", () => {
     expect(show(w.result('2'))).toBe('6');
     expect(show(w.result('4'))).toMatch(/^error: /);
   });
+
+  it('draws tangent(f, a) as the line f\'(a)(x - a) + f(a)', () => {
+    const { w, resolver } = setup({}, 'let h(x) = x^2', 'y = tangent(h, 3)', 'tangent(h, 3)');
+    resolver.holding = true;
+    resolver.derivative = quick;
+    w.refresh();
+    const curve = w.graphables().find((g) => g.id === '2') as { fn: (x: number) => number } | undefined;
+    expect(curve?.fn(0)).toBe(-9);
+    expect(curve?.fn(3)).toBe(9);
+    expect(show(w.result('3'))).toMatch(/x/);
+  });
 });
