@@ -40,6 +40,7 @@ import { emptyUndo, record, redo, undo, undoKey } from './undo';
 import { emptyTable, fitSource, tableSource, type Model, type Table } from './table/table';
 import { cleanLine, foldersOf, lineData } from './lines';
 import type { MathfieldElement } from './math/mathlive';
+import { StartView } from './start/StartView';
 
 const HISTORY_LIMIT = 100;
 /** the practice answer's key among the math fields */
@@ -88,7 +89,8 @@ function Segmented<T extends string>({
   onChange,
 }: {
   label: string;
-  value: T;
+  /** null: none chosen yet */
+  value: T | null;
   options: { value: T; label: string }[];
   onChange: (v: T) => void;
 }) {
@@ -118,6 +120,15 @@ type Tool = 'graph' | 'calc' | 'geo' | 'sheet' | 'projects';
 const TOOLS: Tool[] = ['graph', 'calc', 'geo', 'sheet', 'projects'];
 const PROJECT_KEY = 'curvelet.project.current';
 const TOOL_KEY = 'calculator.tool.v1';
+
+/** a first visit: nothing saved yet and no shared link, so the app asks what to start with */
+function firstVisit(): boolean {
+  try {
+    return !localStorage.getItem(TOOL_KEY) && !localStorage.getItem('calculator.v1') && !sharedFromLocation();
+  } catch {
+    return false;
+  }
+}
 
 export function App() {
   const initial = useMemo(initialState, []);
@@ -270,7 +281,9 @@ export function App() {
   modeRef.current = mode;
   /** the tool the project was last worked in (the Projects tab isn't one) */
   const lastTool = useRef<ProjectTool>(mode === 'projects' ? 'graph' : mode);
+  const [starting, setStarting] = useState(firstVisit);
   const setMode = (m: Tool) => {
+    setStarting(false);
     if (m !== 'projects') lastTool.current = m;
     setModeState(m);
     try {
@@ -941,7 +954,7 @@ export function App() {
         </div>
         <Segmented
           label={cs.tools}
-          value={mode}
+          value={starting ? null : mode}
           options={[
             { value: 'graph', label: cs.graph },
             { value: 'calc', label: cs.calculator },
@@ -1055,7 +1068,22 @@ export function App() {
       )}
 
       <Suspense fallback={<main className="workspace workspace--tool" aria-busy="true" />}>
-      {mode === 'projects' ? (
+      {starting ? (
+        <StartView
+          lang={lang}
+          onPick={(to) => {
+            if (to === 'practice') {
+              try {
+                // StudyTool's view key: open on practice, not the worksheet
+                localStorage.setItem('curvelet.study.view', 'practice');
+              } catch {
+                // practice is the default anyway
+              }
+            }
+            setMode(to === 'practice' ? 'sheet' : 'graph');
+          }}
+        />
+      ) : mode === 'projects' ? (
         <ProjectsView
           s={fls}
           currentId={projectId}
