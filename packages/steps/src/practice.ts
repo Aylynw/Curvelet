@@ -1,6 +1,7 @@
 import { compileReal, DEFAULT_SETTINGS, EMPTY_ENV, evaluate, parse, parseExpression, printNode, type Node } from '@math/engine';
 import { add, call, div, id, mul, num, pow, tidy } from './ast';
 import { diffSteps } from './derivative';
+import { diagnose, diagnoseRoots, type Mistake } from './mistakes';
 import { EXAM_TEMPLATES as BASE_EXAM, type ProblemFigure, type Unit } from './exam';
 import { MORE_EXAM } from './exam2';
 import { FOUR_POINT } from './exam4';
@@ -51,7 +52,10 @@ export interface Problem {
 
 export type Verdict =
   | { correct: true }
-  | { correct: false; reason: 'empty' | 'unreadable' | 'names' | 'count' | 'wrong' };
+  | { correct: false; reason: 'empty' | 'unreadable' | 'names' | 'count' | 'wrong'; mistake?: Mistake };
+
+/** a wrong answer, with the common mistake it matches when there is one */
+const wrong = (reason: 'count' | 'wrong', mistake: Mistake | null): Verdict => (mistake ? { correct: false, reason, mistake } : { correct: false, reason });
 
 /** A small, seedable random source, so a problem can be made again from its seed. */
 function rng(seed: number) {
@@ -395,7 +399,8 @@ export function checkAnswer(p: Problem, input: string): Verdict {
   const at = POINTS.filter((x) => Number.isFinite(expected([x])) && Number.isFinite(given([x])));
   if (at.length < 3) return { correct: false, reason: 'wrong' };
   const close = (a: number, b: number) => Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(b));
-  if (p.topic === 'derivative') return at.every((x) => close(given([x]), expected([x]))) ? { correct: true } : { correct: false, reason: 'wrong' };
+  // the right answer is checked first; a mistake is looked for only when it is wrong
+  if (p.topic === 'derivative') return at.every((x) => close(given([x]), expected([x]))) ? { correct: true } : wrong('wrong', diagnose(p, given));
   const integral = (a: number, b: number) => {
     const n = 200;
     const hh = (b - a) / n;
@@ -405,7 +410,7 @@ export function checkAnswer(p: Problem, input: string): Verdict {
   };
   for (let k = 0; k + 1 < at.length; k++) {
     const [a, b] = [Math.min(at[k]!, at[k + 1]!), Math.max(at[k]!, at[k + 1]!)];
-    if (!close(given([b]) - given([a]), integral(a, b))) return { correct: false, reason: 'wrong' };
+    if (!close(given([b]) - given([a]), integral(a, b))) return wrong('wrong', diagnose(p, given));
   }
   return { correct: true };
 }
@@ -446,9 +451,9 @@ function checkSolutions(p: Problem, input: string): Verdict {
   }
   const expected = p.solutions ?? [];
   const unique = values.filter((v, k) => values.findIndex((w) => Math.abs(w - v) < 1e-9) === k);
-  if (unique.length !== expected.length) return { correct: false, reason: 'count' };
+  if (unique.length !== expected.length) return wrong('count', diagnoseRoots(p, unique));
   const ok = expected.every((s) => unique.some((v) => Math.abs(v - s) < 1e-9 * Math.max(1, Math.abs(s))));
-  return ok ? { correct: true } : { correct: false, reason: 'wrong' };
+  return ok ? { correct: true } : wrong('wrong', diagnoseRoots(p, unique));
 }
 
 /** the steps for a problem's working, where the steps engine has them (integrals come from SymPy) */

@@ -112,7 +112,7 @@ describe('practice problems', () => {
   it('reads solutions written several ways', () => {
     const p = { ...makeProblem('equation-quadratic', 1), solutions: [2, 3] };
     for (const s of ['x = 2, x = 3', '3, 2', 'x=2 or x=3', 'x = 2 또는 x = 3', '{2, 3}', 'x = 6/3, x = sqrt(9)']) expect(checkAnswer(p, s), s).toEqual({ correct: true });
-    expect(checkAnswer(p, 'x = 2')).toEqual({ correct: false, reason: 'count' });
+    expect(checkAnswer(p, 'x = 2')).toEqual({ correct: false, reason: 'count', mistake: 'missing-root' });
     expect(checkAnswer(p, 'x = 2, x = 4')).toEqual({ correct: false, reason: 'wrong' });
     expect(checkAnswer(p, '')).toEqual({ correct: false, reason: 'empty' });
     expect(checkAnswer(p, 'x = ((')).toEqual({ correct: false, reason: 'unreadable' });

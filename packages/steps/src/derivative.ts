@@ -25,7 +25,7 @@ export interface DiffStep {
 export class NoSteps extends Error {}
 
 /** f'(u) for each function f, written with u. */
-const DERIVATIVES: Record<string, (u: Node) => Node> = {
+export const DERIVATIVES: Record<string, (u: Node) => Node> = {
   sin: (u) => call('cos', u),
   cos: (u) => neg(call('sin', u)),
   tan: (u) => pow(call('sec', u), num(2)),

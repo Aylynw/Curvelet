@@ -300,6 +300,11 @@ export function Practice({
               {verdict.correct ? s.correct : s.verdict[verdict.reason]}
             </span>
           )}
+          {verdict && !verdict.correct && verdict.mistake && (
+            <span key={`m${checks}`} className="practice__mistake">
+              {s.mistake[verdict.mistake]}
+            </span>
+          )}
         </p>
 
         {offerGraph && (

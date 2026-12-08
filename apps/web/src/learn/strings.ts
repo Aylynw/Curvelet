@@ -1,4 +1,4 @@
-import { withParticle, type EqRule } from '@math/steps';
+import { withParticle, type EqRule, type Mistake } from '@math/steps';
 import type { Lang } from '../i18n';
 
 /** the particle that fits after the math `tex`, as it is read: 8을, x를, 3x로 */
@@ -153,6 +153,18 @@ const en = {
     count: 'The number of solutions isn’t right.',
     wrong: 'Not quite. Try again, or show the steps.',
   },
+  /** the common mistake a wrong answer matches, shown under the verdict */
+  mistake: {
+    'chain-inner': 'Check that you multiplied by the derivative of the inner function.',
+    'product-rule': 'The product rule is f′g + fg′.',
+    'quotient-sign': 'The quotient rule is (f′g − fg′)/g².',
+    'trig-sign': 'The derivative of sin x is cos x, and of cos x it is −sin x.',
+    'missing-root': 'There is another solution.',
+    'root-sign': 'Check the signs of the solutions.',
+    'integral-sign': '∫sin x dx = −cos x + C.',
+    'power-rule': 'Check the power rule: xⁿ differentiates to n·xⁿ⁻¹ and integrates to xⁿ⁺¹/(n+1).',
+    'substitution-factor': 'Check that you divided by the coefficient of the inner function.',
+  } satisfies Record<Mistake, string>,
   answerIs: 'One correct answer:',
   score: (right: number, tried: number) => `${right} of ${tried} right this session`,
   unitRecord: (right: number, tried: number) => `This unit so far: ${right} of ${tried} right (${Math.round((100 * right) / tried)}%)`,
@@ -316,6 +328,17 @@ const ko: LearnStrings = {
     names: '답에 x가 아닌 문자가 있습니다.',
     count: '해의 개수가 맞지 않습니다.',
     wrong: '아직 아닙니다. 다시 풀어 보거나 풀이를 보세요.',
+  },
+  mistake: {
+    'chain-inner': '안쪽 함수의 미분을 곱했는지 확인하세요',
+    'product-rule': '곱의 미분은 f′g + fg′입니다',
+    'quotient-sign': '몫의 미분은 (f′g − fg′)/g²입니다',
+    'trig-sign': 'sin x의 미분은 cos x, cos x의 미분은 −sin x입니다',
+    'missing-root': '근이 하나 더 있습니다',
+    'root-sign': '근의 부호를 확인하세요',
+    'integral-sign': '∫sin x dx = −cos x + C입니다',
+    'power-rule': '거듭제곱 공식을 확인하세요: 미분은 n·xⁿ⁻¹, 적분은 xⁿ⁺¹/(n+1)입니다',
+    'substitution-factor': '안쪽 함수의 계수로 나눴는지 확인하세요',
   },
   answerIs: '정답의 예:',
   score: (right, tried) => `이번에 ${tried}문제 중 ${right}문제 정답`,
