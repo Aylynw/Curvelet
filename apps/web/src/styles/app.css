@@ -341,8 +341,11 @@ sup { font-size: 0.7em; line-height: 0; }
 .practice-plot__turn { fill: var(--color-accent); }
 .practice-plot__curve--other { stroke: var(--color-ink); stroke-width: 1.5; stroke-dasharray: 6 4; }
 .practice-plot__mark { fill: none; stroke: var(--color-ink); stroke-width: 1.5; }
-/* a sequence's terms */
+/* a sequence's terms; a distribution's bars, with the event the answer is about filled in */
 .practice-plot__dot { fill: var(--color-accent); }
+.practice-plot__bar { fill: var(--color-paper-3); stroke: var(--color-muted); stroke-width: 1; }
+.practice-plot__bar--shaded { fill: var(--color-accent); stroke: var(--color-accent); }
+.practice-plot__area { fill: var(--color-accent); opacity: 0.3; }
 .practice-plot__tick { fill: var(--color-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
 /* a k problem: the constant's slider under the graph, and the count it changes */
 .practice-plot__slider { align-self: stretch; max-width: 28rem; padding: 0; }

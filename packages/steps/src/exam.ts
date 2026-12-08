@@ -100,6 +100,15 @@ export function seqPlot(body: string, upTo: number, name: 'a' | 'S' = 'a'): Prob
   const sequence = `${name}(n)=${body} {1<=n<=${upTo}}`;
   return { lines: [sequence], sequence };
 }
+/**
+ * X ~ B(n, p) drawn as bars, with the event [from, to] shaded when given; the
+ * line is the calculator's sum of the shaded bars (or the whole list). `pText`
+ * is p as the problem writes it (1/4).
+ */
+export function binomPlot(n: number, pText: string, p: number, shade?: [number, number]): ProblemPlot {
+  const line = shade ? `sum(seq(binompdf(${n}, ${pText}, k), k, ${shade[0]}, ${shade[1]}))` : `seq(binompdf(${n}, ${pText}, k), k, 0, ${n})`;
+  return { lines: [line], distribution: { kind: 'binom', n, p, ...(shade ? { shade } : {}) } };
+}
 /** a sequence given by a rule on the previous term, drawn from its worked-out terms */
 export function termsPlot(terms: number[]): ProblemPlot {
   const sequence = `a(n)={${terms.map((t, k) => `n=${k + 1}: ${t}`).join(', ')}}`;

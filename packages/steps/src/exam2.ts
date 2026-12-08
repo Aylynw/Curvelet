@@ -5,7 +5,7 @@
  * (calc2) and 확률과 통계 (stats). The numbers are new each time; the
  * shape of the question is the one students meet in the exam.
  */
-import { br, frac, gcdInt, m, minus, plus, polyTex, seqPlot, term, termsPlot, type ExamTemplate } from './exam';
+import { binomPlot, br, frac, gcdInt, m, minus, plus, polyTex, seqPlot, term, termsPlot, type ExamTemplate } from './exam';
 
 const C = (n: number, k: number): number => {
   if (k < 0 || k > n) return 0;
@@ -742,6 +742,7 @@ export const MORE_EXAM: Record<string, ExamTemplate> = {
             ko: `확률변수 ${m('X')}가 이항분포 ${m(`\\mathrm{B}\\left(${n}, \\frac{1}{${k}}\\right)`)}를 따를 때, ${m(`\\mathrm{V}(${a}X${b === 0 ? '' : ` ${plus(b)}`})`)}의 값은?`,
           },
           value: a * a * V,
+          plot: binomPlot(n, `1/${k}`, 1 / k),
           solution: {
             en: [`${m(`\\mathrm{V}(X) = ${n} \\times \\frac{1}{${k}} \\times \\frac{${k - 1}}{${k}} = ${V}`)}.`, `${m(`\\mathrm{V}(${a}X${b === 0 ? '' : ` ${plus(b)}`}) = ${a * a}\\mathrm{V}(X) = ${a * a * V}`)}.`],
             ko: [`${m(`\\mathrm{V}(X) = ${n} \\times \\frac{1}{${k}} \\times \\frac{${k - 1}}{${k}} = ${V}`)}`, `${m(`\\mathrm{V}(${a}X${b === 0 ? '' : ` ${plus(b)}`}) = ${a * a}\\mathrm{V}(X) = ${a * a * V}`)}`],
@@ -754,6 +755,7 @@ export const MORE_EXAM: Record<string, ExamTemplate> = {
           ko: `확률변수 ${m('X')}가 이항분포 ${m(`\\mathrm{B}\\left(${n}, \\frac{1}{${k}}\\right)`)}를 따를 때, ${m('\\mathrm{E}(X^{2})')}의 값은?`,
         },
         value: V + E * E,
+        plot: binomPlot(n, `1/${k}`, 1 / k),
         solution: {
           en: [`${m(`\\mathrm{E}(X) = ${E}`)}, ${m(`\\mathrm{V}(X) = ${V}`)}.`, `${m(`\\mathrm{E}(X^{2}) = \\mathrm{V}(X) + \\{\\mathrm{E}(X)\\}^{2} = ${V + E * E}`)}.`],
           ko: [`${m(`\\mathrm{E}(X) = ${E}`)}, ${m(`\\mathrm{V}(X) = ${V}`)}`, `${m(`\\mathrm{E}(X^{2}) = \\mathrm{V}(X) + \\{\\mathrm{E}(X)\\}^{2} = ${V + E * E}`)}`],

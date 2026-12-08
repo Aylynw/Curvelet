@@ -3,7 +3,7 @@ import { explainGraph } from '@math/steps';
 import { useId, useMemo, useState } from 'react';
 import type { Range } from '../graph/fit';
 import { Explain } from './Explain';
-import { slideTo, type CurveGraph, type SequenceGraph } from './problemGraph';
+import { slideTo, type CurveGraph, type DistributionGraph, type SequenceGraph } from './problemGraph';
 import { Rich } from './StepsView';
 import type { LearnStrings } from './strings';
 
@@ -137,7 +137,7 @@ export function SlidingPlot({ graph, settings, s }: { graph: CurveGraph; setting
   );
 }
 
-/** a term written exactly when it is a fraction with a small denominator: 5/16, 31/32 */
+/** a probability or a term written exactly when it is a fraction with a small denominator: 5/16, 31/32 */
 function exact(v: number): string {
   for (let d = 1; d <= 4096; d++) {
     const n = Math.round(v * d);
@@ -156,11 +156,11 @@ function frame(view: Range) {
 }
 
 /** the axes, and labels under the x-axis at `ticks` (screen x, text) */
-function Axes({ axes, ticks = [] }: { axes: { x: number | null; y: number | null }; ticks?: { at: number; text: string }[] }) {
+function Axes({ axes, ticks = [], yAxis = true }: { axes: { x: number | null; y: number | null }; ticks?: { at: number; text: string }[]; yAxis?: boolean }) {
   return (
     <>
       {axes.x !== null && <line className="practice-plot__axis" x1={0} x2={W} y1={axes.x} y2={axes.x} />}
-      {axes.y !== null && <line className="practice-plot__axis" x1={axes.y} x2={axes.y} y1={0} y2={H} />}
+      {yAxis && axes.y !== null && <line className="practice-plot__axis" x1={axes.y} x2={axes.y} y1={0} y2={H} />}
       {axes.x !== null &&
         ticks.map((t) => (
           <text key={t.text} className="practice-plot__tick" x={t.at} y={Math.min(axes.x! + 14, H - 3)} textAnchor="middle">
@@ -194,6 +194,54 @@ export function SequencePlot({ graph, s }: { graph: SequenceGraph; s: LearnStrin
       </svg>
       <p className="practice__graph-note">
         <Rich text={s.sequenceNote[graph.name]} />
+      </p>
+    </>
+  );
+}
+
+/** A probability problem's distribution: bars or the density, with the event the answer is about shaded. */
+export function DistributionPlot({ graph, s }: { graph: DistributionGraph; s: LearnStrings }) {
+  const { px, py, axes } = useMemo(() => frame(graph.view), [graph.view]);
+  const d = graph.distribution;
+  const inShade = (x: number) => !!d.shade && x >= d.shade[0] && x <= d.shade[1];
+  // the density, and the region under it over the shaded stretch
+  const curve = useMemo(() => {
+    if (!graph.density) return null;
+    const { xmin, xmax } = graph.view;
+    const at = (k: number, a: number, b: number) => a + ((b - a) * k) / STEPS;
+    let line = '';
+    for (let k = 0; k <= STEPS; k++) line += `${k ? 'L' : 'M'}${px(at(k, xmin, xmax)).toFixed(1)} ${py(graph.density(at(k, xmin, xmax))).toFixed(1)}`;
+    let area = '';
+    if (d.shade) {
+      const [a, b] = [Math.max(d.shade[0], xmin), Math.min(d.shade[1], xmax)];
+      area = `M${px(a).toFixed(1)} ${py(0).toFixed(1)}`;
+      for (let k = 0; k <= STEPS; k++) area += `L${px(at(k, a, b)).toFixed(1)} ${py(graph.density(at(k, a, b))).toFixed(1)}`;
+      area += `L${px(b).toFixed(1)} ${py(0).toFixed(1)}Z`;
+    }
+    return { line, area };
+  }, [graph, d, px, py]);
+  const half = (px(1) - px(0)) * 0.35;
+  return (
+    <>
+      <svg className="practice-plot" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={s.figureLabel} preserveAspectRatio="xMidYMid meet">
+        {graph.bars?.map((b) => (
+          <rect key={b.x} className={`practice-plot__bar${inShade(b.x) ? ' practice-plot__bar--shaded' : ''}`} x={px(b.x) - half} width={half * 2} y={py(b.p)} height={Math.max(0, py(0) - py(b.p))}>
+            <title>{`P(X = ${b.x}) = ${exact(b.p)}`}</title>
+          </rect>
+        ))}
+        {curve?.area && <path className="practice-plot__area" d={curve.area} />}
+        {curve && <path className="practice-plot__curve" d={curve.line} />}
+        {/* bars stand on the axis with their value under them; the y-axis would cut through the bar at 0 */}
+        <Axes axes={axes} yAxis={!graph.bars} ticks={d.kind === 'binom' ? wholeTicks(0, d.n, px) : []} />
+      </svg>
+      <p className="practice__graph-note">
+        <Rich text={d.kind === 'binom' ? s.distributionNote.binom(d.n, exact(d.p)) : s.distributionNote.normal(exact(d.mean), exact(d.sd))} />
+        {graph.shaded !== undefined && (
+          <>
+            {' '}
+            <Rich text={s.shadedNote(exact(graph.shaded))} />
+          </>
+        )}
       </p>
     </>
   );

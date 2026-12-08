@@ -6,7 +6,7 @@ import type { Lang } from '../i18n';
 import { FigureView, RichText } from '../teach/FigureView';
 import { sheetFigure } from '../teach/figureFrom';
 import { Explain } from './Explain';
-import { PracticePlot, SequencePlot, SlidingPlot } from './PracticePlot';
+import { DistributionPlot, PracticePlot, SequencePlot, SlidingPlot } from './PracticePlot';
 import { problemGraph } from './problemGraph';
 import { latexToText } from '../math/latex';
 import { MathInput } from '../components/MathInput';
@@ -345,6 +345,8 @@ export function Practice({
               <>
                 {graph!.kind === 'sequence' ? (
                   <SequencePlot graph={graph!} s={s} />
+                ) : graph!.kind === 'distribution' ? (
+                  <DistributionPlot graph={graph!} s={s} />
                 ) : graph!.plot?.slider ? (
                   <SlidingPlot graph={graph!} settings={settings} s={s} />
                 ) : (

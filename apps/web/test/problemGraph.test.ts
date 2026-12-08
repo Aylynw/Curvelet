@@ -48,7 +48,7 @@ describe('the graph of a practice problem', () => {
             if (problemGraph(makeProblem(n, 3), settings)) drawn++;
           }
     // raise this when a kind of problem gets its graph (docs/plan-functional-edge.md, 문제 1)
-    expect([drawn, units]).toEqual([39, 139]); // 21 before the k problems, 23 before the sequences
+    expect([drawn, units]).toEqual([42, 139]); // 21 before the k problems, 23 before the sequences, 39 before the binomial distributions
   });
 });
 
@@ -153,4 +153,64 @@ describe('the graph of a sequence problem', () => {
         expect(g?.kind, at).toBe('sequence');
       }
     });
+});
+
+/** the binomial problems: the distribution as bars */
+const DISTRIBUTION_TYPES = ['basic-st-coins', 'adv-st-binomial', 'exam-binomial-dist'];
+
+describe('the graph of a probability problem', () => {
+  for (const name of DISTRIBUTION_TYPES)
+    it(`${name} shows the distribution, with the event shaded`, () => {
+      for (let seed = 0; seed < 30; seed++) {
+        const p = makeProblem(name, seed);
+        const at = `${name} seed ${seed}`;
+        // the dice form of basic-st-coins is not binomial
+        if (p.prompt!.ko.includes('주사위')) {
+          expect(p.plot, at).toBeUndefined();
+          continue;
+        }
+        const d = p.plot?.distribution;
+        expect(d?.kind, at).toBe('binom');
+        if (d?.kind !== 'binom') continue;
+        const g = problemGraph(p, settings);
+        expect(g?.kind, at).toBe('distribution');
+        if (g?.kind !== 'distribution') continue;
+        const bars = g.bars!;
+        expect(bars.map((b) => b.x), at).toEqual(Array.from({ length: d.n + 1 }, (_, k) => k));
+        // the calculator line gives the shaded area, from binompdf
+        const w = new Workspace(settings);
+        w.set('1', p.plot!.lines[0]!);
+        const r = w.result('1');
+        if (d.shade) {
+          expect(r?.status === 'value' && r.value.kind === 'num' ? r.value.z.re : NaN, at).toBeCloseTo(g.shaded!, 12);
+          // the answer is p + q for the shaded probability q/p in lowest terms
+          const P = g.shaded!;
+          const den = p.value! / (1 + P);
+          expect(Math.abs(den - Math.round(den)), at).toBeLessThan(1e-9);
+          expect((p.value! - Math.round(den)) / Math.round(den), at).toBeCloseTo(P, 12);
+        } else {
+          // nothing to shade: the answer is a mean or a variance, read off the bars
+          expect(g.shaded, at).toBeUndefined();
+          const E = bars.reduce((t, b) => t + b.x * b.p, 0);
+          const E2 = bars.reduce((t, b) => t + b.x * b.x * b.p, 0);
+          const V = E2 - E * E;
+          const ko = p.prompt!.ko;
+          const scaled = /V}\((\d)X/.exec(ko);
+          const want = ko.includes('E}(X) + \\mathrm{V}(X)') ? E + V : ko.includes('E}(X^{2})') ? E2 : scaled ? Number(scaled[1]) ** 2 * V : d.n;
+          // the bars are binompdf's values, rounded to 12 digits
+          expect(want, at).toBeCloseTo(p.value!, 6);
+        }
+      }
+    });
+
+  it('shades a normal distribution between two values', () => {
+    const p = { ...makeProblem('basic-st-coins', 1), plot: { lines: ['normalcdf(-1, 1, 0, 1)'], distribution: { kind: 'normal' as const, mean: 0, sd: 1, shade: [-1, 1] as [number, number] } } };
+    const g = problemGraph(p, settings);
+    expect(g?.kind).toBe('distribution');
+    if (g?.kind !== 'distribution') return;
+    expect(g.shaded).toBeCloseTo(0.682689492137, 9);
+    expect(g.density!(0)).toBeCloseTo(0.398942280401, 9);
+    expect(g.view.xmin).toBeLessThan(-3);
+    expect(g.view.xmax).toBeGreaterThan(3);
+  });
 });

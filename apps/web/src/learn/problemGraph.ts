@@ -31,7 +31,20 @@ export interface SequenceGraph {
   view: Range;
 }
 
-export type ProblemGraph = CurveGraph | SequenceGraph;
+/** A probability problem's distribution: bars for B(n, p), the density for N(m, σ²), and the event shaded. */
+export interface DistributionGraph {
+  kind: 'distribution';
+  distribution: NonNullable<ProblemPlot['distribution']>;
+  /** B(n, p): P(X = x) for x = 0 … n, from binompdf */
+  bars?: { x: number; p: number }[];
+  /** N(m, σ²): the density, from normalpdf */
+  density?: (x: number) => number;
+  /** the shaded event's probability: the shaded bars added up, or normalcdf over the shaded stretch */
+  shaded?: number;
+  view: Range;
+}
+
+export type ProblemGraph = CurveGraph | SequenceGraph | DistributionGraph;
 
 /** a view that holds what the explanation talks about, with some room around it */
 export function viewOf(fn: (x: number) => number): Range {
@@ -68,6 +81,7 @@ function sourcesOf(p: Problem): string[] | null {
 
 export function problemGraph(p: Problem, settings: EvalSettings): ProblemGraph | null {
   if (!p.figure?.lines.length && p.plot?.sequence) return sequenceGraph(p.plot.sequence, settings);
+  if (!p.figure?.lines.length && p.plot?.distribution) return distributionGraph(p.plot.distribution, settings);
   const lines = sourcesOf(p);
   if (!lines) return null;
   try {
@@ -166,6 +180,45 @@ function sequenceGraph(line: string, settings: EvalSettings): SequenceGraph | nu
     );
     const last = dots[dots.length - 1]!.x;
     return { kind: 'sequence', line, name: line.startsWith('S') ? 'S' : 'a', dots, view: { xmin: -0.05 * last - 0.5, xmax: last + 0.05 * last + 0.5, ymin, ymax } };
+  } catch {
+    return null;
+  }
+}
+
+/** a calculator line's number, or NaN */
+function valueOf(w: Workspace, id: string): number {
+  const r = w.result(id);
+  return r?.status === 'value' && r.value.kind === 'num' ? r.value.z.re : NaN;
+}
+
+function distributionGraph(d: NonNullable<ProblemPlot['distribution']>, settings: EvalSettings): DistributionGraph | null {
+  try {
+    const w = new Workspace(settings);
+    if (d.kind === 'binom') {
+      w.set('0', `seq(binompdf(${d.n}, ${d.p}, k), k, 0, ${d.n})`);
+      const r = w.result('0');
+      if (r?.status !== 'value' || r.value.kind !== 'list') return null;
+      const bars = r.value.items.map((z, x) => ({ x, p: z.re }));
+      const shaded = d.shade ? bars.filter((b) => b.x >= d.shade![0] && b.x <= d.shade![1]).reduce((t, b) => t + b.p, 0) : undefined;
+      const top = Math.max(...bars.map((b) => b.p));
+      return { kind: 'distribution', distribution: d, bars, ...(shaded === undefined ? {} : { shaded }), view: { xmin: -1, xmax: d.n + 1, ymin: -top * 0.12, ymax: top * 1.1 } };
+    }
+    w.set('0', `y=normalpdf(x, ${d.mean}, ${d.sd})`);
+    const curve = w.graphables().find((g) => g.kind === 'curve');
+    if (!curve || curve.kind !== 'curve') return null;
+    let shaded: number | undefined;
+    if (d.shade) {
+      w.set('1', `normalcdf(${d.shade[0]}, ${d.shade[1]}, ${d.mean}, ${d.sd})`);
+      shaded = valueOf(w, '1');
+    }
+    const top = curve.fn(d.mean);
+    return {
+      kind: 'distribution',
+      distribution: d,
+      density: curve.fn,
+      ...(shaded === undefined ? {} : { shaded }),
+      view: { xmin: d.mean - 4 * d.sd, xmax: d.mean + 4 * d.sd, ymin: -top * 0.08, ymax: top * 1.15 },
+    };
   } catch {
     return null;
   }

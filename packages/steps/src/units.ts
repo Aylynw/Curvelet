@@ -8,7 +8,7 @@
  */
 import { ADVANCED_ALG_CALC, BASIC_ALG_CALC } from './alg-calc';
 import { ADVANCED_C2, BASIC_C2 } from './calc2';
-import { forms, frac, gcdInt, m, minus, plus, polyTex, same, type ExamTemplate } from './exam';
+import { binomPlot, forms, frac, gcdInt, m, minus, plus, polyTex, same, withPlot, type ExamTemplate } from './exam';
 
 
 const C = (n: number, k: number): number => {
@@ -166,6 +166,7 @@ export const BASIC_UNITS: Record<string, ExamTemplate> = {
         () => {
           const k = r.int(1, n - 1);
           const { q, p } = coprime(C(n, k), 2 ** n);
+          const plot = binomPlot(n, '1/2', 0.5, [k, k]);
           const work = `{}_{${n}}\\mathrm{C}_{${k}} \\left(\\frac{1}{2}\\right)^{${n}} = \\frac{${C(n, k)}}{${2 ** n}} = ${frac(C(n, k), 2 ** n)}`;
           return {
             prompt: {
@@ -173,17 +174,20 @@ export const BASIC_UNITS: Record<string, ExamTemplate> = {
               ko: `한 개의 동전을 ${n}번 던질 때, 앞면이 정확히 ${k}번 나올 확률은 ${m('\\frac{q}{p}')}이다. ${m('p + q')}의 값은? ${pq.ko}`,
             },
             value: p + q,
+            plot,
             solution: { en: [`${m(work)}, so ${m(`p + q = ${p + q}`)}.`], ko: [`${m(work)}이므로 ${m(`p + q = ${p + q}`)}`] },
           };
         },
         () => {
           const [q, p] = [2 ** n - 1, 2 ** n];
+          const plot = binomPlot(n, '1/2', 0.5, [1, n]);
           return {
             prompt: {
               en: `A coin is tossed ${n} times. The probability of at least one head is ${m('\\frac{q}{p}')}. ${pq.en}`,
               ko: `한 개의 동전을 ${n}번 던질 때, 앞면이 적어도 한 번 나올 확률은 ${m('\\frac{q}{p}')}이다. ${m('p + q')}의 값은? ${pq.ko}`,
             },
             value: p + q,
+            plot,
             solution: {
               en: [`The complement is no heads at all: ${m(`1 - \\left(\\frac{1}{2}\\right)^{${n}} = \\frac{${q}}{${p}}`)}, so ${m(`p + q = ${p + q}`)}.`],
               ko: [`여사건은 앞면이 한 번도 나오지 않는 경우이므로 ${m(`1 - \\left(\\frac{1}{2}\\right)^{${n}} = \\frac{${q}}{${p}}`)}, ${m(`p + q = ${p + q}`)}`],
@@ -426,7 +430,7 @@ export const ADVANCED_UNITS: Record<string, ExamTemplate> = {
       const B = m(`\\mathrm{B}\\left(${n}, \\frac{1}{${d}}\\right)`);
       const workE = `\\mathrm{E}(X) = ${n} \\times \\frac{1}{${d}} = ${E}`;
       const workV = `\\mathrm{V}(X) = ${n} \\times \\frac{1}{${d}} \\times \\frac{${d - 1}}{${d}} = ${V}`;
-      return forms(r, [
+      return withPlot(forms(r, [
         () => {
           const value = E + V;
           return {
@@ -462,7 +466,7 @@ export const ADVANCED_UNITS: Record<string, ExamTemplate> = {
             ko: [`${m(`\\frac{\\mathrm{V}(X)}{\\mathrm{E}(X)} = 1 - p = ${frac(V, E)}`)}이므로 ${m(`p = \\frac{1}{${d}}`)}`, `${m(`np = ${E}`)}에서 ${m(`n = ${n}`)}`],
           },
         }),
-      ]);
+      ]), binomPlot(n, `1/${d}`, 1 / d));
     },
   },
   'adv-st-union': {

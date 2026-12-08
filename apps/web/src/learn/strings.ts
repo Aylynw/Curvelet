@@ -187,11 +187,16 @@ const en = {
     intersections: (name: string) => `It starts at a value of ${name} that works. Move ${name}: the number of meeting points changes where the line just touches the curve.`,
     extrema: (name: string) => `It starts at a value of ${name} that works. Move ${name}: turning points appear once ${name} leaves the range that works.`,
   },
-  /** a sequence problem's dots */
+  /** a sequence problem's dots, and a probability problem's distribution */
   sequenceNote: {
     a: 'Each term of the sequence as a dot $(n, a(n))$.',
     S: 'The sum of the first $n$ terms, $S(n)$, as a dot for each $n$.',
   },
+  distributionNote: {
+    binom: (n: number, p: string) => `The distribution of $B(${n}, ${p})$: one bar for each value of $X$, as tall as its probability.`,
+    normal: (mean: string, sd: string) => `The density of the normal distribution $N(${mean}, ${sd}^2)$.`,
+  },
+  shadedNote: (p: string) => `The shaded part has probability $${p}$.`,
   dotLabel: (name: string, n: number, v: string) => `${name}(${n}) = ${v}`,
   outOfScope: 'This subject is in the 2022 curriculum but not on the CSAT (수능) from 2028, which covers 대수, 미적분Ⅰ and 확률과 통계.',
   retryMissed: (n: number) => `Retry a missed problem (${n})`,
@@ -383,6 +388,11 @@ const ko: LearnStrings = {
     a: '수열의 각 항을 점 $(n, a(n))$으로 나타냈습니다.',
     S: '첫째항부터 제$n$항까지의 합 $S(n)$을 점으로 나타냈습니다.',
   },
+  distributionNote: {
+    binom: (n: number, p: string) => `이항분포 $B(${n}, ${p})$의 확률분포입니다. 막대 하나의 높이가 $X$가 그 값일 확률입니다.`,
+    normal: (mean: string, sd: string) => `정규분포 $N(${mean}, ${sd}^2)$의 확률밀도함수입니다.`,
+  },
+  shadedNote: (p: string) => `칠한 부분의 확률은 $${p}$입니다.`,
   dotLabel: (name: string, n: number, v: string) => `${name}(${n}) = ${v}`,
   outOfScope: '2022 개정 교육과정 과목이지만 2028학년도 수능 출제 범위(대수, 미적분Ⅰ, 확률과 통계)에는 들어가지 않습니다.',
   retryMissed: (n) => `틀린 문제 다시 풀기(${n}유형)`,
