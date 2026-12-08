@@ -1,5 +1,6 @@
-import { printNode, Workspace, type EvalSettings } from '@math/engine';
-import { explainGraph, type Problem } from '@math/steps';
+import { printNode, Workspace, type EvalSettings, type Graphable } from '@math/engine';
+import { pointsOfInterest } from '@math/render';
+import { explainGraph, type Problem, type ProblemPlot } from '@math/steps';
 import type { Range } from '../graph/fit';
 import { latexToText } from '../math/latex';
 
@@ -15,6 +16,8 @@ export interface ProblemGraph {
   fn: (x: number) => number;
   /** the part of the plane that shows the intercepts, the turns and the bends */
   view: Range;
+  /** a k problem: the slider and what to count as it moves */
+  plot?: ProblemPlot;
 }
 
 /** a view that holds what the explanation talks about, with some room around it */
@@ -43,6 +46,7 @@ export function viewOf(fn: (x: number) => number): Range {
 
 function sourcesOf(p: Problem): string[] | null {
   if (p.figure?.lines.length) return p.figure.lines;
+  if (p.plot?.slider) return p.plot.lines;
   if (p.topic === 'derivative' || p.topic === 'integral') return [`f(x)=${printNode(p.target[0]!)}`];
   if (p.topic === 'equation') return [`f(x)=(${printNode(p.target[0]!)})-(${printNode(p.target[1]!)})`];
   const written = /\$\$\s*f\(x\)\s*=\s*([^$]+?)\s*\$\$/.exec(p.prompt?.ko ?? '');
@@ -59,8 +63,69 @@ export function problemGraph(p: Problem, settings: EvalSettings): ProblemGraph |
     if (!curve || curve.kind !== 'curve') return null;
     // a function that is undefined everywhere on screen (an unknown constant) is no use
     const seen = [-2, -1, -0.5, 0.5, 1, 2].some((x) => Number.isFinite(curve.fn(x)));
+    if (!seen) return null;
     // a problem's own figure keeps the view it was drawn in
-    return seen ? { lines, fn: curve.fn, view: p.figure?.lines.length ? p.figure.range : viewOf(curve.fn) } : null;
+    if (p.figure?.lines.length) return { lines, fn: curve.fn, view: p.figure.range };
+    const plot = p.plot?.slider ? p.plot : undefined;
+    return plot ? { lines, fn: curve.fn, view: slidingView(plot, settings), plot } : { lines, fn: curve.fn, view: viewOf(curve.fn) };
+  } catch {
+    return null;
+  }
+}
+
+/** the y = f(x) curves of some calculator lines */
+function curvesOf(lines: string[], settings: EvalSettings): Extract<Graphable, { kind: 'curve' }>[] {
+  const w = new Workspace(settings);
+  lines.forEach((src, k) => w.set(String(k), src));
+  return w.graphables().filter((g): g is Extract<Graphable, { kind: 'curve' }> => g.kind === 'curve' && g.dir === 'y');
+}
+
+/** the plot's lines with its slider set to `value` */
+function linesAt(plot: ProblemPlot, value: number): string[] {
+  const name = plot.slider!.name;
+  return plot.lines.map((l) => (l.replace(/\s/g, '').startsWith(`${name}=`) ? `${name}=${value}` : l));
+}
+
+/** one view for the whole slider: it holds what every curve does at both ends and at the start */
+function slidingView(plot: ProblemPlot, settings: EvalSettings): Range {
+  const { min, max, value } = plot.slider!;
+  const views = [min, value, max].flatMap((v) => curvesOf(linesAt(plot, v), settings).map((c) => viewOf(c.fn)));
+  return {
+    xmin: Math.min(...views.map((v) => v.xmin)),
+    xmax: Math.max(...views.map((v) => v.xmax)),
+    ymin: Math.min(...views.map((v) => v.ymin)),
+    ymax: Math.max(...views.map((v) => v.ymax)),
+  };
+}
+
+/** What a k problem's graph shows with the slider at `value`. */
+export interface SlidAt {
+  /** the curves to draw, the problem's function first */
+  fns: ((x: number) => number)[];
+  /** the meeting points or turns being counted, in view */
+  points: { x: number; y: number }[];
+  count: number;
+}
+
+/**
+ * The curves at a slider value, and how many meeting points (the first curve
+ * with the others) or turns (of the first curve) are in view: found the way
+ * the graph tool finds them, so a line touching a turn counts.
+ */
+export function slideTo(g: ProblemGraph, value: number, settings: EvalSettings): SlidAt | null {
+  if (!g.plot?.slider) return null;
+  try {
+    const curves = curvesOf(linesAt(g.plot, value), settings);
+    if (!curves.length) return null;
+    const { xmin, xmax, ymin, ymax } = g.view;
+    // the graph tool's viewport over the same part of the plane, 320 px across
+    const scale = 320 / (xmax - xmin);
+    const viewport = { cx: (xmin + xmax) / 2, cy: (ymin + ymax) / 2, scale, width: 320, height: (ymax - ymin) * scale };
+    const kinds = g.plot.watch === 'extrema' ? ['max', 'min'] : ['intersection'];
+    const points = pointsOfInterest(curves, viewport, curves[0]!.id)
+      .filter((p) => kinds.includes(p.kind))
+      .map(({ x, y }) => ({ x, y }));
+    return { fns: curves.map((c) => c.fn), points, count: points.length };
   } catch {
     return null;
   }

@@ -6,7 +6,7 @@ import type { Lang } from '../i18n';
 import { FigureView, RichText } from '../teach/FigureView';
 import { sheetFigure } from '../teach/figureFrom';
 import { Explain } from './Explain';
-import { PracticePlot } from './PracticePlot';
+import { PracticePlot, SlidingPlot } from './PracticePlot';
 import { problemGraph } from './problemGraph';
 import { latexToText } from '../math/latex';
 import { MathInput } from '../components/MathInput';
@@ -343,9 +343,15 @@ export function Practice({
             </button>
             {graphOpen && (
               <>
-                <PracticePlot fn={graph!.fn} view={graph!.view} label={s.figureLabel} />
-                <p className="practice__graph-note">{s.graphNote[problem.topic === 'equation' ? 'equation' : 'function']}</p>
-                <Explain fn={graph!.fn} s={s} />
+                {graph!.plot?.slider ? (
+                  <SlidingPlot graph={graph!} settings={settings} s={s} />
+                ) : (
+                  <>
+                    <PracticePlot fn={graph!.fn} view={graph!.view} label={s.figureLabel} />
+                    <p className="practice__graph-note">{s.graphNote[problem.topic === 'equation' ? 'equation' : 'function']}</p>
+                    <Explain fn={graph!.fn} s={s} />
+                  </>
+                )}
               </>
             )}
           </div>

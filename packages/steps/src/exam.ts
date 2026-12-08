@@ -20,6 +20,24 @@ export interface ExamMade {
   solution: { en: string[]; ko: string[] };
   /** a graph or a drawing that goes with the problem */
   figure?: ProblemFigure;
+  /** what to graph after a wrong answer, when the problem's own figure or function does not say */
+  plot?: ProblemPlot;
+}
+
+/**
+ * The graph to open for a problem with no single function to draw: calculator
+ * lines with the constant the answer depends on as a slider (set to a value
+ * that meets the problem's condition), a sequence's terms, or a distribution.
+ */
+export interface ProblemPlot {
+  /** calculator lines; with a slider, one of them is `name=value` */
+  lines: string[];
+  slider?: { name: string; value: number; min: number; max: number; step: number };
+  /** what to count as the slider moves: where the first curve meets the others, or where it turns */
+  watch?: 'intersections' | 'extrema';
+  /** 'a(n) = …' */
+  sequence?: string;
+  distribution?: { kind: 'binom'; n: number; p: number; shade?: [number, number] } | { kind: 'normal'; mean: number; sd: number; shade?: [number, number] };
 }
 
 /** A figure: calculator lines, the part of the plane to show, and whether to draw the axes. */

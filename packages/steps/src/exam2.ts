@@ -26,6 +26,8 @@ const pq = {
 const over = (a: string) => `\\overline{${a}}`;
 /** the factor x − a, bare when a = 0 */
 const fac = (a: number) => (a === 0 ? 'x' : `(${minus('x', a)})`);
+/** a polynomial as a calculator line's right side: x^3 - 6x^2 + 9x */
+const polyCalc = (coeffs: number[]) => polyTex(coeffs).replace(/\^\{(\d+)\}/g, '^$1');
 
 export const MORE_EXAM: Record<string, ExamTemplate> = {
   // =============== 수학Ⅰ: 지수와 로그
@@ -344,6 +346,12 @@ export const MORE_EXAM: Record<string, ExamTemplate> = {
           ko: `함수 ${m(f)}가 실수 전체의 집합에서 증가하도록 하는 정수 ${m('a')}의 개수는?`,
         },
         value: 3 * k + 1,
+        // a in the middle of 0 ≤ a ≤ 3k: no turns; one step past either end, two
+        plot: {
+          lines: [`y=x^3-a*x^2+${k}*a*x${d === 0 ? '' : d > 0 ? `+${d}` : d}`, `a=${Math.round((3 * k) / 2)}`],
+          slider: { name: 'a', value: Math.round((3 * k) / 2), min: -3, max: 3 * k + 3, step: 1 },
+          watch: 'extrema',
+        },
         solution: {
           en: [`Need ${m(`f'(x) = 3x^{2} - 2ax + ${k === 1 ? '' : k}a \\ge 0`)} for all ${m('x')}.`, `Discriminant: ${m(`\\frac{D}{4} = a^{2} - ${3 * k}a \\le 0`)}, so ${m(`0 \\le a \\le ${3 * k}`)}: ${3 * k + 1} integers.`],
           ko: [`모든 실수 ${m('x')}에 대하여 ${m(`f'(x) = 3x^{2} - 2ax + ${k === 1 ? '' : k}a \\ge 0`)}이어야 한다.`, `${m(`\\frac{D}{4} = a^{2} - ${3 * k}a \\le 0`)}에서 ${m(`0 \\le a \\le ${3 * k}`)}, 정수 ${m('a')}는 ${3 * k + 1}개`],
@@ -362,7 +370,16 @@ export const MORE_EXAM: Record<string, ExamTemplate> = {
       const three = r.int(0, 1) === 1;
       const eq = `${polyTex([1, A, B, 0])} + k = 0`;
       const value = three ? f(p) - f(q) - 1 : -(f(p) + f(q));
+      // y = g(x) and y = -k, with k where the line touches the local maximum (two roots) or sits just above the minimum (three)
+      const [lo, hi] = [-f(p), -f(q)];
+      const pad = Math.ceil((hi - lo) / 2);
+      const kAt = three ? hi - 1 : lo;
       return {
+        plot: {
+          lines: [`y=${polyCalc([1, A, B, 0])}`, 'y=-k', `k=${kAt}`],
+          slider: { name: 'k', value: kAt, min: lo - pad, max: hi + pad, step: 1 },
+          watch: 'intersections',
+        },
         prompt: three
           ? { en: `How many integers ${m('k')} make ${m(eq)} have three different real roots?`, ko: `방정식 ${m(eq)}가 서로 다른 세 실근을 갖도록 하는 정수 ${m('k')}의 개수는?` }
           : { en: `Find the sum of all real ${m('k')} for which ${m(eq)} has exactly two different real roots.`, ko: `방정식 ${m(eq)}의 서로 다른 실근의 개수가 2가 되도록 하는 모든 실수 ${m('k')}의 값의 합은?` },

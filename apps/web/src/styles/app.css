@@ -339,6 +339,15 @@ sup { font-size: 0.7em; line-height: 0; }
 .practice-plot__axis { stroke: var(--color-muted); stroke-width: 1; }
 .practice-plot__curve { fill: none; stroke: var(--color-accent); stroke-width: 2; stroke-linejoin: round; }
 .practice-plot__turn { fill: var(--color-accent); }
+.practice-plot__curve--other { stroke: var(--color-ink); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.practice-plot__mark { fill: none; stroke: var(--color-ink); stroke-width: 1.5; }
+/* a k problem: the constant's slider under the graph, and the count it changes */
+.practice-plot__slider { align-self: stretch; max-width: 28rem; padding: 0; }
+.practice-plot__name { flex: none; min-width: 5ch; font-size: var(--text-sm); }
+.practice-plot__count { margin: 0; }
+.practice-plot__badge { display: inline-block; padding: 0 var(--space-xs); border-radius: var(--radius-pill); background: var(--color-paper-3); font-size: var(--text-sm); font-variant-numeric: tabular-nums; animation: practice-count 0.6s ease-out; }
+@keyframes practice-count { from { background: var(--color-accent); color: var(--color-accent-ink); } }
+@media (prefers-reduced-motion: reduce) { .practice-plot__badge { animation: none; } }
 /* long math in the explanation scrolls on its own line instead of running out of the card */
 .practice__graph .explain { align-self: stretch; }
 .practice__graph .explain__fact dd { overflow-x: auto; }

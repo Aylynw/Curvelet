@@ -1,7 +1,7 @@
 import { DEFAULT_SETTINGS } from '@math/engine';
 import { LEVEL_TEMPLATES, makeProblem, TEMPLATES } from '@math/steps';
 import { describe, expect, it } from 'vitest';
-import { problemGraph } from '../src/learn/problemGraph';
+import { problemGraph, slideTo } from '../src/learn/problemGraph';
 
 const settings = { ...DEFAULT_SETTINGS };
 
@@ -48,6 +48,48 @@ describe('the graph of a practice problem', () => {
             if (problemGraph(makeProblem(n, 3), settings)) drawn++;
           }
     // raise this when a kind of problem gets its graph (docs/plan-functional-edge.md, 문제 1)
-    expect([drawn, units]).toEqual([21, 139]);
+    expect([drawn, units]).toEqual([23, 139]); // 21 before the k problems (exam-real-roots, exam-increasing)
+  });
+});
+
+/** the problems whose answer comes from choosing a constant, and the constant's name */
+const K_TYPES: Record<string, string> = { 'exam-real-roots': 'k', 'exam-increasing': 'a' };
+
+describe('the graph of a k problem', () => {
+  for (const [name, k] of Object.entries(K_TYPES))
+    it(`${name} opens with ${k} on a slider that meets the condition`, () => {
+      for (let seed = 0; seed < 30; seed++) {
+        const p = makeProblem(name, seed);
+        const at = `${name} seed ${seed}`;
+        const plot = p.plot!;
+        expect(plot, at).toBeDefined();
+        expect(plot.slider?.name, at).toBe(k);
+        expect(plot.watch, at).toBeDefined();
+        expect(plot.lines, at).toContain(`${k}=${plot.slider!.value}`);
+        const g = problemGraph(p, settings);
+        expect(g, at).not.toBeNull();
+        const s = plot.slider!;
+        expect(s.min, at).toBeLessThan(s.value);
+        expect(s.max, at).toBeGreaterThan(s.value);
+        // every slider stop: how many meeting points or turns
+        const stops = Array.from({ length: Math.round((s.max - s.min) / s.step) + 1 }, (_, j) => s.min + j * s.step);
+        const count = new Map(stops.map((v) => [v, slideTo(g!, v, settings)!.count]));
+        // the condition the problem asks for, and the answer from the stops that meet it
+        const want = name === 'exam-increasing' ? 0 : p.prompt!.ko.includes('세 실근') ? 3 : 2;
+        expect(count.get(s.value), at).toBe(want);
+        const meet = stops.filter((v) => count.get(v) === want);
+        const fromStops = name === 'exam-real-roots' && want === 2 ? meet.reduce((a, b) => a + b, 0) : meet.length;
+        expect(fromStops, at).toBe(p.value! + 0); // + 0: a sum of 0 is written -0 by some templates
+        // and the count changes somewhere on the slider
+        expect(new Set(count.values()).size, at).toBeGreaterThan(1);
+      }
+    });
+
+  it('marks the meeting points it counts', () => {
+    const p = makeProblem('exam-real-roots', 3);
+    const g = problemGraph(p, settings)!;
+    const at = slideTo(g, p.plot!.slider!.value, settings)!;
+    expect(at.points).toHaveLength(at.count);
+    expect(at.fns.length).toBe(2);
   });
 });

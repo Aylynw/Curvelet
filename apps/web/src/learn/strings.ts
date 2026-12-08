@@ -177,6 +177,16 @@ const en = {
     function: 'The graph of f(x) in this problem, and where it rises, falls and turns.',
     equation: 'The graph of the left side minus the right side: the solutions are where it meets the x-axis.',
   },
+  /** a k problem's graph: the constant on a slider, and the count that changes as it moves */
+  plotSlider: (name: string) => `${name} slider`,
+  plotCount: {
+    intersections: (n: number) => `${n} meeting point${n === 1 ? '' : 's'}`,
+    extrema: (n: number) => `${n} turning point${n === 1 ? '' : 's'}`,
+  },
+  plotNote: {
+    intersections: (name: string) => `It starts at a value of ${name} that works. Move ${name}: the number of meeting points changes where the line just touches the curve.`,
+    extrema: (name: string) => `It starts at a value of ${name} that works. Move ${name}: turning points appear once ${name} leaves the range that works.`,
+  },
   outOfScope: 'This subject is in the 2022 curriculum but not on the CSAT (수능) from 2028, which covers 대수, 미적분Ⅰ and 확률과 통계.',
   retryMissed: (n: number) => `Retry a missed problem (${n})`,
   recordHint: 'Your record stays on this device.',
@@ -353,6 +363,15 @@ const ko: LearnStrings = {
   graphNote: {
     function: '이 문제의 f(x) 그래프와, 증가·감소하고 방향이 바뀌는 곳입니다.',
     equation: '(좌변) − (우변)의 그래프입니다. x축과 만나는 곳이 해입니다.',
+  },
+  plotSlider: (name: string) => `${name} 슬라이더`,
+  plotCount: {
+    intersections: (n: number) => `교점 ${n}개`,
+    extrema: (n: number) => `극값 ${n}개`,
+  },
+  plotNote: {
+    intersections: (name: string) => `조건을 만족하는 ${name}에서 시작합니다. ${name}${after(name, '를')} 움직여 보면 직선이 곡선에 접할 때 교점 개수가 바뀝니다.`,
+    extrema: (name: string) => `조건을 만족하는 ${name}에서 시작합니다. ${name}${after(name, '를')} 움직여 보면 ${name}가 그 범위를 벗어날 때 극값이 생깁니다.`,
   },
   outOfScope: '2022 개정 교육과정 과목이지만 2028학년도 수능 출제 범위(대수, 미적분Ⅰ, 확률과 통계)에는 들어가지 않습니다.',
   retryMissed: (n) => `틀린 문제 다시 풀기(${n}유형)`,

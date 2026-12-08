@@ -1,41 +1,64 @@
+import type { EvalSettings } from '@math/engine';
 import { explainGraph } from '@math/steps';
-import { useMemo } from 'react';
+import { useId, useMemo, useState } from 'react';
 import type { Range } from '../graph/fit';
+import { Explain } from './Explain';
+import { slideTo, type ProblemGraph } from './problemGraph';
+import type { LearnStrings } from './strings';
 
 const W = 320;
 const H = 240;
 const STEPS = 320;
+const NONE: never[] = [];
 
 /**
  * y = f(x) in `view`, at a fixed 4:3 shape: x and y have their own scales,
  * so a cubic whose turns are at y = ±50 still shows them. The axes, the
  * curve, and dots at the local maxima and minima.
  */
-export function PracticePlot({ fn, view, label }: { fn: (x: number) => number; view: Range; label: string }) {
-  const { path, turns, axes } = useMemo(() => {
+export function PracticePlot({
+  fn,
+  view,
+  label,
+  others = NONE,
+  marks = NONE,
+}: {
+  fn: (x: number) => number;
+  view: Range;
+  label: string;
+  /** more curves, drawn quieter: the line y = -k a k problem meets the curve with */
+  others?: ((x: number) => number)[];
+  /** points to ring: the meeting points or turns a k problem counts */
+  marks?: { x: number; y: number }[];
+}) {
+  const { path, otherPaths, turns, rings, axes } = useMemo(() => {
     const { xmin, xmax, ymin, ymax } = view;
     const px = (x: number) => ((x - xmin) / (xmax - xmin)) * W;
     const py = (y: number) => H - ((y - ymin) / (ymax - ymin)) * H;
-    // the curve, broken where it leaves the view by far or is undefined
-    let d = '';
-    let pen = false;
-    for (let k = 0; k <= STEPS; k++) {
-      const x = xmin + ((xmax - xmin) * k) / STEPS;
-      const y = fn(x);
-      const inReach = Number.isFinite(y) && y > ymin - (ymax - ymin) && y < ymax + (ymax - ymin);
-      if (!inReach) {
-        pen = false;
-        continue;
+    // a curve, broken where it leaves the view by far or is undefined
+    const trace = (f: (x: number) => number) => {
+      let d = '';
+      let pen = false;
+      for (let k = 0; k <= STEPS; k++) {
+        const x = xmin + ((xmax - xmin) * k) / STEPS;
+        const y = f(x);
+        const inReach = Number.isFinite(y) && y > ymin - (ymax - ymin) && y < ymax + (ymax - ymin);
+        if (!inReach) {
+          pen = false;
+          continue;
+        }
+        d += `${pen ? 'L' : 'M'}${px(x).toFixed(1)} ${py(y).toFixed(1)}`;
+        pen = true;
       }
-      d += `${pen ? 'L' : 'M'}${px(x).toFixed(1)} ${py(y).toFixed(1)}`;
-      pen = true;
-    }
+      return d;
+    };
     const e = explainGraph(fn);
     const inView = (p: { x: { value: number }; y: { value: number } }) => p.x.value >= xmin && p.x.value <= xmax && p.y.value >= ymin && p.y.value <= ymax;
     const turns = [...e.maxima, ...e.minima].filter(inView).map((p) => ({ x: px(p.x.value), y: py(p.y.value) }));
+    const rings = marks.map((p) => ({ x: px(p.x), y: py(p.y) }));
     const axes = { x: ymin <= 0 && ymax >= 0 ? py(0) : null, y: xmin <= 0 && xmax >= 0 ? px(0) : null };
-    return { path: d, turns, axes };
-  }, [fn, view]);
+    return { path: trace(fn), otherPaths: others.map(trace), turns, rings, axes };
+  }, [fn, view, others, marks]);
 
   return (
     <svg className="practice-plot" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} preserveAspectRatio="xMidYMid meet">
@@ -46,10 +69,65 @@ export function PracticePlot({ fn, view, label }: { fn: (x: number) => number; v
       </defs>
       {axes.x !== null && <line className="practice-plot__axis" x1={0} x2={W} y1={axes.x} y2={axes.x} />}
       {axes.y !== null && <line className="practice-plot__axis" x1={axes.y} x2={axes.y} y1={0} y2={H} />}
+      {otherPaths.map((d, k) => (
+        <path key={k} className="practice-plot__curve practice-plot__curve--other" d={d} clipPath="url(#practice-plot-clip)" />
+      ))}
       <path className="practice-plot__curve" d={path} clipPath="url(#practice-plot-clip)" />
       {turns.map((t, k) => (
         <circle key={k} className="practice-plot__turn" cx={t.x} cy={t.y} r={4} />
       ))}
+      {rings.map((t, k) => (
+        <circle key={`m${k}`} className="practice-plot__mark" cx={t.x} cy={t.y} r={6} />
+      ))}
     </svg>
+  );
+}
+
+/**
+ * A k problem's graph: the constant on a slider that starts at a value meeting
+ * the problem's condition, and a count of the meeting points or turns that is
+ * marked each time it changes.
+ */
+export function SlidingPlot({ graph, settings, s }: { graph: ProblemGraph; settings: EvalSettings; s: LearnStrings }) {
+  const plot = graph.plot!;
+  const slider = plot.slider!;
+  const watch = plot.watch ?? 'intersections';
+  const [value, setValue] = useState(slider.value);
+  const at = useMemo(() => slideTo(graph, value, settings), [graph, value, settings]);
+  const id = useId();
+  const fns = at?.fns ?? [graph.fn];
+  return (
+    <>
+      <PracticePlot fn={fns[0]!} others={fns.slice(1)} marks={at?.points} view={graph.view} label={s.figureLabel} />
+      <div className="practice-plot__slider slider-row">
+        <label className="practice-plot__name num" htmlFor={id}>
+          {slider.name} = <output htmlFor={id}>{value}</output>
+        </label>
+        <span className="slider__bound num" aria-hidden="true">{slider.min}</span>
+        <input
+          id={id}
+          className="slider"
+          type="range"
+          min={slider.min}
+          max={slider.max}
+          step={slider.step}
+          value={value}
+          aria-label={s.plotSlider(slider.name)}
+          onChange={(e) => setValue(Number(e.target.value))}
+        />
+        <span className="slider__bound num" aria-hidden="true">{slider.max}</span>
+      </div>
+      {at && (
+        <p className="practice-plot__count" aria-live="polite">
+          {/* a new key each time the count changes, so the mark plays again */}
+          <span key={at.count} className="practice-plot__badge">
+            {s.plotCount[watch](at.count)}
+          </span>
+        </p>
+      )}
+      <p className="practice__graph-note">{s.plotNote[watch](slider.name)}</p>
+      {/* what the function does at the slider's value */}
+      <Explain fn={fns[0]!} s={s} />
+    </>
   );
 }

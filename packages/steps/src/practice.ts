@@ -2,7 +2,7 @@ import { compileReal, DEFAULT_SETTINGS, EMPTY_ENV, evaluate, parse, parseExpress
 import { add, call, div, id, mul, num, pow, tidy } from './ast';
 import { diffSteps } from './derivative';
 import { diagnose, diagnoseRoots, type Mistake } from './mistakes';
-import { EXAM_TEMPLATES as BASE_EXAM, type ProblemFigure, type Unit } from './exam';
+import { EXAM_TEMPLATES as BASE_EXAM, type ProblemFigure, type ProblemPlot, type Unit } from './exam';
 import { MORE_EXAM } from './exam2';
 import { FOUR_POINT } from './exam4';
 import { FIGURE_TEMPLATES } from './figures';
@@ -48,6 +48,8 @@ export interface Problem {
   source?: string;
   /** a graph or a drawing that goes with the problem */
   figure?: ProblemFigure;
+  /** the graph to open after a wrong answer when there is no figure or single function */
+  plot?: ProblemPlot;
 }
 
 export type Verdict =
@@ -289,7 +291,7 @@ export const TEMPLATES: Record<string, Template> = {
           // the Korean particles after math follow how the math is read (3을, 2를, a_n이)
           const prompt = { ...made.prompt, ko: fixParticles(made.prompt.ko) };
           const solution = { ...made.solution, ko: made.solution.ko.map(fixParticles) };
-          return { target: [], question: made.prompt.en, answer: String(made.value), value: made.value, points: t.points, prompt, solution, ...(made.figure ? { figure: made.figure } : {}) };
+          return { target: [], question: made.prompt.en, answer: String(made.value), value: made.value, points: t.points, prompt, solution, ...(made.figure ? { figure: made.figure } : {}), ...(made.plot ? { plot: made.plot } : {}) };
         },
       } satisfies Template,
     ]),
