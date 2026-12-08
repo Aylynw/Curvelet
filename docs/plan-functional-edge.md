@@ -52,6 +52,14 @@
 
 **완료 기준**: seed 3 기준으로 그래프가 붙는 유형 수를 다시 셉니다. 목표치는 k 유형을 처리한 뒤 정합니다.
 
+**유형 목록(2026-12-08, seed 3로 셈)**: 그래프가 붙는 유형 21개는 `apps/web/test/problemGraph.test.ts`에 고정했습니다. 나머지 118유형을 하나씩 보니 k·수열·확률 유형은 그중 일부이고, 나머지는 지수·로그 계산, 극한, 벡터, 이차곡선처럼 그릴 함수가 없는 계산 문제입니다.
+
+- 상수를 골라 교점·극값 개수를 맞추는 유형(5a): `exam-real-roots`(k), `exam-increasing`(a)
+- 상수가 있지만 조건이 개수가 아닌 유형(5a에서 뺌): `exam-extremum`, `exam-continuity`, `exam-differentiable`, `exam-limit`, `exam-derivative`, `exam-integral-function`, `exam-exp-graph`, `exam-log-graph`, `exam-trig-graph`, `exam-c2-exp-extrema`, `exam-c2-implicit`, `exam-c4-velocity-conditions`, `basic-geo-dot`, `exam-geo-perpendicular`, `basic-geo-conic`
+- 수열: `basic-alg-arithmetic`, `adv-alg-geometric`, `adv-alg-sigma`, `exam-arithmetic`, `exam-geometric`, `exam-sigma`, `exam-sigma-rules`, `exam-arith-sum`, `exam-geo-sum`, `exam-alg-arith-abs`, `exam-recurrence`, `exam-alg-recurrence-back`, `exam-a4-recurrence-threshold`, `basic-c2-seq-limit`, `exam-seq-limit`, `adv-c2-telescoping`, `exam-geo-series`
+- 이항분포: `basic-st-coins`, `adv-st-binomial`, `exam-binomial-dist` (정규분포 유형은 없음)
+- 그 밖의 확률: `exam-tab-distribution`, `exam-st-sample-mean`, `exam-draw-probability`, `exam-dice`, `exam-conditional`, `exam-st-more-white`, `adv-st-union`, `basic-st-linear`
+
 ### 문제 2. 오답일 때 "틀렸다"만 알려 줌
 
 **현재**: 채점 결과는 `correct`와 이유 `empty`, `names`, `unreadable`, `wrong` 중 하나뿐입니다(`packages/steps/src/practice.ts`의 `checkAnswer`, 코드). 어떤 실수인지는 알려 주지 않습니다.

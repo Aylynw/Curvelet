@@ -37,7 +37,7 @@ describe('the graph of a practice problem', () => {
     expect(problemGraph(p, settings)).toBeNull();
   });
 
-  it('reports how many unit problems can be graphed', () => {
+  it('counts the unit problems that can be graphed (seed 3)', () => {
     let units = 0;
     let drawn = 0;
     for (const list of Object.values(LEVEL_TEMPLATES))
@@ -47,7 +47,7 @@ describe('the graph of a practice problem', () => {
             units++;
             if (problemGraph(makeProblem(n, 3), settings)) drawn++;
           }
-    console.log(`unit templates with a graph: ${drawn} of ${units}`);
-    expect(drawn).toBeGreaterThan(0);
+    // raise this when a kind of problem gets its graph (docs/plan-functional-edge.md, 문제 1)
+    expect([drawn, units]).toEqual([21, 139]);
   });
 });
