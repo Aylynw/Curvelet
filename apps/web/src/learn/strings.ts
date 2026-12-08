@@ -2,7 +2,7 @@ import { withParticle, type EqRule, type Mistake } from '@math/steps';
 import type { Lang } from '../i18n';
 
 /** the particle that fits after the math `tex`, as it is read: 8을, x를, 3x로 */
-const after = (tex: string, particle: '을' | '를' | '로' | '으로') => {
+const after = (tex: string, particle: '을' | '를' | '이' | '가' | '로' | '으로') => {
   // a/b at the end is read numerator last: 1/2 → 2분의 1
   const read = tex.replace(/(\w+)\/(\w+)$/, '\\frac{$1}{$2}');
   return withParticle(read, particle).slice(read.length);
@@ -187,6 +187,12 @@ const en = {
     intersections: (name: string) => `It starts at a value of ${name} that works. Move ${name}: the number of meeting points changes where the line just touches the curve.`,
     extrema: (name: string) => `It starts at a value of ${name} that works. Move ${name}: turning points appear once ${name} leaves the range that works.`,
   },
+  /** a sequence problem's dots */
+  sequenceNote: {
+    a: 'Each term of the sequence as a dot $(n, a(n))$.',
+    S: 'The sum of the first $n$ terms, $S(n)$, as a dot for each $n$.',
+  },
+  dotLabel: (name: string, n: number, v: string) => `${name}(${n}) = ${v}`,
   outOfScope: 'This subject is in the 2022 curriculum but not on the CSAT (수능) from 2028, which covers 대수, 미적분Ⅰ and 확률과 통계.',
   retryMissed: (n: number) => `Retry a missed problem (${n})`,
   recordHint: 'Your record stays on this device.',
@@ -371,8 +377,13 @@ const ko: LearnStrings = {
   },
   plotNote: {
     intersections: (name: string) => `조건을 만족하는 ${name}에서 시작합니다. ${name}${after(name, '를')} 움직여 보면 직선이 곡선에 접할 때 교점 개수가 바뀝니다.`,
-    extrema: (name: string) => `조건을 만족하는 ${name}에서 시작합니다. ${name}${after(name, '를')} 움직여 보면 ${name}가 그 범위를 벗어날 때 극값이 생깁니다.`,
+    extrema: (name: string) => `조건을 만족하는 ${name}에서 시작합니다. ${name}${after(name, '를')} 움직여 보면 ${name}${after(name, '가')} 그 범위를 벗어날 때 극값이 생깁니다.`,
   },
+  sequenceNote: {
+    a: '수열의 각 항을 점 $(n, a(n))$으로 나타냈습니다.',
+    S: '첫째항부터 제$n$항까지의 합 $S(n)$을 점으로 나타냈습니다.',
+  },
+  dotLabel: (name: string, n: number, v: string) => `${name}(${n}) = ${v}`,
   outOfScope: '2022 개정 교육과정 과목이지만 2028학년도 수능 출제 범위(대수, 미적분Ⅰ, 확률과 통계)에는 들어가지 않습니다.',
   retryMissed: (n) => `틀린 문제 다시 풀기(${n}유형)`,
   recordHint: '기록은 이 기기에만 저장됩니다.',

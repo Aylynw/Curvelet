@@ -5,7 +5,7 @@
  * (calc2) and 확률과 통계 (stats). The numbers are new each time; the
  * shape of the question is the one students meet in the exam.
  */
-import { frac, gcdInt, m, minus, plus, polyTex, term, type ExamTemplate } from './exam';
+import { br, frac, gcdInt, m, minus, plus, polyTex, seqPlot, term, termsPlot, type ExamTemplate } from './exam';
 
 const C = (n: number, k: number): number => {
   if (k < 0 || k > n) return 0;
@@ -264,6 +264,7 @@ export const MORE_EXAM: Record<string, ExamTemplate> = {
           ko: `수열 ${m('\\{a_n\\}')}은 ${m(`a_1 = ${a1}`)}이고, 모든 자연수 ${m('n')}에 대하여 ${m(ruleKo)}를 만족시킨다. ${m(ask)}의 값은?`,
         },
         value,
+        plot: termsPlot(seq.slice(0, Math.max(n, 12))),
         solution: {
           en: [`Work out the terms in turn: ${m(shown.join(', ') + (n > 12 ? ', \\ldots' : ''))}.`, `Carry on the same way up to ${m(`a_{${n}}`)}.`, `${m(`${ask} = ${value}`)}.`],
           ko: [`차례로 구하면 ${m(shown.join(', ') + (n > 12 ? ', \\ldots' : ''))}`, `같은 방법으로 ${m(`a_{${n}}`)}까지 구한다.`, `${m(`${ask} = ${value}`)}`],
@@ -285,6 +286,7 @@ export const MORE_EXAM: Record<string, ExamTemplate> = {
           ko: `등차수열 ${m('\\{a_n\\}')}의 첫째항부터 제${m('n')}항까지의 합을 ${m('S_n')}이라 하자. ${m(`a_1 = ${a1}`)}, ${m(`S_{${mm}} = ${S}`)}일 때, ${m(`a_{${k}}`)}의 값은?`,
         },
         value,
+        plot: seqPlot(`${a1}+(n-1)*${br(d)}`, k),
         solution: {
           en: [`${m(`S_{${mm}} = \\frac{${mm}(2a_1 + ${mm - 1}d)}{2} = ${S}`)}, so ${m(`d = ${d}`)}.`, `${m(`a_{${k}} = ${a1} + ${k - 1} \\times (${d}) = ${value}`)}.`],
           ko: [`${m(`S_{${mm}} = \\frac{${mm}(2a_1 + ${mm - 1}d)}{2} = ${S}`)}이므로 ${m(`d = ${d}`)}`, `${m(`a_{${k}} = ${a1} + ${k - 1} \\times (${d}) = ${value}`)}`],
@@ -506,6 +508,7 @@ export const MORE_EXAM: Record<string, ExamTemplate> = {
         return {
           prompt: { en: `Find ${m(lim)}.`, ko: `${m(lim)}의 값은?` },
           value: v,
+          plot: seqPlot(`(${d * v}n^2+${br(b)}n+1)/(${d}n^2+${e})`, 20),
           solution: { en: [`Divide top and bottom by ${m('n^{2}')}: the limit is ${m(`\\frac{${d * v}}{${d}} = ${v}`)}.`], ko: [`분모, 분자를 ${m('n^{2}')}으로 나누면 ${m(`\\frac{${d * v}}{${d}} = ${v}`)}`] },
         };
       }
@@ -514,6 +517,7 @@ export const MORE_EXAM: Record<string, ExamTemplate> = {
       return {
         prompt: { en: `Find ${m(lim)}.`, ko: `${m(lim)}의 값은?` },
         value: a / 2,
+        plot: seqPlot(`sqrt(n^2+${a}n)-n`, 20),
         solution: {
           en: [`Multiply by the conjugate: ${m(`\\frac{${a}n}{\\sqrt{n^{2} + ${a}n} + n}`)}.`, `Divide by ${m('n')}: ${m(`\\frac{${a}}{1 + 1} = ${a / 2}`)}.`],
           ko: [`유리화하면 ${m(`\\frac{${a}n}{\\sqrt{n^{2} + ${a}n} + n}`)}`, `분모, 분자를 ${m('n')}으로 나누면 ${m(`\\frac{${a}}{1 + 1} = ${a / 2}`)}`],

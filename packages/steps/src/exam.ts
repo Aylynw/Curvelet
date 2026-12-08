@@ -91,6 +91,20 @@ export const m = (tex: string) => `$$${tex}$$`;
 
 /** one of several ways to ask about the same idea, so a template is not one problem with new numbers */
 export const forms = (r: Rng, list: (() => ExamMade)[]): ExamMade => r.pick(list)();
+/** a problem with a graph to open after a wrong answer */
+export const withPlot = (made: ExamMade, plot: ProblemPlot): ExamMade => ({ ...made, plot });
+/** a number inside a calculator line, in brackets when negative: 3, (-3) */
+export const br = (n: number) => (n < 0 ? `(${n})` : String(n));
+/** a sequence drawn as dots: `a(n)=body` (calculator syntax) for n = 1 … upTo; `S` for partial sums */
+export function seqPlot(body: string, upTo: number, name: 'a' | 'S' = 'a'): ProblemPlot {
+  const sequence = `${name}(n)=${body} {1<=n<=${upTo}}`;
+  return { lines: [sequence], sequence };
+}
+/** a sequence given by a rule on the previous term, drawn from its worked-out terms */
+export function termsPlot(terms: number[]): ProblemPlot {
+  const sequence = `a(n)={${terms.map((t, k) => `n=${k + 1}: ${t}`).join(', ')}}`;
+  return { lines: [sequence], sequence };
+}
 /** working that reads the same in both languages: the English lines end with a full stop */
 export const same = (...lines: string[]) => ({ en: lines.map((l) => `${l}.`), ko: lines });
 
@@ -156,6 +170,7 @@ export const EXAM_TEMPLATES: Record<string, ExamTemplate> = {
           ko: `등차수열 ${m('\\{a_n\\}')}에 대하여 ${m(cond)}일 때, ${m(`a_{${n}}`)}의 값은?`,
         },
         value: a(n),
+        plot: seqPlot(`${a1}+(n-1)*${br(d)}`, n),
         solution: {
           en: [`With first term ${m('a')} and common difference ${m('d')}: ${m(`2a + ${p + q - 2}d = ${a(p) + a(q)}`)} and ${m(`a + ${k - 1}d = ${a(k)}`)}.`, `Solving, ${m(`a = ${a1}`)} and ${m(`d = ${d}`)}.`, `${m(`a_{${n}} = ${a1} + ${n - 1} \\times (${d}) = ${a(n)}`)}.`],
           ko: [`첫째항을 ${m('a')}, 공차를 ${m('d')}라 하면 ${m(`2a + ${p + q - 2}d = ${a(p) + a(q)}`)}, ${m(`a + ${k - 1}d = ${a(k)}`)}`, `두 식을 연립하면 ${m(`a = ${a1}`)}, ${m(`d = ${d}`)}`, `${m(`a_{${n}} = ${a1} + ${n - 1} \\times (${d}) = ${a(n)}`)}`],
@@ -177,6 +192,7 @@ export const EXAM_TEMPLATES: Record<string, ExamTemplate> = {
           ko: `모든 항이 양수인 등비수열 ${m('\\{a_n\\}')}에 대하여 ${m(cond)}일 때, ${m('a_{5}')}의 값은?`,
         },
         value: a(5),
+        plot: seqPlot(`${c}*${ratio}^(n-1)`, 6),
         solution: {
           en: [`${m(`\\frac{a_6}{a_4} = r^2 = ${ratio ** 2}`)}, and the terms are positive, so ${m(`r = ${ratio}`)}.`, `${m(`a_5 = a_2 r^3 = ${a(2)} \\times ${ratio ** 3} = ${a(5)}`)}.`],
           ko: [`공비를 ${m('r')}라 하면 ${m(`\\frac{a_6}{a_4} = r^2 = ${ratio ** 2}`)}, 모든 항이 양수이므로 ${m(`r = ${ratio}`)}`, `${m(`a_5 = a_2 r^3 = ${a(2)} \\times ${ratio ** 3} = ${a(5)}`)}`],
@@ -200,6 +216,8 @@ export const EXAM_TEMPLATES: Record<string, ExamTemplate> = {
       return {
         prompt: { en: `Find the value of ${m(expr)}.`, ko: `${m(expr)}의 값은?` },
         value,
+        // the terms being added
+        plot: seqPlot(squares ? `n^2+${br(a)}*n` : `${a}*n+${br(b)}`, n),
         solution: {
           en: [`${m(`\\sum_{k=1}^{${n}} k = ${S1}`)}${squares ? ` and ${m(`\\sum_{k=1}^{${n}} k^2 = ${S2}`)}` : ''}.`, squares ? `${m(`${S2} + (${a}) \\times ${S1} = ${value}`)}.` : `${m(`(${a}) \\times ${S1} + (${b}) \\times ${n} = ${value}`)}.`],
           ko: [`${m(`\\sum_{k=1}^{${n}} k = ${S1}`)}${squares ? `, ${m(`\\sum_{k=1}^{${n}} k^2 = ${S2}`)}` : ''}`, squares ? `${m(`${S2} + (${a}) \\times ${S1} = ${value}`)}` : `${m(`(${a}) \\times ${S1} + (${b}) \\times ${n} = ${value}`)}`],

@@ -3,7 +3,8 @@ import { explainGraph } from '@math/steps';
 import { useId, useMemo, useState } from 'react';
 import type { Range } from '../graph/fit';
 import { Explain } from './Explain';
-import { slideTo, type ProblemGraph } from './problemGraph';
+import { slideTo, type CurveGraph, type SequenceGraph } from './problemGraph';
+import { Rich } from './StepsView';
 import type { LearnStrings } from './strings';
 
 const W = 320;
@@ -88,17 +89,21 @@ export function PracticePlot({
  * the problem's condition, and a count of the meeting points or turns that is
  * marked each time it changes.
  */
-export function SlidingPlot({ graph, settings, s }: { graph: ProblemGraph; settings: EvalSettings; s: LearnStrings }) {
+export function SlidingPlot({ graph, settings, s }: { graph: CurveGraph; settings: EvalSettings; s: LearnStrings }) {
   const plot = graph.plot!;
   const slider = plot.slider!;
   const watch = plot.watch ?? 'intersections';
   const [value, setValue] = useState(slider.value);
-  const at = useMemo(() => slideTo(graph, value, settings), [graph, value, settings]);
+  // the curves at this value: the problem's function, and the rest (the line y = -k)
+  const { at, fn, others } = useMemo(() => {
+    const at = slideTo(graph, value, settings);
+    const fns = at?.fns ?? [graph.fn];
+    return { at, fn: fns[0]!, others: fns.slice(1) };
+  }, [graph, value, settings]);
   const id = useId();
-  const fns = at?.fns ?? [graph.fn];
   return (
     <>
-      <PracticePlot fn={fns[0]!} others={fns.slice(1)} marks={at?.points} view={graph.view} label={s.figureLabel} />
+      <PracticePlot fn={fn} others={others} marks={at?.points} view={graph.view} label={s.figureLabel} />
       <div className="practice-plot__slider slider-row">
         <label className="practice-plot__name num" htmlFor={id}>
           {slider.name} = <output htmlFor={id}>{value}</output>
@@ -127,7 +132,69 @@ export function SlidingPlot({ graph, settings, s }: { graph: ProblemGraph; setti
       )}
       <p className="practice__graph-note">{s.plotNote[watch](slider.name)}</p>
       {/* what the function does at the slider's value */}
-      <Explain fn={fns[0]!} s={s} />
+      <Explain fn={fn} s={s} />
+    </>
+  );
+}
+
+/** a term written exactly when it is a fraction with a small denominator: 5/16, 31/32 */
+function exact(v: number): string {
+  for (let d = 1; d <= 4096; d++) {
+    const n = Math.round(v * d);
+    if (Math.abs(n / d - v) < 1e-9 * Math.max(1, Math.abs(v))) return d === 1 ? String(n) : `${n}/${d}`;
+  }
+  return String(Number(v.toPrecision(6)));
+}
+
+/** view → the plot's box: x and y scales, and where the axes cross */
+function frame(view: Range) {
+  const { xmin, xmax, ymin, ymax } = view;
+  const px = (x: number) => ((x - xmin) / (xmax - xmin)) * W;
+  const py = (y: number) => H - ((y - ymin) / (ymax - ymin)) * H;
+  const axes = { x: ymin <= 0 && ymax >= 0 ? py(0) : null, y: xmin <= 0 && xmax >= 0 ? px(0) : null };
+  return { px, py, axes };
+}
+
+/** the axes, and labels under the x-axis at `ticks` (screen x, text) */
+function Axes({ axes, ticks = [] }: { axes: { x: number | null; y: number | null }; ticks?: { at: number; text: string }[] }) {
+  return (
+    <>
+      {axes.x !== null && <line className="practice-plot__axis" x1={0} x2={W} y1={axes.x} y2={axes.x} />}
+      {axes.y !== null && <line className="practice-plot__axis" x1={axes.y} x2={axes.y} y1={0} y2={H} />}
+      {axes.x !== null &&
+        ticks.map((t) => (
+          <text key={t.text} className="practice-plot__tick" x={t.at} y={Math.min(axes.x! + 14, H - 3)} textAnchor="middle">
+            {t.text}
+          </text>
+        ))}
+    </>
+  );
+}
+
+/** whole numbers from..to to label, every one when few and every 5th (and the first) when many */
+function wholeTicks(from: number, to: number, px: (x: number) => number) {
+  const every = to - from > 12 ? 5 : 1;
+  const out: { at: number; text: string }[] = [];
+  for (let x = from; x <= to; x++) if (x === from || x % every === 0) out.push({ at: px(x), text: String(x) });
+  return out;
+}
+
+/** A sequence problem's terms (or a series' partial sums) as dots. */
+export function SequencePlot({ graph, s }: { graph: SequenceGraph; s: LearnStrings }) {
+  const { px, py, axes } = useMemo(() => frame(graph.view), [graph.view]);
+  return (
+    <>
+      <svg className="practice-plot" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={s.figureLabel} preserveAspectRatio="xMidYMid meet">
+        <Axes axes={axes} ticks={wholeTicks(graph.dots[0]!.x, graph.dots[graph.dots.length - 1]!.x, px)} />
+        {graph.dots.map((d) => (
+          <circle key={d.x} className="practice-plot__dot" cx={px(d.x)} cy={py(d.y)} r={3.5}>
+            <title>{s.dotLabel(graph.name, d.x, exact(d.y))}</title>
+          </circle>
+        ))}
+      </svg>
+      <p className="practice__graph-note">
+        <Rich text={s.sequenceNote[graph.name]} />
+      </p>
     </>
   );
 }

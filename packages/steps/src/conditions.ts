@@ -5,7 +5,7 @@
  * in three ways. Each template picks the answer's ingredients first, so
  * the conditions always have exactly one solution.
  */
-import { forms, m, minus, plus, polyTex, same, type ExamMade, type ExamTemplate } from './exam';
+import { forms, m, minus, plus, polyTex, same, seqPlot, termsPlot, withPlot, type ExamMade, type ExamTemplate } from './exam';
 
 /** c·v as a coefficient: 3d, -d, d */
 const coef = (c: number, v: string) => (c === 1 ? v : c === -1 ? `-${v}` : `${c}${v}`);
@@ -174,7 +174,7 @@ export const CONDITION_FOUR: Record<string, ExamTemplate> = {
           en: `${m(shown.map((v, i) => `a_{${i + 1}} = ${v}`).join(', '))}: from ${m(`a_{${first + 1}}`)} the terms repeat every ${m(String(period))}.`,
           ko: `${m(shown.map((v, i) => `a_{${i + 1}} = ${v}`).join(', '))}이므로 ${m(`a_{${first + 1}}`)}부터 ${m(String(period))}개의 항이 반복된다`,
         };
-        return forms(r, [
+        return withPlot(forms(r, [
           () => {
             const N = r.int(20, 40);
             const value = seq[N - 1]!;
@@ -210,7 +210,7 @@ export const CONDITION_FOUR: Record<string, ExamTemplate> = {
               solution: { en: [list.en, `Counting the terms that are ${m(`\\ge ${T}`)} among the first ${m(String(N))}: ${m(String(value))}.`], ko: [list.ko, `처음 ${m(String(N))}개의 항 중 ${m(String(T))} 이상인 항을 세면 ${m(String(value))}`] },
             };
           },
-        ]);
+        ]), termsPlot(seq));
       }
     },
   },
@@ -464,7 +464,7 @@ export const CONDITION_FOUR: Record<string, ExamTemplate> = {
       const ratio = r.pick([2, 3] as const);
       const c = r.int(1, ratio === 2 ? 8 : 3);
       const seq = m('\\{a_n\\}');
-      return forms(r, [
+      return withPlot(forms(r, [
         () => {
           const value = c * ratio ** 4;
           return {
@@ -509,7 +509,7 @@ export const CONDITION_FOUR: Record<string, ExamTemplate> = {
             },
           };
         },
-      ]);
+      ]), seqPlot(`${c}*${ratio}^(n-1)`, 6));
     },
   },
   'exam-alg-arith-abs': {
@@ -542,11 +542,11 @@ export const CONDITION_FOUR: Record<string, ExamTemplate> = {
           solution: { en: [...found.en, `${m(last)}.`], ko: [...found.ko, m(last)] },
         });
         const signed = d * ((N * (N + 1)) / 2 - N * mid) || 0;
-        return forms(r, [
+        return withPlot(forms(r, [
           () => ask(`\\sum_{k=1}^{${N}} |a_{k}|`, absSum, `\\sum_{k=1}^{${N}} |a_{k}| = ${Math.abs(d)}\\left(\\sum_{j=1}^{${mid - 1}} j + \\sum_{j=1}^{${N - mid}} j\\right) = ${absSum}`),
           () => ask(`\\sum_{k=1}^{${N}} a_{k}`, signed, `\\sum_{k=1}^{${N}} a_{k} = ${d}\\sum_{k=1}^{${N}} (${minus('k', mid)}) = ${d} \\times ${br((N * (N + 1)) / 2 - N * mid)} = ${signed}`),
           () => ask(`a_{${N + 5}}`, a(N + 5), `a_{${N + 5}} = ${d} \\times ${N + 5 - mid} = ${a(N + 5)}`),
-        ]);
+        ]), seqPlot(`${d}*(n-${mid})`, N + 5));
       }
     },
   },

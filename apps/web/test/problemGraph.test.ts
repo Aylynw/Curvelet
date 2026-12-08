@@ -1,4 +1,4 @@
-import { DEFAULT_SETTINGS } from '@math/engine';
+import { DEFAULT_SETTINGS, Workspace } from '@math/engine';
 import { LEVEL_TEMPLATES, makeProblem, TEMPLATES } from '@math/steps';
 import { describe, expect, it } from 'vitest';
 import { problemGraph, slideTo } from '../src/learn/problemGraph';
@@ -48,7 +48,7 @@ describe('the graph of a practice problem', () => {
             if (problemGraph(makeProblem(n, 3), settings)) drawn++;
           }
     // raise this when a kind of problem gets its graph (docs/plan-functional-edge.md, 문제 1)
-    expect([drawn, units]).toEqual([23, 139]); // 21 before the k problems (exam-real-roots, exam-increasing)
+    expect([drawn, units]).toEqual([39, 139]); // 21 before the k problems, 23 before the sequences
   });
 });
 
@@ -92,4 +92,65 @@ describe('the graph of a k problem', () => {
     expect(at.points).toHaveLength(at.count);
     expect(at.fns.length).toBe(2);
   });
+});
+
+/** the problems about a sequence, drawn as dots (n, a(n)), or the partial sums S(n) for a series */
+const SEQUENCE_TYPES = [
+  'basic-alg-arithmetic',
+  'adv-alg-geometric',
+  'adv-alg-sigma',
+  'exam-arithmetic',
+  'exam-geometric',
+  'exam-sigma',
+  'exam-arith-sum',
+  'exam-geo-sum',
+  'exam-alg-arith-abs',
+  'exam-recurrence',
+  'exam-a4-recurrence-threshold',
+  'basic-c2-seq-limit',
+  'exam-seq-limit',
+  'adv-c2-telescoping',
+  'exam-geo-series',
+];
+
+/** the dots a calculator line draws */
+function dotsOf(line: string) {
+  const w = new Workspace(settings);
+  w.set('1', line);
+  const g = w.graphables().find((q) => q.kind === 'scatter');
+  return g?.kind === 'scatter' ? g.pts : [];
+}
+
+describe('the graph of a sequence problem', () => {
+  for (const name of SEQUENCE_TYPES)
+    it(`${name} shows its terms as dots`, () => {
+      for (let seed = 0; seed < 30; seed++) {
+        const p = makeProblem(name, seed);
+        const at = `${name} seed ${seed}`;
+        // the one form that is about a power series in x, not a sequence
+        if (p.prompt!.ko.includes('수렴하도록 하는 정수')) continue;
+        const seq = p.plot?.sequence;
+        expect(seq, at).toMatch(/^[aS]\(n\)=/);
+        expect(p.plot!.lines, at).toContain(seq);
+        const dots = dotsOf(seq!);
+        expect(dots.length, at).toBeGreaterThanOrEqual(3);
+        // from n = 1, or from where the term is defined (√(n² − 10n) − n starts at n = 10)
+        expect(dots[0]!.x, at).toBeGreaterThanOrEqual(1);
+        const y = (n: number) => dots.find((d) => d.x === n)?.y;
+        // a term the problem asks for is the dot over it
+        const term = /\$\$a_\{(\d+)\}\$\$의 값은\?$/.exec(p.prompt!.ko);
+        if (term) expect(y(Number(term[1])), at).toBeCloseTo(p.value!, 9);
+        // a sum of the first N terms is the sum of the first N dots
+        const sum = /\\sum_\{k=1\}\^\{(\d+)\} (?:a_\{?k\}?|\\left)/.exec(p.prompt!.ko);
+        if (sum && seq!.startsWith('a')) expect(dots.filter((d) => d.x <= Number(sum[1])).reduce((t, d) => t + d.y, 0), at).toBeCloseTo(p.value!, 9);
+        // a finite sum drawn as partial sums ends at the answer; a series' partial sums close in on it
+        if (seq!.startsWith('S')) {
+          const last = dots[dots.length - 1]!.y;
+          if (/\\infty/.test(p.prompt!.ko) && !p.prompt!.ko.includes('등비급수의 합이')) expect(Math.abs(last - p.value!), at).toBeLessThan(Math.abs(dots[0]!.y - p.value!) + 1e-12);
+          else if (!p.prompt!.ko.includes('등비급수의 합이')) expect(last, at).toBeCloseTo(p.value!, 9);
+        }
+        const g = problemGraph(p, settings);
+        expect(g?.kind, at).toBe('sequence');
+      }
+    });
 });

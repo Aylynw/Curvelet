@@ -341,6 +341,9 @@ sup { font-size: 0.7em; line-height: 0; }
 .practice-plot__turn { fill: var(--color-accent); }
 .practice-plot__curve--other { stroke: var(--color-ink); stroke-width: 1.5; stroke-dasharray: 6 4; }
 .practice-plot__mark { fill: none; stroke: var(--color-ink); stroke-width: 1.5; }
+/* a sequence's terms */
+.practice-plot__dot { fill: var(--color-accent); }
+.practice-plot__tick { fill: var(--color-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
 /* a k problem: the constant's slider under the graph, and the count it changes */
 .practice-plot__slider { align-self: stretch; max-width: 28rem; padding: 0; }
 .practice-plot__name { flex: none; min-width: 5ch; font-size: var(--text-sm); }

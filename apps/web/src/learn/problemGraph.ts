@@ -11,7 +11,8 @@ import { latexToText } from '../math/latex';
  * minus right, whose zeros are the solutions), or an `f(x) = …` written in
  * the problem with no unknown constants. Null when there is none.
  */
-export interface ProblemGraph {
+export interface CurveGraph {
+  kind: 'curve';
   lines: string[];
   fn: (x: number) => number;
   /** the part of the plane that shows the intercepts, the turns and the bends */
@@ -19,6 +20,18 @@ export interface ProblemGraph {
   /** a k problem: the slider and what to count as it moves */
   plot?: ProblemPlot;
 }
+
+/** A sequence problem's terms as dots (n, a(n)), or a series' partial sums S(n). */
+export interface SequenceGraph {
+  kind: 'sequence';
+  /** the calculator line, a(n) = … or S(n) = … */
+  line: string;
+  name: 'a' | 'S';
+  dots: { x: number; y: number }[];
+  view: Range;
+}
+
+export type ProblemGraph = CurveGraph | SequenceGraph;
 
 /** a view that holds what the explanation talks about, with some room around it */
 export function viewOf(fn: (x: number) => number): Range {
@@ -54,6 +67,7 @@ function sourcesOf(p: Problem): string[] | null {
 }
 
 export function problemGraph(p: Problem, settings: EvalSettings): ProblemGraph | null {
+  if (!p.figure?.lines.length && p.plot?.sequence) return sequenceGraph(p.plot.sequence, settings);
   const lines = sourcesOf(p);
   if (!lines) return null;
   try {
@@ -65,9 +79,9 @@ export function problemGraph(p: Problem, settings: EvalSettings): ProblemGraph |
     const seen = [-2, -1, -0.5, 0.5, 1, 2].some((x) => Number.isFinite(curve.fn(x)));
     if (!seen) return null;
     // a problem's own figure keeps the view it was drawn in
-    if (p.figure?.lines.length) return { lines, fn: curve.fn, view: p.figure.range };
+    if (p.figure?.lines.length) return { kind: 'curve', lines, fn: curve.fn, view: p.figure.range };
     const plot = p.plot?.slider ? p.plot : undefined;
-    return plot ? { lines, fn: curve.fn, view: slidingView(plot, settings), plot } : { lines, fn: curve.fn, view: viewOf(curve.fn) };
+    return plot ? { kind: 'curve', lines, fn: curve.fn, view: slidingView(plot, settings), plot } : { kind: 'curve', lines, fn: curve.fn, view: viewOf(curve.fn) };
   } catch {
     return null;
   }
@@ -112,7 +126,7 @@ export interface SlidAt {
  * with the others) or turns (of the first curve) are in view: found the way
  * the graph tool finds them, so a line touching a turn counts.
  */
-export function slideTo(g: ProblemGraph, value: number, settings: EvalSettings): SlidAt | null {
+export function slideTo(g: CurveGraph, value: number, settings: EvalSettings): SlidAt | null {
   if (!g.plot?.slider) return null;
   try {
     const curves = curvesOf(linesAt(g.plot, value), settings);
@@ -126,6 +140,32 @@ export function slideTo(g: ProblemGraph, value: number, settings: EvalSettings):
       .filter((p) => kinds.includes(p.kind))
       .map(({ x, y }) => ({ x, y }));
     return { fns: curves.map((c) => c.fn), points, count: points.length };
+  } catch {
+    return null;
+  }
+}
+
+/** room around [lo, hi], and 0 always in it, so the axis shows */
+function span(values: number[], pad: number): [number, number] {
+  const lo = Math.min(0, ...values);
+  const hi = Math.max(0, ...values);
+  const room = Math.max((hi - lo) * pad, 1e-9);
+  return [lo - room, hi + room];
+}
+
+function sequenceGraph(line: string, settings: EvalSettings): SequenceGraph | null {
+  try {
+    const w = new Workspace(settings);
+    w.set('0', line);
+    const g = w.graphables().find((q) => q.kind === 'scatter');
+    if (!g || g.kind !== 'scatter' || !g.pts.length) return null;
+    const dots = g.pts.map(({ x, y }) => ({ x, y }));
+    const [ymin, ymax] = span(
+      dots.map((d) => d.y),
+      0.15,
+    );
+    const last = dots[dots.length - 1]!.x;
+    return { kind: 'sequence', line, name: line.startsWith('S') ? 'S' : 'a', dots, view: { xmin: -0.05 * last - 0.5, xmax: last + 0.05 * last + 0.5, ymin, ymax } };
   } catch {
     return null;
   }

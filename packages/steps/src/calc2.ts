@@ -5,7 +5,7 @@
  * substitution and by parts, implicit differentiation, the addition
  * formulas, and tangents to exponential and log curves.
  */
-import { forms, frac, m, minus, plus, polyTex, same, type ExamTemplate } from './exam';
+import { forms, frac, m, minus, plus, polyTex, same, seqPlot, type ExamTemplate } from './exam';
 
 /** c·v as a coefficient: 3x, -x, x */
 const coef = (c: number, v: string) => (c === 1 ? v : c === -1 ? `-${v}` : `${c}${v}`);
@@ -40,6 +40,7 @@ export const BASIC_C2: Record<string, ExamTemplate> = {
           const top = polyTex([c * v, b], 'n');
           const bottom = polyTex([c, d], 'n');
           return {
+            plot: seqPlot(`(${c * v}n+${br(b)})/(${c}n+${d})`, 20),
             prompt: { en: `Find ${m(`\\lim_{n \\to \\infty} \\frac{${top}}{${bottom}}`)}.`, ko: `${m(`\\lim_{n \\to \\infty} \\frac{${top}}{${bottom}}`)}의 값은?` },
             value: v,
             solution: {
@@ -56,6 +57,7 @@ export const BASIC_C2: Record<string, ExamTemplate> = {
           return {
             prompt: { en: `Find ${m(lim)}.`, ko: `${m(lim)}의 값은?` },
             value: v,
+            plot: seqPlot(`sqrt(n^2+${br(a)}n)-n`, 20),
             solution: {
               en: [`Multiply by the conjugate: ${m(`\\frac{${a}n}{\\sqrt{n^{2} ${plus(a)}n} + n}`.replace(/([+-]) 1n/, '$1 n'))}.`, `Divide by ${m('n')}: ${m(`\\frac{${a}}{\\sqrt{1 ${plus(a)}/n} + 1} \\to \\frac{${a}}{2} = ${v}`)}.`],
               ko: [`분자를 유리화하면 ${m(`\\frac{${a}n}{\\sqrt{n^{2} ${plus(a)}n} + n}`.replace(/([+-]) 1n/, '$1 n'))}`, `분모, 분자를 ${m('n')}으로 나누면 ${m(`\\frac{${a}}{\\sqrt{1 ${plus(a)}/n} + 1} \\to \\frac{${a}}{2} = ${v}`)}`],
@@ -72,6 +74,7 @@ export const BASIC_C2: Record<string, ExamTemplate> = {
           return {
             prompt: { en: `Find ${m(lim)}.`, ko: `${m(lim)}의 값은?` },
             value: p,
+            plot: seqPlot(`(${p}^(n+1)+${q}^n)/(${p}^n+${c})`, 20),
             solution: {
               en: [`Divide top and bottom by ${m(`${p}^{n}`)}: ${m(`\\frac{${p} + ${q === 1 ? `\\left(\\frac{1}{${p}}\\right)^{n}` : `\\left(${frac(q, p)}\\right)^{n}`}}{1 + \\frac{${c}}{${p}^{n}}}`)}.`, `Both fractions go to 0, so the limit is ${m(String(p))}.`],
               ko: [`분모, 분자를 ${m(`${p}^{n}`)}으로 나누면 ${m(`\\frac{${p} + ${q === 1 ? `\\left(\\frac{1}{${p}}\\right)^{n}` : `\\left(${frac(q, p)}\\right)^{n}`}}{1 + \\frac{${c}}{${p}^{n}}}`)}`, `${m(`n \\to \\infty`)}일 때 나머지 항이 0으로 수렴하므로 극한값은 ${m(String(p))}`],
@@ -293,6 +296,8 @@ export const ADVANCED_C2: Record<string, ExamTemplate> = {
           return {
             prompt: { en: `Find ${m(`\\sum_{n=1}^{\\infty} ${term}`)}.`, ko: `${m(`\\sum_{n=1}^{\\infty} ${term}`)}의 값은?` },
             value: v,
+            // the partial sums c(1/(p + 1) − 1/(n + p + 1)) climbing to the sum
+            plot: seqPlot(`${c}*(1/${p + 1}-1/(n+${p + 1}))`, 20, 'S'),
             solution: {
               en: [`${m(`${term} = ${c}\\left(\\frac{1}{${one(p)}} - \\frac{1}{${one(p + 1)}}\\right)`)}, so the partial sums telescope.`, `The sum is ${m(`${p === 0 ? v : `${c} \\times \\frac{1}{${p + 1}} = ${v}`}`)}.`],
               ko: [`${m(`${term} = ${c}\\left(\\frac{1}{${one(p)}} - \\frac{1}{${one(p + 1)}}\\right)`)}이므로 부분합에서 항이 차례로 지워진다`, `급수의 합은 ${m(`${p === 0 ? v : `${c} \\times \\frac{1}{${p + 1}} = ${v}`}`)}`],
@@ -308,6 +313,7 @@ export const ADVANCED_C2: Record<string, ExamTemplate> = {
           return {
             prompt: { en: `Find ${m(s)}.`, ko: `${m(s)}의 값은?` },
             value,
+            plot: seqPlot(`${c}n/(n+1)`, N, 'S'),
             solution: {
               en: [`${m(`\\frac{${c}}{n(n + 1)} = ${c}\\left(\\frac{1}{n} - \\frac{1}{n + 1}\\right)`)}.`, `${m(`${c}\\left(1 - \\frac{1}{${N + 1}}\\right) = ${value}`)}.`],
               ko: [m(`\\frac{${c}}{n(n + 1)} = ${c}\\left(\\frac{1}{n} - \\frac{1}{n + 1}\\right)`), `중간 항이 지워지므로 ${m(`${c}\\left(1 - \\frac{1}{${N + 1}}\\right) = ${value}`)}`],
@@ -326,6 +332,7 @@ export const ADVANCED_C2: Record<string, ExamTemplate> = {
               ko: `수열 ${m('\\{a_{n}\\}')}이 모든 자연수 ${m('n')}에 대하여 ${m(`\\sum_{k=1}^{n} a_{k} = ${S}`)}를 만족시킬 때, ${m('\\sum_{n=1}^{\\infty} a_{n}')}의 값은?`,
             },
             value: a,
+            plot: seqPlot(`(${a}n+${br(b)})/(n+1)`, 20, 'S'),
             solution: {
               en: [`The series is the limit of the partial sums.`, `${m(`\\lim_{n \\to \\infty} ${S} = ${a}`)}.`],
               ko: [`급수의 합은 부분합의 극한이다`, m(`\\lim_{n \\to \\infty} ${S} = ${a}`)],
@@ -353,6 +360,7 @@ export const EXAM_C2: Record<string, ExamTemplate> = {
           return {
             prompt: { en: `Find ${m(s)}.`, ko: `${m(s)}의 값은?` },
             value: v,
+            plot: seqPlot(`${v}*(1-(1/${k})^n)`, 12, 'S'),
             solution: {
               en: [`A geometric series with first term ${m(frac(a, k))} and ratio ${m(frac(1, k))}.`, `${m(`\\frac{${frac(a, k)}}{1 - ${frac(1, k)}} = ${v}`)}.`],
               ko: [`첫째항 ${m(frac(a, k))}, 공비 ${m(frac(1, k))}인 등비급수`, m(`\\frac{${frac(a, k)}}{1 - ${frac(1, k)}} = ${v}`)],
@@ -384,6 +392,7 @@ export const EXAM_C2: Record<string, ExamTemplate> = {
               ko: `공비가 ${m(frac(1, k))}인 등비급수의 합이 ${m(String(S))}일 때, 첫째항은?`,
             },
             value: a,
+            plot: seqPlot(`${S}*(1-(1/${k})^n)`, 12, 'S'),
             solution: same(`${m(`\\frac{a}{1 - ${frac(1, k)}} = ${S}`)}`, `${m(`a = ${S} \\times ${frac(k - 1, k)} = ${a}`)}`),
           };
         },

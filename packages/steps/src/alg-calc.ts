@@ -7,7 +7,7 @@
  * rule with given values, integrals of |f|, and functions defined by an
  * integral). As everywhere, the answer's ingredients come first.
  */
-import { forms, frac, gcdInt, m, minus, plus, polyTex, same, type ExamTemplate } from './exam';
+import { br, forms, frac, gcdInt, m, minus, plus, polyTex, same, seqPlot, withPlot, type ExamTemplate } from './exam';
 
 /** c·x as a coefficient in front of a letter: 3x, -x, x */
 const coef = (c: number, v: string) => (c === 1 ? v : c === -1 ? `-${v}` : `${c}${v}`);
@@ -151,7 +151,7 @@ export const BASIC_ALG_CALC: Record<string, ExamTemplate> = {
       const [a, d] = [r.int(-9, 9), r.nonzero(-5, 5)];
       const at = (n: number) => a + (n - 1) * d;
       const seq = m('\\{a_{n}\\}');
-      return forms(r, [
+      return withPlot(forms(r, [
         () => {
           const n = r.int(5, 15);
           const value = at(n);
@@ -216,7 +216,7 @@ export const BASIC_ALG_CALC: Record<string, ExamTemplate> = {
             },
           };
         },
-      ]);
+      ]), seqPlot(`${a}+(n-1)*${br(d)}`, 15));
     },
   },
   'basic-alg-trig': {
@@ -550,7 +550,7 @@ export const ADVANCED_ALG_CALC: Record<string, ExamTemplate> = {
     make: (r) => {
       const [a, q] = [r.int(1, 3), r.pick([2, 3] as const)];
       const seq = m('\\{a_{n}\\}');
-      return forms(r, [
+      return withPlot(forms(r, [
         () => {
           const value = a * q ** 5;
           return {
@@ -592,7 +592,7 @@ export const ADVANCED_ALG_CALC: Record<string, ExamTemplate> = {
             },
           };
         },
-      ]);
+      ]), seqPlot(`${a}*${q}^(n-1)`, 8));
     },
   },
   'adv-alg-sigma': {
@@ -606,6 +606,7 @@ export const ADVANCED_ALG_CALC: Record<string, ExamTemplate> = {
           const value = sq + c * n;
           const body = `k^{2} ${plus(c)}`;
           return {
+            plot: seqPlot(`n^2+${br(c)}`, n),
             prompt: { en: `Find ${m(`\\sum_{k=1}^{${n}} \\left(${body}\\right)`)}.`, ko: `${m(`\\sum_{k=1}^{${n}} \\left(${body}\\right)`)}의 값은?` },
             value,
             solution: {
@@ -620,6 +621,7 @@ export const ADVANCED_ALG_CALC: Record<string, ExamTemplate> = {
           const value = sq + c * lin;
           const body = `k(${minus('k', -c)})`;
           return {
+            plot: seqPlot(`n*(n+${br(c)})`, n),
             prompt: { en: `Find ${m(`\\sum_{k=1}^{${n}} ${body}`)}.`, ko: `${m(`\\sum_{k=1}^{${n}} ${body}`)}의 값은?` },
             value,
             solution: {
@@ -635,6 +637,7 @@ export const ADVANCED_ALG_CALC: Record<string, ExamTemplate> = {
           const value = q * (2 * mm - 1) + p;
           const at = (n: number) => q * n * n + p * n;
           return {
+            plot: seqPlot(`${q}*(2n-1)+${br(p)}`, mm),
             prompt: {
               en: `For every natural number ${m('n')}, ${m(`\\sum_{k=1}^{n} a_{k} = ${S}`)}. Find ${m(`a_{${mm}}`)}.`,
               ko: `수열 ${m('\\{a_{n}\\}')}이 모든 자연수 ${m('n')}에 대하여 ${m(`\\sum_{k=1}^{n} a_{k} = ${S}`)}를 만족시킬 때, ${m(`a_{${mm}}`)}의 값은?`,
