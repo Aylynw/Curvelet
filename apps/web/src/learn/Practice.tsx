@@ -1,13 +1,13 @@
 import type { EvalSettings, Node } from '@math/engine';
 import { printNode } from '@math/engine';
-import { checkAnswer, freshProblem, hintCount, LEVEL_TEMPLATES, levelTopics, makeProblem, problemKey, retryTemplate, TEMPLATES, type Level, type Problem, type Topic, type Verdict } from '@math/steps';
+import { checkAnswer, freshProblem, hintCount, LEVEL_TEMPLATES, levelTopics, lineLinks, makeProblem, problemKey, retryTemplate, TEMPLATES, type Level, type Problem, type Topic, type Verdict } from '@math/steps';
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { Lang } from '../i18n';
 import { FigureView, RichText } from '../teach/FigureView';
 import { sheetFigure } from '../teach/figureFrom';
 import { Explain } from './Explain';
 import { DistributionPlot, PracticePlot, SequencePlot, SlidingPlot } from './PracticePlot';
-import { problemGraph } from './problemGraph';
+import { linesGraph, problemGraph } from './problemGraph';
 import { latexToText } from '../math/latex';
 import { MathInput } from '../components/MathInput';
 import { LatexText, MathText } from '../components/MathText';
@@ -17,7 +17,7 @@ import { saveBlob } from '../files/save';
 import { mergeProgress, nextMissed, onProgress, progress, progressFile, readProgressFile, record, setProgress, unitKey, type Event } from './progress';
 import { markSeen, recentOf } from './recent';
 import { sourceText } from './source';
-import { StepsView, type IntegralAsk } from './StepsView';
+import { linkCall, StepsView, type IntegralAsk } from './StepsView';
 import type { LearnStrings } from './strings';
 
 const LEVELS: Level[] = ['basic', 'advanced', 'exam'];
@@ -379,9 +379,7 @@ export function Practice({
               <h4 className="practice__solution-title">{s.solutionTitle}</h4>
               <ol>
                 {(steps ? problem.solution![lang] : problem.solution![lang].slice(0, hints)).map((line, k) => (
-                  <li key={k}>
-                    <RichText text={line} />
-                  </li>
+                  <SolutionLine key={`${problem.template}-${problem.seed}-${lang}-${k}`} line={line} s={s} settings={settings} askIntegral={askIntegral} onAnswer={onAnswer} />
                 ))}
               </ol>
             </section>
@@ -429,5 +427,49 @@ export function Practice({
         />
       </div>
     </div>
+  );
+}
+
+/**
+ * One line of a written solution. Its marks (none shown) become buttons:
+ * the steps of the derivative or equation the line uses, or its graph,
+ * opened under the line.
+ */
+function SolutionLine({
+  line,
+  s,
+  settings,
+  askIntegral,
+  onAnswer,
+}: {
+  line: string;
+  s: LearnStrings;
+  settings: EvalSettings;
+  askIntegral: IntegralAsk;
+  onAnswer: (listener: () => void) => () => void;
+}) {
+  const { text, links } = useMemo(() => lineLinks(line), [line]);
+  const [open, setOpen] = useState<number | null>(null);
+  const link = open === null ? null : links[open]!;
+  const graph = useMemo(() => (link?.kind === 'graph' ? linesGraph(link.lines, settings) : null), [link, settings]);
+  return (
+    <li>
+      <RichText text={text} />
+      {links.length > 0 && (
+        <span className="practice__line-links">
+          {links.map((l, k) => (
+            <button key={k} type="button" className="btn btn--small btn--quiet" aria-expanded={open === k} onClick={() => setOpen(open === k ? null : k)}>
+              {l.kind === 'graph' ? (open === k ? s.hideGraph : s.showGraph) : open === k ? s.hideLineSteps : s.lineSteps}
+            </button>
+          ))}
+        </span>
+      )}
+      {link && link.kind !== 'graph' && <StepsView call={linkCall(link)} settings={settings} s={s} askIntegral={askIntegral} onAnswer={onAnswer} />}
+      {link?.kind === 'graph' && graph && (
+        <div className="practice__line-graph">
+          <PracticePlot fn={graph.fn} others={graph.others} view={graph.view} label={s.figureLabel} />
+        </div>
+      )}
+    </li>
   );
 }

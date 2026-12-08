@@ -9,6 +9,7 @@ export { fixParticles, withParticle } from './particles';
 export { checkAnswer, freshProblem, problemKey, LEVEL_TEMPLATES, levelTopics, makeProblem, mockExam, nextProblem, problemSteps, TEMPLATES, TOPIC_TEMPLATES, type ExamItem, type Level, type Problem, type Topic, type Verdict } from './practice';
 export { hintCount, hintRows } from './hints';
 export { diagnose, diagnoseRoots, type Mistake } from './mistakes';
+export { lineLinks, type LineLink } from './links';
 export { polyTex, type ProblemFigure, type Unit } from './exam';
 export { bankCounts, loadBank, parseBank, retryTemplate, type Bank, type BankProblem } from './bank';
 export type { ProblemPlot } from './exam';

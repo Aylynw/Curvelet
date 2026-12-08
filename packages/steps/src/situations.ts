@@ -8,6 +8,7 @@
  * paper does. A table is a few | … | lines, which the app draws ruled.
  */
 import { forms, frac, m, minus, plus, polyTex, same, type ExamTemplate } from './exam';
+import { diffMark } from './links';
 import { num, squeeze } from './figures';
 
 /** "+ 3" after a term, or nothing for 0 */
@@ -346,8 +347,8 @@ export const SITUATIONS: Record<string, ExamTemplate> = {
         ko: `세 상수 ${m('a, b, c')}에 대하여 함수 ${m('f(x) = x^{3} + ax^{2} + bx + c')}의 증가와 감소를 표로 나타내면 다음과 같다.`,
       };
       const coeffs = {
-        en: `${m(`f'(x) = 3x^{2} + 2ax + b`)} is 0 at ${m(`x = ${al}`)} and ${m(`x = ${be}`)}: ${m(`3(${minus('x', al)})(${minus('x', be)}) = ${polyTex([3, 2 * a, b])}`)}, so ${m(`a = ${a}`)}, ${m(`b = ${b}`)}.`,
-        ko: `${m(`f'(x) = 3x^{2} + 2ax + b`)}가 ${m(`x = ${al}`)}, ${m(`x = ${be}`)}에서 0이므로 ${m(`3(${minus('x', al)})(${minus('x', be)}) = ${polyTex([3, 2 * a, b])}`)}, ${m(`a = ${a}`)}, ${m(`b = ${b}`)}`,
+        en: `${m(`f'(x) = 3x^{2} + 2ax + b`)} is 0 at ${m(`x = ${al}`)} and ${m(`x = ${be}`)}: ${m(`3(${minus('x', al)})(${minus('x', be)}) = ${polyTex([3, 2 * a, b])}`)}, so ${m(`a = ${a}`)}, ${m(`b = ${b}`)}.${diffMark('x^3 + a*x^2 + b*x + c')}`,
+        ko: `${m(`f'(x) = 3x^{2} + 2ax + b`)}가 ${m(`x = ${al}`)}, ${m(`x = ${be}`)}에서 0이므로 ${m(`3(${minus('x', al)})(${minus('x', be)}) = ${polyTex([3, 2 * a, b])}`)}, ${m(`a = ${a}`)}, ${m(`b = ${b}`)}${diffMark('x^3 + a*x^2 + b*x + c')}`,
       };
       const cLine = {
         en: `${m(`f(${al}) = ${g(al)} + c = ${M}`)}, so ${m(`c = ${c}`)}.`,

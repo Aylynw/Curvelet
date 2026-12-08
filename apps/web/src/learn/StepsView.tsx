@@ -1,5 +1,5 @@
 import { parseExpression, printNode, type EvalSettings, type IntegralStep, type Node, type SymbolicAnswer } from '@math/engine';
-import { diffSteps, flattenDiff, hintRows, integralSteps, NoSteps, solveSteps, type DiffStep, type EqStep } from '@math/steps';
+import { diffSteps, flattenDiff, hintRows, integralSteps, NoSteps, solveSteps, type DiffStep, type EqStep, type LineLink } from '@math/steps';
 import { Fragment, useEffect, useReducer, type ReactNode } from 'react';
 import { LatexText, MathText } from '../components/MathText';
 import { textToLatex } from '../math/latex';
@@ -23,6 +23,12 @@ export interface Call {
   op: string;
   args: Node[];
   at?: Node;
+}
+
+const X: Node = { type: 'ident', name: 'x' };
+/** what a solution line's mark opens: d/dx of its expression, or its equation solved for x */
+export function linkCall(link: Exclude<LineLink, { kind: 'graph' }>): Call {
+  return link.kind === 'diff' ? { op: 'diff', args: [link.expr, X] } : { op: 'solve', args: [{ type: 'rel', op: '=', left: link.left, right: link.right } as Node, X] };
 }
 
 /** Asks SymPy for integral steps; undefined while it works. */

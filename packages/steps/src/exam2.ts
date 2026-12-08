@@ -5,7 +5,8 @@
  * (calc2) and 확률과 통계 (stats). The numbers are new each time; the
  * shape of the question is the one students meet in the exam.
  */
-import { binomPlot, br, frac, gcdInt, m, minus, plus, polyTex, seqPlot, term, termsPlot, type ExamTemplate } from './exam';
+import { binomPlot, br, frac, gcdInt, m, minus, plus, polyCalc, polyTex, seqPlot, term, termsPlot, type ExamTemplate } from './exam';
+import { diffMark, graphMark } from './links';
 
 const C = (n: number, k: number): number => {
   if (k < 0 || k > n) return 0;
@@ -26,8 +27,6 @@ const pq = {
 const over = (a: string) => `\\overline{${a}}`;
 /** the factor x − a, bare when a = 0 */
 const fac = (a: number) => (a === 0 ? 'x' : `(${minus('x', a)})`);
-/** a polynomial as a calculator line's right side: x^3 - 6x^2 + 9x */
-const polyCalc = (coeffs: number[]) => polyTex(coeffs).replace(/\^\{(\d+)\}/g, '^$1');
 
 export const MORE_EXAM: Record<string, ExamTemplate> = {
   // =============== 수학Ⅰ: 지수와 로그
@@ -307,8 +306,8 @@ export const MORE_EXAM: Record<string, ExamTemplate> = {
         prompt: { en: `For ${m(`f(x) = ${polyTex([1, a, b, c])}`)}, find ${m(lim)}.`, ko: `함수 ${m(`f(x) = ${polyTex([1, a, b, c])}`)}에 대하여 ${m(lim)}의 값은?` },
         value: k * fp,
         solution: {
-          en: [`The limit is ${m(`${k}f'(${p})`)}.`, `${m(`f'(x) = ${polyTex([3, 2 * a, b])}`)}, ${m(`f'(${p}) = ${fp}`)}, so the value is ${k * fp}.`],
-          ko: [`주어진 극한은 ${m(`${k}f'(${p})`)}`, `${m(`f'(x) = ${polyTex([3, 2 * a, b])}`)}, ${m(`f'(${p}) = ${fp}`)}이므로 값은 ${k * fp}`],
+          en: [`The limit is ${m(`${k}f'(${p})`)}.`, `${m(`f'(x) = ${polyTex([3, 2 * a, b])}`)}, ${m(`f'(${p}) = ${fp}`)}, so the value is ${k * fp}.${diffMark(polyCalc([1, a, b, c]))}`],
+          ko: [`주어진 극한은 ${m(`${k}f'(${p})`)}`, `${m(`f'(x) = ${polyTex([3, 2 * a, b])}`)}, ${m(`f'(${p}) = ${fp}`)}이므로 값은 ${k * fp}${diffMark(polyCalc([1, a, b, c]))}`],
         },
       };
     },
@@ -342,6 +341,7 @@ export const MORE_EXAM: Record<string, ExamTemplate> = {
       const k = r.int(1, 6);
       const d = r.int(-5, 5);
       const f = `f(x) = x^{3} - ax^{2} + ${k === 1 ? '' : k}ax${d === 0 ? '' : ` ${plus(d)}`}`;
+      const fMark = diffMark(`x^3 - a*x^2 + ${k}*a*x${d === 0 ? '' : ` ${plus(d)}`}`);
       return {
         prompt: {
           en: `How many integers ${m('a')} make ${m(f)} increasing on all real numbers?`,
@@ -355,8 +355,8 @@ export const MORE_EXAM: Record<string, ExamTemplate> = {
           watch: 'extrema',
         },
         solution: {
-          en: [`Need ${m(`f'(x) = 3x^{2} - 2ax + ${k === 1 ? '' : k}a \\ge 0`)} for all ${m('x')}.`, `Discriminant: ${m(`\\frac{D}{4} = a^{2} - ${3 * k}a \\le 0`)}, so ${m(`0 \\le a \\le ${3 * k}`)}: ${3 * k + 1} integers.`],
-          ko: [`모든 실수 ${m('x')}에 대하여 ${m(`f'(x) = 3x^{2} - 2ax + ${k === 1 ? '' : k}a \\ge 0`)}이어야 한다.`, `${m(`\\frac{D}{4} = a^{2} - ${3 * k}a \\le 0`)}에서 ${m(`0 \\le a \\le ${3 * k}`)}, 정수 ${m('a')}는 ${3 * k + 1}개`],
+          en: [`Need ${m(`f'(x) = 3x^{2} - 2ax + ${k === 1 ? '' : k}a \\ge 0`)} for all ${m('x')}.${fMark}`, `Discriminant: ${m(`\\frac{D}{4} = a^{2} - ${3 * k}a \\le 0`)}, so ${m(`0 \\le a \\le ${3 * k}`)}: ${3 * k + 1} integers.`],
+          ko: [`모든 실수 ${m('x')}에 대하여 ${m(`f'(x) = 3x^{2} - 2ax + ${k === 1 ? '' : k}a \\ge 0`)}이어야 한다.${fMark}`, `${m(`\\frac{D}{4} = a^{2} - ${3 * k}a \\le 0`)}에서 ${m(`0 \\le a \\le ${3 * k}`)}, 정수 ${m('a')}는 ${3 * k + 1}개`],
         },
       };
     },
@@ -401,13 +401,14 @@ export const MORE_EXAM: Record<string, ExamTemplate> = {
       const q = p + r.int(1, 3);
       const d = r.int(-5, 5);
       const f = `f(x) = ${polyTex([2, -3 * (p + q), 6 * p * q, d])}`;
+      const fMark = diffMark(polyCalc([2, -3 * (p + q), 6 * p * q, d])) + graphMark([`y=${polyCalc([2, -3 * (p + q), 6 * p * q, d])}`, `y=6(${minus('x', p)})(${minus('x', q)})`]);
       const value = (q - p) ** 3;
       return {
         prompt: { en: `Find (local maximum) − (local minimum) of ${m(f)}.`, ko: `함수 ${m(f)}의 극댓값과 극솟값의 차는?` },
         value,
         solution: {
-          en: [`${m(`f'(x) = 6${fac(p)}${fac(q)}`)}: maximum at ${m(`x = ${p}`)}, minimum at ${m(`x = ${q}`)}.`, `${m(`f(${p}) - f(${q}) = -\\int_{${p}}^{${q}} f'(x)\\,dx = (${q} - ${p < 0 ? `(${p})` : p})^{3} = ${value}`)}.`],
-          ko: [`${m(`f'(x) = 6${fac(p)}${fac(q)}`)}이므로 ${m(`x = ${p}`)}에서 극대, ${m(`x = ${q}`)}에서 극소`, `${m(`f(${p}) - f(${q}) = -\\int_{${p}}^{${q}} f'(x)\\,dx = (${q} - ${p < 0 ? `(${p})` : p})^{3} = ${value}`)}`],
+          en: [`${m(`f'(x) = 6${fac(p)}${fac(q)}`)}: maximum at ${m(`x = ${p}`)}, minimum at ${m(`x = ${q}`)}.${fMark}`, `${m(`f(${p}) - f(${q}) = -\\int_{${p}}^{${q}} f'(x)\\,dx = (${q} - ${p < 0 ? `(${p})` : p})^{3} = ${value}`)}.`],
+          ko: [`${m(`f'(x) = 6${fac(p)}${fac(q)}`)}이므로 ${m(`x = ${p}`)}에서 극대, ${m(`x = ${q}`)}에서 극소${fMark}`, `${m(`f(${p}) - f(${q}) = -\\int_{${p}}^{${q}} f'(x)\\,dx = (${q} - ${p < 0 ? `(${p})` : p})^{3} = ${value}`)}`],
         },
       };
     },

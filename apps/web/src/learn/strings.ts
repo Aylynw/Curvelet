@@ -173,6 +173,9 @@ const en = {
   hintsUsed: (n: number) => `${n} solved with hints`,
   showGraph: 'See it on a graph',
   hideGraph: 'Hide the graph',
+  /** under one line of a written solution: that line's derivative or equation, step by step */
+  lineSteps: 'See the steps',
+  hideLineSteps: 'Hide the steps',
   graphNote: {
     function: 'The graph of f(x) in this problem, and where it rises, falls and turns.',
     equation: 'The graph of the left side minus the right side: the solutions are where it meets the x-axis.',
@@ -372,6 +375,8 @@ const ko: LearnStrings = {
   hintsUsed: (n) => `힌트를 보고 푼 문제 ${n}개`,
   showGraph: '그래프로 확인',
   hideGraph: '그래프 숨기기',
+  lineSteps: '단계 보기',
+  hideLineSteps: '단계 숨기기',
   graphNote: {
     function: '이 문제의 f(x) 그래프와, 증가·감소하고 방향이 바뀌는 곳입니다.',
     equation: '(좌변) − (우변)의 그래프입니다. x축과 만나는 곳이 해입니다.',

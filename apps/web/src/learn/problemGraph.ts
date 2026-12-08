@@ -101,6 +101,16 @@ export function problemGraph(p: Problem, settings: EvalSettings): ProblemGraph |
   }
 }
 
+/** Calculator lines on one graph: the first curve with its turns, the rest drawn quieter; null when none draws. */
+export function linesGraph(lines: string[], settings: EvalSettings): { fn: (x: number) => number; others: ((x: number) => number)[]; view: Range } | null {
+  try {
+    const [first, ...rest] = curvesOf(lines, settings);
+    return first ? { fn: first.fn, others: rest.map((c) => c.fn), view: viewOf(first.fn) } : null;
+  } catch {
+    return null;
+  }
+}
+
 /** the y = f(x) curves of some calculator lines */
 function curvesOf(lines: string[], settings: EvalSettings): Extract<Graphable, { kind: 'curve' }>[] {
   const w = new Workspace(settings);

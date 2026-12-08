@@ -1,7 +1,7 @@
 import { DEFAULT_SETTINGS, Workspace } from '@math/engine';
-import { LEVEL_TEMPLATES, makeProblem, TEMPLATES } from '@math/steps';
+import { LEVEL_TEMPLATES, lineLinks, makeProblem, TEMPLATES } from '@math/steps';
 import { describe, expect, it } from 'vitest';
-import { problemGraph, slideTo } from '../src/learn/problemGraph';
+import { linesGraph, problemGraph, slideTo } from '../src/learn/problemGraph';
 
 const settings = { ...DEFAULT_SETTINGS };
 
@@ -212,5 +212,20 @@ describe('the graph of a probability problem', () => {
     expect(g.density!(0)).toBeCloseTo(0.398942280401, 9);
     expect(g.view.xmin).toBeLessThan(-3);
     expect(g.view.xmax).toBeGreaterThan(3);
+  });
+});
+
+describe('the graph a solution line opens', () => {
+  it('draws its first line with the others quieter', () => {
+    const p = makeProblem('exam-extremum-gap', 3);
+    const link = p.solution!.ko.flatMap((l) => lineLinks(l).links).find((l) => l.kind === 'graph');
+    const g = linesGraph(link!.kind === 'graph' ? link!.lines : [], settings);
+    expect(g).not.toBeNull();
+    expect(g!.others).toHaveLength(1);
+    expect(g!.view.xmin).toBeLessThan(g!.view.xmax);
+  });
+
+  it('is null when nothing draws', () => {
+    expect(linesGraph(['a=3'], settings)).toBeNull();
   });
 });

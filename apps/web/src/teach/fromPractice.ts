@@ -1,4 +1,4 @@
-import { mockExam, nextProblem, type Level, type Problem as Drill, type Topic } from '@math/steps';
+import { lineLinks, mockExam, nextProblem, type Level, type Problem as Drill, type Topic } from '@math/steps';
 import type { Lang } from '../i18n';
 import { questionTex } from '../learn/Practice';
 import type { LearnStrings } from '../learn/strings';
@@ -8,7 +8,7 @@ import { sheetFigure } from './figureFrom';
 /** A practice problem as a worksheet problem: exam ones keep their points and put the working in the answer key. */
 export function toSheetProblem(p: Drill, lang: Lang, learn: LearnStrings): Problem {
   if (p.prompt && p.value !== undefined) {
-    const working = p.solution?.[lang] ?? [];
+    const working = (p.solution?.[lang] ?? []).map((l) => lineLinks(l).text);
     return {
       ...blankProblem(),
       text: p.prompt[lang],
@@ -45,7 +45,7 @@ const CIRCLED = ['①', '②', '③', '④', '⑤'];
 /** A whole mock exam as worksheet problems: the choices under each five-choice problem, the answer key with its working. */
 export function mockSheet(elective: 'calc2' | 'stats' | 'geometry', lang: Lang): Problem[] {
   return mockExam(elective).map((item) => {
-    const working = item.solution?.[lang] ?? [];
+    const working = (item.solution?.[lang] ?? []).map((l) => lineLinks(l).text);
     const choices = item.choices?.map((v, k) => `${CIRCLED[k]} $$${v}$$`).join('  ');
     const at = item.choices?.indexOf(item.value!) ?? -1;
     return {

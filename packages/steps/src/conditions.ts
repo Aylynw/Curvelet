@@ -6,6 +6,7 @@
  * the conditions always have exactly one solution.
  */
 import { forms, m, minus, plus, polyTex, same, seqPlot, termsPlot, withPlot, type ExamMade, type ExamTemplate } from './exam';
+import { diffMark } from './links';
 
 /** c·v as a coefficient: 3d, -d, d */
 const coef = (c: number, v: string) => (c === 1 ? v : c === -1 ? `-${v}` : `${c}${v}`);
@@ -290,9 +291,10 @@ export const CONDITION_FOUR: Record<string, ExamTemplate> = {
     make: (r) => {
       const a = r.int(1, 3);
       const f = `x^{3} - ${3 * a * a}x + k`;
+      const fMark = diffMark(`x^3 - ${3 * a * a}x + k`);
       const fp = {
-        en: `${m(`f'(x) = 3x^{2} - ${3 * a * a} = 3(x + ${a})(x - ${a})`)}: a local maximum at ${m(`x = ${-a}`)}, a local minimum at ${m(`x = ${a}`)}.`,
-        ko: `${m(`f'(x) = 3x^{2} - ${3 * a * a} = 3(x + ${a})(x - ${a})`)}이므로 ${m(`x = ${-a}`)}에서 극대, ${m(`x = ${a}`)}에서 극소`,
+        en: `${m(`f'(x) = 3x^{2} - ${3 * a * a} = 3(x + ${a})(x - ${a})`)}: a local maximum at ${m(`x = ${-a}`)}, a local minimum at ${m(`x = ${a}`)}.${fMark}`,
+        ko: `${m(`f'(x) = 3x^{2} - ${3 * a * a} = 3(x + ${a})(x - ${a})`)}이므로 ${m(`x = ${-a}`)}에서 극대, ${m(`x = ${a}`)}에서 극소${fMark}`,
       };
       const [hi, lo] = [2 * a ** 3, -2 * a ** 3];
       const note = { en: '', ko: ` (단, ${m('k')}는 상수이다.)` };

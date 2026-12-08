@@ -7,7 +7,8 @@
  * rule with given values, integrals of |f|, and functions defined by an
  * integral). As everywhere, the answer's ingredients come first.
  */
-import { br, forms, frac, gcdInt, m, minus, plus, polyTex, same, seqPlot, withPlot, type ExamTemplate } from './exam';
+import { br, forms, frac, gcdInt, m, minus, plus, polyCalc, polyTex, same, seqPlot, withPlot, type ExamTemplate } from './exam';
+import { diffMark } from './links';
 
 /** c·x as a coefficient in front of a letter: 3x, -x, x */
 const coef = (c: number, v: string) => (c === 1 ? v : c === -1 ? `-${v}` : `${c}${v}`);
@@ -360,7 +361,7 @@ export const BASIC_ALG_CALC: Record<string, ExamTemplate> = {
               ko: `함수 ${m(`f(x) = ${polyTex([p, q, s, t])}`)}에 대하여 ${m(`f'(${a})`)}의 값은?`,
             },
             value,
-            solution: same(`${m(`f'(x) = ${polyTex([3 * p, 2 * q, s])}`)}`, `${m(`f'(${a}) = ${value}`)}`),
+            solution: same(`${m(`f'(x) = ${polyTex([3 * p, 2 * q, s])}`)}${diffMark(polyCalc([p, q, s, t]))}`, `${m(`f'(${a}) = ${value}`)}`),
           };
         },
         () => {
@@ -374,8 +375,8 @@ export const BASIC_ALG_CALC: Record<string, ExamTemplate> = {
             },
             value,
             solution: {
-              en: [`The limit is the definition of ${m(`f'(${a})`)}.`, `${m(`f'(x) = ${polyTex([2 * p, q])}`)}, so ${m(`f'(${a}) = ${value}`)}.`],
-              ko: [`미분계수의 정의에 의하여 주어진 극한값은 ${m(`f'(${a})`)}`, `${m(`f'(x) = ${polyTex([2 * p, q])}`)}이므로 ${m(`f'(${a}) = ${value}`)}`],
+              en: [`The limit is the definition of ${m(`f'(${a})`)}.`, `${m(`f'(x) = ${polyTex([2 * p, q])}`)}, so ${m(`f'(${a}) = ${value}`)}.${diffMark(polyCalc([p, q, s]))}`],
+              ko: [`미분계수의 정의에 의하여 주어진 극한값은 ${m(`f'(${a})`)}`, `${m(`f'(x) = ${polyTex([2 * p, q])}`)}이므로 ${m(`f'(${a}) = ${value}`)}${diffMark(polyCalc([p, q, s]))}`],
             },
           };
         },
@@ -383,12 +384,13 @@ export const BASIC_ALG_CALC: Record<string, ExamTemplate> = {
           const [p, q, s, a] = [r.nonzero(-4, 4), r.nonzero(-3, 3), r.int(-5, 5), r.int(-2, 2)];
           const value = 2 * a * (q * a + s) + q * (a * a + p);
           const f = `(x^{2} ${plus(p)})(${polyTex([q, s])})`;
+          const fMark = diffMark(`(x^2 ${plus(p)})(${polyCalc([q, s])})`);
           return {
             prompt: { en: `For ${m(`f(x) = ${f}`)}, find ${m(`f'(${a})`)}.`, ko: `함수 ${m(`f(x) = ${f}`)}에 대하여 ${m(`f'(${a})`)}의 값은?` },
             value,
             solution: {
-              en: [`Product rule: ${m(`f'(x) = 2x(${polyTex([q, s])}) ${q < 0 ? '-' : '+'} ${Math.abs(q) === 1 ? '' : Math.abs(q)}(x^{2} ${plus(p)})`)}.`, `${m(`f'(${a}) = ${2 * a * (q * a + s)} ${plus(q * (a * a + p))} = ${value}`)}.`],
-              ko: [`곱의 미분법에 의하여 ${m(`f'(x) = 2x(${polyTex([q, s])}) ${q < 0 ? '-' : '+'} ${Math.abs(q) === 1 ? '' : Math.abs(q)}(x^{2} ${plus(p)})`)}`, `${m(`f'(${a}) = ${2 * a * (q * a + s)} ${plus(q * (a * a + p))} = ${value}`)}`],
+              en: [`Product rule: ${m(`f'(x) = 2x(${polyTex([q, s])}) ${q < 0 ? '-' : '+'} ${Math.abs(q) === 1 ? '' : Math.abs(q)}(x^{2} ${plus(p)})`)}.${fMark}`, `${m(`f'(${a}) = ${2 * a * (q * a + s)} ${plus(q * (a * a + p))} = ${value}`)}.`],
+              ko: [`곱의 미분법에 의하여 ${m(`f'(x) = 2x(${polyTex([q, s])}) ${q < 0 ? '-' : '+'} ${Math.abs(q) === 1 ? '' : Math.abs(q)}(x^{2} ${plus(p)})`)}${fMark}`, `${m(`f'(${a}) = ${2 * a * (q * a + s)} ${plus(q * (a * a + p))} = ${value}`)}`],
             },
           };
         },
@@ -402,7 +404,7 @@ export const BASIC_ALG_CALC: Record<string, ExamTemplate> = {
               ko: `상수 ${m('a')}에 대하여 함수 ${m(`f(x) = x^{3} + ax^{2}${tail(c)}`)}가 ${m(`f'(${t}) = ${v}`)}를 만족시킬 때, ${m('a')}의 값은?`,
             },
             value: a,
-            solution: same(`${m("f'(x) = 3x^{2} + 2ax")}`, `${m(`f'(${t}) = ${3 * t * t} ${t < 0 ? '-' : '+'} ${Math.abs(2 * t)}a = ${v}`)}, ${m(`a = ${a}`)}`),
+            solution: same(`${m("f'(x) = 3x^{2} + 2ax")}${diffMark(`x^3 + a*x^2${tail(c)}`)}`, `${m(`f'(${t}) = ${3 * t * t} ${t < 0 ? '-' : '+'} ${Math.abs(2 * t)}a = ${v}`)}, ${m(`a = ${a}`)}`),
           };
         },
       ]),
@@ -700,6 +702,7 @@ export const ADVANCED_ALG_CALC: Record<string, ExamTemplate> = {
       const [a, c] = [r.int(1, 3), r.int(-6, 6)];
       const f = polyTex([1, 0, -3 * a * a, c]);
       const fp = `3x^{2} - ${3 * a * a} = 3(x + ${a})(x - ${a})`;
+      const fMark = diffMark(polyCalc([1, 0, -3 * a * a, c]));
       return forms(r, [
         () => {
           const value = 2 * a ** 3 + c;
@@ -707,8 +710,8 @@ export const ADVANCED_ALG_CALC: Record<string, ExamTemplate> = {
             prompt: { en: `Find the local maximum value of ${m(`f(x) = ${f}`)}.`, ko: `함수 ${m(`f(x) = ${f}`)}의 극댓값은?` },
             value,
             solution: {
-              en: [`${m(`f'(x) = ${fp}`)}.`, `${m("f'")} changes from + to − at ${m(`x = -${a}`)}: ${m(`f(-${a}) = ${value}`)}.`],
-              ko: [`${m(`f'(x) = ${fp}`)}`, `${m(`x = -${a}`)}의 좌우에서 ${m("f'(x)")}의 부호가 양에서 음으로 바뀌므로 극댓값은 ${m(`f(-${a}) = ${value}`)}`],
+              en: [`${m(`f'(x) = ${fp}`)}.${fMark}`, `${m("f'")} changes from + to − at ${m(`x = -${a}`)}: ${m(`f(-${a}) = ${value}`)}.`],
+              ko: [`${m(`f'(x) = ${fp}`)}${fMark}`, `${m(`x = -${a}`)}의 좌우에서 ${m("f'(x)")}의 부호가 양에서 음으로 바뀌므로 극댓값은 ${m(`f(-${a}) = ${value}`)}`],
             },
           };
         },
@@ -718,8 +721,8 @@ export const ADVANCED_ALG_CALC: Record<string, ExamTemplate> = {
             prompt: { en: `Find the local minimum value of ${m(`f(x) = ${f}`)}.`, ko: `함수 ${m(`f(x) = ${f}`)}의 극솟값은?` },
             value,
             solution: {
-              en: [`${m(`f'(x) = ${fp}`)}.`, `${m("f'")} changes from − to + at ${m(`x = ${a}`)}: ${m(`f(${a}) = ${value}`)}.`],
-              ko: [`${m(`f'(x) = ${fp}`)}`, `${m(`x = ${a}`)}의 좌우에서 ${m("f'(x)")}의 부호가 음에서 양으로 바뀌므로 극솟값은 ${m(`f(${a}) = ${value}`)}`],
+              en: [`${m(`f'(x) = ${fp}`)}.${fMark}`, `${m("f'")} changes from − to + at ${m(`x = ${a}`)}: ${m(`f(${a}) = ${value}`)}.`],
+              ko: [`${m(`f'(x) = ${fp}`)}${fMark}`, `${m(`x = ${a}`)}의 좌우에서 ${m("f'(x)")}의 부호가 음에서 양으로 바뀌므로 극솟값은 ${m(`f(${a}) = ${value}`)}`],
             },
           };
         },
@@ -733,8 +736,8 @@ export const ADVANCED_ALG_CALC: Record<string, ExamTemplate> = {
             },
             value: c,
             solution: {
-              en: [`${m(`f'(x) = ${fp}`)}, so the local maximum is at ${m(`x = -${a}`)}.`, `${m(`f(-${a}) = ${2 * a ** 3} + k = ${M}`)}, ${m(`k = ${c}`)}.`],
-              ko: [`${m(`f'(x) = ${fp}`)}이므로 ${m(`x = -${a}`)}에서 극대`, `${m(`f(-${a}) = ${2 * a ** 3} + k = ${M}`)}에서 ${m(`k = ${c}`)}`],
+              en: [`${m(`f'(x) = ${fp}`)}, so the local maximum is at ${m(`x = -${a}`)}.${diffMark(`x^3 - ${3 * a * a}x + k`)}`, `${m(`f(-${a}) = ${2 * a ** 3} + k = ${M}`)}, ${m(`k = ${c}`)}.`],
+              ko: [`${m(`f'(x) = ${fp}`)}이므로 ${m(`x = -${a}`)}에서 극대${diffMark(`x^3 - ${3 * a * a}x + k`)}`, `${m(`f(-${a}) = ${2 * a ** 3} + k = ${M}`)}에서 ${m(`k = ${c}`)}`],
             },
           };
         },
@@ -750,8 +753,8 @@ export const ADVANCED_ALG_CALC: Record<string, ExamTemplate> = {
             },
             value: p + q,
             solution: {
-              en: [`${m("f'(x) = 6x^{2} + 2px + q")} has roots ${m(String(al))} and ${m(String(be))}: ${m(`6x^{2} + 2px + q = 6(${minus('x', al)})(${minus('x', be)}) = ${polyTex([6, -6 * (al + be), 6 * al * be])}`)}.`, `${m(`p = ${p}`)}, ${m(`q = ${q}`)}, ${m(`p + q = ${p + q}`)}.`],
-              ko: [`${m("f'(x) = 6x^{2} + 2px + q")}의 두 근이 ${m(String(al))}, ${m(String(be))}이므로 ${m(`6x^{2} + 2px + q = 6(${minus('x', al)})(${minus('x', be)}) = ${polyTex([6, -6 * (al + be), 6 * al * be])}`)}`, `${m(`p = ${p}`)}, ${m(`q = ${q}`)}이므로 ${m(`p + q = ${p + q}`)}`],
+              en: [`${m("f'(x) = 6x^{2} + 2px + q")} has roots ${m(String(al))} and ${m(String(be))}: ${m(`6x^{2} + 2px + q = 6(${minus('x', al)})(${minus('x', be)}) = ${polyTex([6, -6 * (al + be), 6 * al * be])}`)}.${diffMark('2x^3 + p*x^2 + q*x + 1')}`, `${m(`p = ${p}`)}, ${m(`q = ${q}`)}, ${m(`p + q = ${p + q}`)}.`],
+              ko: [`${m("f'(x) = 6x^{2} + 2px + q")}의 두 근이 ${m(String(al))}, ${m(String(be))}이므로 ${m(`6x^{2} + 2px + q = 6(${minus('x', al)})(${minus('x', be)}) = ${polyTex([6, -6 * (al + be), 6 * al * be])}`)}${diffMark('2x^3 + p*x^2 + q*x + 1')}`, `${m(`p = ${p}`)}, ${m(`q = ${q}`)}이므로 ${m(`p + q = ${p + q}`)}`],
             },
           };
         },
@@ -1078,8 +1081,8 @@ export const EXAM_ALG_CALC: Record<string, ExamTemplate> = {
         prompt: { en: `Find the ${ask.en} of ${m(`f(x) = ${tex}`)} ${range.en}.`, ko: `함수 ${m(`f(x) = ${tex}`)}의 ${range.ko} ${ask.ko}?` },
         value: ask.value,
         solution: {
-          en: [`${m(`f'(x) = ${fp}`)}: compare the ends with the critical points inside the interval.`, `${m(list)}.`, `So ${ask.end.en}.`],
-          ko: [`${m(`f'(x) = ${fp}`)}이므로 구간 양 끝과 구간 안의 극점에서의 값을 비교`, m(list), ask.end.ko],
+          en: [`${m(`f'(x) = ${fp}`)}: compare the ends with the critical points inside the interval.${diffMark(polyCalc([sg, 0, -3 * sg * a * a, c]))}`, `${m(list)}.`, `So ${ask.end.en}.`],
+          ko: [`${m(`f'(x) = ${fp}`)}이므로 구간 양 끝과 구간 안의 극점에서의 값을 비교${diffMark(polyCalc([sg, 0, -3 * sg * a * a, c]))}`, m(list), ask.end.ko],
         },
       };
     },

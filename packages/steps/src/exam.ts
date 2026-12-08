@@ -7,6 +7,8 @@
  * Text is written for the worksheet's rich text: $$…$$ is LaTeX.
  */
 
+import { diffMark } from './links';
+
 export type Unit = 'algebra' | 'calculus' | 'calc2' | 'stats' | 'geometry';
 export type Rng = {
   int: (lo: number, hi: number) => number;
@@ -73,6 +75,8 @@ export function polyTex(coeffs: number[], v = 'x'): string {
   });
   return out || '0';
 }
+/** a polynomial as a calculator line's right side: x^3 - 6x^2 + 9x */
+export const polyCalc = (coeffs: number[]) => polyTex(coeffs).replace(/\^\{(\d+)\}/g, '^$1');
 /** x − a written properly: x - 2, x + 3 */
 export const minus = (v: string, a: number) => (a === 0 ? v : a > 0 ? `${v} - ${a}` : `${v} + ${-a}`);
 /** a number added on: + 3, - 3 */
@@ -297,8 +301,8 @@ export const EXAM_TEMPLATES: Record<string, ExamTemplate> = {
         },
         value,
         solution: {
-          en: [`${m(`f'(x) = 3x^2 + a`)}, so ${m(`3 + a = ${A}`)} and ${m(`a = ${p}`)}.`, `${m(`f(1) = 1 + a + b = ${B}`)}, so ${m(`b = ${q}`)}.`, `${m(`f(2) = 8 + 2(${p}) + (${q}) = ${value}`)}.`],
-          ko: [`${m(`f'(x) = 3x^2 + a`)}이므로 ${m(`3 + a = ${A}`)}, ${m(`a = ${p}`)}`, `${m(`f(1) = 1 + a + b = ${B}`)}이므로 ${m(`b = ${q}`)}`, `${m(`f(2) = 8 + 2(${p}) + (${q}) = ${value}`)}`],
+          en: [`${m(`f'(x) = 3x^2 + a`)}, so ${m(`3 + a = ${A}`)} and ${m(`a = ${p}`)}.${diffMark('x^3 + a*x + b')}`, `${m(`f(1) = 1 + a + b = ${B}`)}, so ${m(`b = ${q}`)}.`, `${m(`f(2) = 8 + 2(${p}) + (${q}) = ${value}`)}.`],
+          ko: [`${m(`f'(x) = 3x^2 + a`)}이므로 ${m(`3 + a = ${A}`)}, ${m(`a = ${p}`)}${diffMark('x^3 + a*x + b')}`, `${m(`f(1) = 1 + a + b = ${B}`)}이므로 ${m(`b = ${q}`)}`, `${m(`f(2) = 8 + 2(${p}) + (${q}) = ${value}`)}`],
         },
       };
     },
