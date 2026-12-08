@@ -18,6 +18,8 @@ export interface BankProblem {
   source?: string;
   /** a graph or a drawing: calculator lines, the range to show, axes or not */
   figure?: ProblemFigure;
+  /** a practice template of the same unit and points, solved the same way: a retry gives a new problem of this kind */
+  like?: string;
 }
 
 export interface Bank {
@@ -68,20 +70,34 @@ export function parseBank(data: unknown): { bank: Bank; skipped: string[] } {
       isLines(p.solution.ko) &&
       isLines(p.solution.en) &&
       (p.source === undefined || (typeof p.source === 'string' && /^\d{8}$/.test(p.source))) &&
-      (p.figure === undefined || isFigure(p.figure));
+      (p.figure === undefined || isFigure(p.figure)) &&
+      (p.like === undefined || (typeof p.like === 'string' && !p.like.startsWith(PREFIX) && TEMPLATES[p.like]?.topic === p.unit));
     if (!ok) {
       skipped.push(id);
       return;
     }
     seen.add(p.id!);
-    problems.push({ id: p.id!, unit: p.unit!, level, points: p.points!, prompt: p.prompt!, answer: p.answer!, solution: p.solution!, ...(p.source ? { source: p.source } : {}), ...(p.figure ? { figure: p.figure } : {}) });
+    problems.push({ id: p.id!, unit: p.unit!, level, points: p.points!, prompt: p.prompt!, answer: p.answer!, solution: p.solution!, ...(p.source ? { source: p.source } : {}), ...(p.figure ? { figure: p.figure } : {}), ...(p.like ? { like: p.like } : {}) });
   });
   const title = isPair(d.title) ? d.title : { ko: '문제집', en: 'Problem set' };
   return { bank: { title, problems }, skipped };
 }
 
+/** the `like` template of each loaded set problem, by its template name */
+const LIKES = new Map<string, string>();
+
+/**
+ * The kind of problem to bring back for a missed one: a set problem gives its
+ * `like` template (null when it has none, so it comes back as it was); any
+ * other template is its own kind.
+ */
+export function retryTemplate(name: string): string | null {
+  return name.startsWith(PREFIX) ? (LIKES.get(name) ?? null) : name;
+}
+
 /** Puts a set's problems among the practice problems of their level and unit, in place of the set before. */
 export function loadBank(bank: Bank | null): void {
+  LIKES.clear();
   for (const name of Object.keys(TEMPLATES)) if (name.startsWith(PREFIX)) delete TEMPLATES[name];
   for (const level of LEVELS)
     for (const [topic, list] of Object.entries(LEVEL_TEMPLATES[level]))
@@ -89,6 +105,7 @@ export function loadBank(bank: Bank | null): void {
   if (!bank) return;
   for (const p of bank.problems) {
     const name = PREFIX + p.id;
+    if (p.like) LIKES.set(name, p.like);
     TEMPLATES[name] = {
       topic: p.unit,
       make: (): Omit<Problem, 'topic' | 'template' | 'seed'> => ({

@@ -10,5 +10,5 @@ export { checkAnswer, freshProblem, problemKey, LEVEL_TEMPLATES, levelTopics, ma
 export { hintCount, hintRows } from './hints';
 export { diagnose, diagnoseRoots, type Mistake } from './mistakes';
 export { polyTex, type ProblemFigure, type Unit } from './exam';
-export { bankCounts, loadBank, parseBank, type Bank, type BankProblem } from './bank';
+export { bankCounts, loadBank, parseBank, retryTemplate, type Bank, type BankProblem } from './bank';
 export type { ProblemPlot } from './exam';

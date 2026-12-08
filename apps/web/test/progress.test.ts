@@ -39,6 +39,12 @@ describe('practice record', () => {
     expect(p['basic:integral']!.missed).toEqual(['b']);
   });
 
+  it('a set problem retried as another kind leaves missed when fixed under its own name', () => {
+    let p = record({}, 'basic', 'algebra', 'bank-a01', 'missed');
+    p = record(p, 'basic', 'algebra', 'bank-a01', 'fixed');
+    expect(p['basic:algebra']!.missed).toEqual([]);
+  });
+
   it('skips missed kinds that no longer exist, and keeps only the latest few', () => {
     let p: Progress = {};
     for (let k = 0; k < MISSED_KEEP + 5; k++) p = record(p, 'basic', 'equation', `t${k}`, 'missed');

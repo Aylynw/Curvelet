@@ -1,6 +1,6 @@
 import type { EvalSettings, Node } from '@math/engine';
 import { printNode } from '@math/engine';
-import { checkAnswer, freshProblem, hintCount, LEVEL_TEMPLATES, levelTopics, makeProblem, problemKey, TEMPLATES, type Level, type Problem, type Topic, type Verdict } from '@math/steps';
+import { checkAnswer, freshProblem, hintCount, LEVEL_TEMPLATES, levelTopics, makeProblem, problemKey, retryTemplate, TEMPLATES, type Level, type Problem, type Topic, type Verdict } from '@math/steps';
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { Lang } from '../i18n';
 import { FigureView, RichText } from '../teach/FigureView';
@@ -83,8 +83,9 @@ export function Practice({
   const [, redraw] = useReducer((n: number) => n + 1, 0);
   useEffect(() => onProgress(redraw), []);
   /** what this problem has put in the record so far, so each counts once */
-  const told = useRef({ tried: false, right: false, missed: false, retry: false, checked: false, diagnosed: false, diagnosedTold: false });
-  const tell = (e: Event) => setProgress(record(progress(), level, topic, problem.template, e));
+  const told = useRef<{ tried: boolean; right: boolean; missed: boolean; retry: boolean; retryOf: string | null; checked: boolean; diagnosed: boolean; diagnosedTold: boolean }>({ tried: false, right: false, missed: false, retry: false, retryOf: null, checked: false, diagnosed: false, diagnosedTold: false });
+  /** a retried problem is fixed under the name it was missed by, even when the retry was another problem of its kind */
+  const tell = (e: Event) => setProgress(record(progress(), level, topic, e === 'fixed' ? (told.current.retryOf ?? problem.template) : problem.template, e));
   const fileRef = useRef<HTMLInputElement>(null);
   const [problem, setProblem] = useState<Problem>(() => newProblem(topic, level));
   const exam = problem.value !== undefined;
@@ -108,7 +109,7 @@ export function Practice({
       // kept for this visit
     }
     setProblem(newProblem(t, l));
-    told.current = { tried: false, right: false, missed: false, retry: false, checked: false, diagnosed: false, diagnosedTold: false };
+    told.current = { tried: false, right: false, missed: false, retry: false, retryOf: null, checked: false, diagnosed: false, diagnosedTold: false };
     setInput('');
     setVerdict(null);
     setRevealed(false);
@@ -125,13 +126,14 @@ export function Practice({
   const exists = (t: string) => t in TEMPLATES && (LEVEL_TEMPLATES[level][topic] ?? []).includes(t);
   const missedKind = nextMissed(progress(), level, topic, exists);
   const unit = progress()[unitKey(level, topic)];
-  /** a kind of problem missed before, with new numbers (a set's problem comes back as it was) */
+  /** a kind of problem missed before, with new numbers (a set's problem comes as a problem like it, or as it was if none is named) */
+  const retryOf = missedKind ? retryTemplate(missedKind) : null;
   const retryMissed = () => {
     if (!missedKind) return;
-    const p = makeProblem(missedKind, Math.floor(Math.random() * 2 ** 31));
+    const p = makeProblem(retryOf ?? missedKind, Math.floor(Math.random() * 2 ** 31));
     markSeen(level, topic, problemKey(p));
     setProblem(p);
-    told.current = { tried: false, right: false, missed: false, retry: true, checked: false, diagnosed: false, diagnosedTold: false };
+    told.current = { tried: false, right: false, missed: false, retry: true, retryOf: missedKind, checked: false, diagnosed: false, diagnosedTold: false };
     setInput('');
     setVerdict(null);
     setRevealed(false);
@@ -221,9 +223,12 @@ export function Practice({
           {unit?.hinted ? ` · ${s.hintsUsed(unit.hinted)}` : ''}
         </span>
         {missedKind && (
-          <button type="button" className="btn btn--small" onClick={retryMissed}>
-            {s.retryMissed(unit!.missed.filter(exists).length)}
-          </button>
+          <span className="practice__retry">
+            <button type="button" className="btn btn--small" onClick={retryMissed}>
+              {s.retryMissed(unit!.missed.filter(exists).length)}
+            </button>
+            {!retryOf && <span className="practice__same"> {s.sameProblem}</span>}
+          </span>
         )}
       </div>
 

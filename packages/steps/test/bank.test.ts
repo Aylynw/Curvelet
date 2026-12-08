@@ -1,6 +1,6 @@
 import file from '../../../problems/bank.json';
 import { afterEach, describe, expect, it } from 'vitest';
-import { checkAnswer, LEVEL_TEMPLATES, loadBank, makeProblem, nextProblem, parseBank, TEMPLATES } from '../src';
+import { checkAnswer, LEVEL_TEMPLATES, loadBank, makeProblem, nextProblem, parseBank, retryTemplate, TEMPLATES } from '../src';
 
 
 describe('problem sets', () => {
@@ -60,5 +60,31 @@ describe('problem sets', () => {
     expect(skipped).toEqual([file.problems[1]!.id, file.problems[2]!.id, file.problems[0]!.id]);
     expect(() => parseBank({ problems: [] })).toThrow();
     expect(() => parseBank(null)).toThrow();
+  });
+  it('names a like template for a retry, and takes only one of the same unit', () => {
+    const algebra = file.problems.find((p) => p.unit === 'algebra')!;
+    const withLike = (like: string, unit = algebra.unit) => ({ format: 'curvelet-problems', problems: [{ ...algebra, unit, like }] });
+    const { bank, skipped } = parseBank(withLike('exam-log-graph'));
+    expect(skipped).toEqual([]);
+    loadBank(bank);
+    expect(retryTemplate(`bank-${algebra.id}`)).toBe('exam-log-graph');
+    expect(retryTemplate('exam-log-graph')).toBe('exam-log-graph');
+    expect(retryTemplate('bank-no-such')).toBeNull();
+    loadBank(parseBank({ format: 'curvelet-problems', problems: [{ ...algebra, like: undefined }] }).bank);
+    expect(retryTemplate(`bank-${algebra.id}`)).toBeNull();
+    expect(parseBank(withLike('no-such-template')).skipped).toEqual([algebra.id]);
+    expect(parseBank(withLike('exam-limit')).skipped).toEqual([algebra.id]); // a calculus template
+    expect(parseBank(withLike(`bank-${algebra.id}`)).skipped).toEqual([algebra.id]); // not another set problem
+    expect(parseBank(withLike('')).skipped).toEqual([algebra.id]);
+  });
+
+  it('every like in the repository set is a template of the same unit and points', () => {
+    const { bank } = parseBank(file);
+    const liked = bank.problems.filter((p) => p.like);
+    expect(liked.length).toBeGreaterThan(0);
+    for (const p of liked) {
+      expect(TEMPLATES[p.like!]?.topic, p.id).toBe(p.unit);
+      for (let seed = 1; seed <= 25; seed++) expect(makeProblem(p.like!, seed).points, `${p.id} ${seed}`).toBe(p.points);
+    }
   });
 });
