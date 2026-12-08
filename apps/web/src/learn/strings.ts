@@ -169,6 +169,8 @@ const en = {
   score: (right: number, tried: number) => `${right} of ${tried} right this session`,
   unitRecord: (right: number, tried: number) => `This unit so far: ${right} of ${tried} right (${Math.round((100 * right) / tried)}%)`,
   unitRecordNone: 'No problems tried in this unit yet',
+  nextHint: 'Show next line',
+  hintsUsed: (n: number) => `${n} solved with hints`,
   showGraph: 'See it on a graph',
   hideGraph: 'Hide the graph',
   graphNote: {
@@ -344,6 +346,8 @@ const ko: LearnStrings = {
   score: (right, tried) => `이번에 ${tried}문제 중 ${right}문제 정답`,
   unitRecord: (right, tried) => `이 단원 기록: ${tried}문제 중 ${right}문제 정답(${Math.round((100 * right) / tried)}%)`,
   unitRecordNone: '이 단원은 아직 푼 문제가 없습니다',
+  nextHint: '다음 한 줄 보기',
+  hintsUsed: (n) => `힌트를 보고 푼 문제 ${n}개`,
   showGraph: '그래프로 확인',
   hideGraph: '그래프 숨기기',
   graphNote: {

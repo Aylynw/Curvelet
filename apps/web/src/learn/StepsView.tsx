@@ -34,6 +34,7 @@ export function StepsView({
   s,
   askIntegral,
   onAnswer,
+  maxSteps,
 }: {
   call: Call;
   settings: EvalSettings;
@@ -41,6 +42,8 @@ export function StepsView({
   askIntegral: IntegralAsk;
   /** subscribes to SymPy answers, so integral steps appear when they arrive */
   onAnswer: (listener: () => void) => () => void;
+  /** show only the first lines of the working */
+  maxSteps?: number;
 }) {
   const [, rerender] = useReducer((n: number) => n + 1, 0);
   useEffect(() => onAnswer(rerender), [onAnswer]);
@@ -59,7 +62,7 @@ export function StepsView({
       const step = diffSteps(call.args[0]!, variable(1));
       body = (
         <>
-          <DiffList step={step} x={variable(1)} s={s} />
+          <DiffList step={step} x={variable(1)} s={s} max={maxSteps} />
           {order > 1 && <p className="steps__note">{s.firstDerivativeOnly}</p>}
           {call.at && order === 1 && (
             <p className="steps__note">
@@ -76,9 +79,9 @@ export function StepsView({
     const target = call.args[0]!;
     const x = variable(1);
     const [left, right] = target.type === 'rel' && target.op === '=' ? [target.left, target.right] : [target, { type: 'num', value: 0 } as Node];
-    body = <EqList steps={solveSteps(left, right, x, settings.complex).steps} s={s} />;
+    body = <EqList steps={solveSteps(left, right, x, settings.complex).steps} s={s} max={maxSteps} />;
   } else if (own) {
-    body = <IntList step={own} x={variable(1)} s={s} />;
+    body = <IntList step={own} x={variable(1)} s={s} max={maxSteps} />;
   } else if (call.op === 'integrate') {
     const answer = askIntegral(call.args);
     if (!answer) body = <p className="steps__note">{s.stepsLoading}</p>;
@@ -87,7 +90,7 @@ export function StepsView({
       const x = answer.var ?? variable(1);
       body = (
         <>
-          <IntList step={answer.steps} x={x} s={s} />
+          <IntList step={answer.steps} x={x} s={s} max={maxSteps} />
           {answer.bounds && (
             <p className="steps__line">
               <LatexText
@@ -156,8 +159,8 @@ function diffNote(st: DiffStep, s: LearnStrings): string {
   return st.inner ? `${note} ${d.chain(show(st.inner))}` : note;
 }
 
-function DiffList({ step, x, s }: { step: DiffStep; x: string; s: LearnStrings }) {
-  const rows = flattenDiff(step);
+function DiffList({ step, x, s, max }: { step: DiffStep; x: string; s: LearnStrings; max?: number }) {
+  const rows = flattenDiff(step).slice(0, max);
   return (
     <ol className="steps__list">
       {rows.map(({ step: st, depth }, k) => (
@@ -174,10 +177,10 @@ function DiffList({ step, x, s }: { step: DiffStep; x: string; s: LearnStrings }
   );
 }
 
-function EqList({ steps, s }: { steps: EqStep[]; s: LearnStrings }) {
+function EqList({ steps, s, max }: { steps: EqStep[]; s: LearnStrings; max?: number }) {
   return (
     <ol className="steps__list">
-      {steps.map((st, k) => {
+      {steps.slice(0, max).map((st, k) => {
         const msg = s.eq[st.rule];
         const note = typeof msg === 'function' ? msg(st.value ? show(st.value) : '') : msg;
         return (
@@ -250,10 +253,10 @@ function flattenInt(step: IntegralStep, v: string, depth: number): { step: Integ
   return [{ step, v, depth }, ...(step.parts ?? []).flatMap((p) => flattenInt(p, inner, depth + 1))];
 }
 
-function IntList({ step, x, s }: { step: IntegralStep; x: string; s: LearnStrings }) {
+function IntList({ step, x, s, max }: { step: IntegralStep; x: string; s: LearnStrings; max?: number }) {
   return (
     <ol className="steps__list">
-      {flattenInt(step, x, 0).map(({ step: st, v, depth }, k) => (
+      {flattenInt(step, x, 0).slice(0, max).map(({ step: st, v, depth }, k) => (
         <li key={k} className="steps__row" style={{ '--depth': depth } as React.CSSProperties} data-nested={depth > 0 || undefined}>
           <span className="steps__line">
             <LatexText

@@ -1,6 +1,6 @@
 import type { EvalSettings, Node } from '@math/engine';
 import { printNode } from '@math/engine';
-import { checkAnswer, freshProblem, LEVEL_TEMPLATES, levelTopics, makeProblem, problemKey, TEMPLATES, type Level, type Problem, type Topic, type Verdict } from '@math/steps';
+import { checkAnswer, freshProblem, hintCount, LEVEL_TEMPLATES, levelTopics, makeProblem, problemKey, TEMPLATES, type Level, type Problem, type Topic, type Verdict } from '@math/steps';
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { Lang } from '../i18n';
 import { FigureView, RichText } from '../teach/FigureView';
@@ -83,7 +83,7 @@ export function Practice({
   const [, redraw] = useReducer((n: number) => n + 1, 0);
   useEffect(() => onProgress(redraw), []);
   /** what this problem has put in the record so far, so each counts once */
-  const told = useRef({ tried: false, right: false, missed: false, retry: false, checked: false });
+  const told = useRef({ tried: false, right: false, missed: false, retry: false, checked: false, diagnosed: false, diagnosedTold: false });
   const tell = (e: Event) => setProgress(record(progress(), level, topic, problem.template, e));
   const fileRef = useRef<HTMLInputElement>(null);
   const [problem, setProblem] = useState<Problem>(() => newProblem(topic, level));
@@ -92,6 +92,8 @@ export function Practice({
   const [verdict, setVerdict] = useState<Verdict | null>(null);
   const [revealed, setRevealed] = useState(false);
   const [steps, setSteps] = useState(false);
+  /** lines of the working opened one at a time */
+  const [hints, setHints] = useState(0);
   const [graphOpen, setGraphOpen] = useState(false);
   const [score, setScore] = useState({ right: 0, tried: 0, counted: false, solved: false });
   const field = useRef<MathfieldElement | null>(null);
@@ -106,11 +108,12 @@ export function Practice({
       // kept for this visit
     }
     setProblem(newProblem(t, l));
-    told.current = { tried: false, right: false, missed: false, retry: false, checked: false };
+    told.current = { tried: false, right: false, missed: false, retry: false, checked: false, diagnosed: false, diagnosedTold: false };
     setInput('');
     setVerdict(null);
     setRevealed(false);
     setSteps(false);
+    setHints(0);
     setGraphOpen(false);
     setScore((sc) => ({ ...sc, counted: false, solved: false }));
   };
@@ -128,11 +131,12 @@ export function Practice({
     const p = makeProblem(missedKind, Math.floor(Math.random() * 2 ** 31));
     markSeen(level, topic, problemKey(p));
     setProblem(p);
-    told.current = { tried: false, right: false, missed: false, retry: true, checked: false };
+    told.current = { tried: false, right: false, missed: false, retry: true, checked: false, diagnosed: false, diagnosedTold: false };
     setInput('');
     setVerdict(null);
     setRevealed(false);
     setSteps(false);
+    setHints(0);
     setGraphOpen(false);
     setScore((sc) => ({ ...sc, counted: false, solved: false }));
   };
@@ -159,10 +163,20 @@ export function Practice({
     if (v.correct === false && v.reason === 'empty') return;
     const t = told.current;
     if (!t.tried) tell('tried');
-    if (v.correct && !revealed && !t.right) tell('right');
+    const hinted = v.correct && !revealed && hints > 0;
+    if (v.correct && !revealed && !t.right) tell(hinted ? 'hinted' : 'right');
+    if (v.correct && t.diagnosed && !t.diagnosedTold) tell('diagnosed-fixed');
     if (v.correct && t.retry && !t.checked) tell('fixed');
     if (!v.correct && !t.missed) tell('missed');
-    told.current = { ...t, tried: true, checked: true, right: t.right || (v.correct && !revealed), missed: t.missed || !v.correct };
+    told.current = {
+      ...t,
+      tried: true,
+      checked: true,
+      right: t.right || (v.correct && !revealed),
+      missed: t.missed || !v.correct,
+      diagnosed: t.diagnosed || (!v.correct && !!v.mistake),
+      diagnosedTold: t.diagnosedTold || (v.correct && t.diagnosed),
+    };
     setScore((sc) => ({
       right: sc.right + (v.correct && !sc.solved && !revealed ? 1 : 0),
       tried: sc.tried + (sc.counted ? 0 : 1),
@@ -170,6 +184,8 @@ export function Practice({
       solved: sc.solved || v.correct,
     }));
   };
+
+  const hintTotal = useMemo(() => hintCount(problem, lang), [problem, lang]);
 
   const call =
     problem.topic === 'derivative'
@@ -200,7 +216,10 @@ export function Practice({
       {(topic === 'calc2' || topic === 'geometry') && <p className="practice__scope">{s.outOfScope}</p>}
 
       <div className="practice__record">
-        <span>{unit && unit.tried > 0 ? s.unitRecord(unit.right, unit.tried) : s.unitRecordNone}</span>
+        <span>
+          {unit && unit.tried > 0 ? s.unitRecord(unit.right, unit.tried) : s.unitRecordNone}
+          {unit?.hinted ? ` · ${s.hintsUsed(unit.hinted)}` : ''}
+        </span>
         {missedKind && (
           <button type="button" className="btn btn--small" onClick={retryMissed}>
             {s.retryMissed(unit!.missed.filter(exists).length)}
@@ -279,6 +298,11 @@ export function Practice({
           <button type="button" className="btn" aria-expanded={steps} onClick={() => setSteps((v) => !v)}>
             {steps ? s.hideSteps : s.showSteps}
           </button>
+          {hintTotal > 0 && (
+            <button type="button" className="btn" disabled={hints >= hintTotal} onClick={() => setHints((n) => Math.min(n + 1, hintTotal))}>
+              {s.nextHint}
+            </button>
+          )}
           <button type="button" className="btn" aria-expanded={revealed} onClick={() => {
               setRevealed(true);
               // looking before solving counts as missed
@@ -328,12 +352,12 @@ export function Practice({
             {problem.topic === 'integral' && ' + C'}
           </p>
         )}
-        {steps &&
+        {(steps || hints > 0) &&
           (exam ? (
             <section className="practice__solution" aria-label={s.solutionTitle}>
               <h4 className="practice__solution-title">{s.solutionTitle}</h4>
               <ol>
-                {problem.solution![lang].map((line, k) => (
+                {(steps ? problem.solution![lang] : problem.solution![lang].slice(0, hints)).map((line, k) => (
                   <li key={k}>
                     <RichText text={line} />
                   </li>
@@ -341,7 +365,7 @@ export function Practice({
               </ol>
             </section>
           ) : (
-            <StepsView call={call} settings={settings} s={s} askIntegral={askIntegral} onAnswer={onAnswer} />
+            <StepsView call={call} settings={settings} s={s} askIntegral={askIntegral} onAnswer={onAnswer} maxSteps={steps ? undefined : hints} />
           ))}
 
         <div className="practice__sheet">

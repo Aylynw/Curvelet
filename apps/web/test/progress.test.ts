@@ -12,6 +12,24 @@ describe('practice record', () => {
     expect(p['exam:derivative']).toEqual({ tried: 1, right: 0, missed: [] });
   });
 
+  it('counts solved-with-hints and fixed-after-diagnosis apart from right', () => {
+    let p = record({}, 'basic', 'derivative', 'derivative-chain', 'hinted');
+    expect(p['basic:derivative']).toEqual({ tried: 0, right: 0, hinted: 1, missed: [] });
+    p = record(p, 'basic', 'derivative', 'derivative-chain', 'diagnosed-fixed');
+    expect(p['basic:derivative']!.diagnosedFixed).toBe(1);
+    const back = readProgressFile(progressFile(p))!;
+    expect(back['basic:derivative']).toEqual({ tried: 0, right: 0, hinted: 1, diagnosedFixed: 1, missed: [] });
+    const merged = mergeProgress({}, back);
+    expect(merged['basic:derivative']!.hinted).toBe(1);
+  });
+
+  it('reads a file from before hints, and refuses a bad hinted count', () => {
+    const old = JSON.stringify({ kind: 'curvelet-progress', version: 1, units: { 'basic:derivative': { tried: 2, right: 1, missed: [] } } });
+    expect(readProgressFile(old)!['basic:derivative']).toEqual({ tried: 2, right: 1, missed: [] });
+    const bad = JSON.stringify({ kind: 'curvelet-progress', version: 1, units: { 'basic:derivative': { tried: 2, right: 1, hinted: -1, missed: [] } } });
+    expect(readProgressFile(bad)).toEqual({});
+  });
+
   it('keeps each missed kind once, the latest last, and drops it once fixed', () => {
     let p: Progress = {};
     for (const t of ['a', 'b', 'a']) p = record(p, 'basic', 'integral', t, 'missed');
