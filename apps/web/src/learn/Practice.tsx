@@ -17,6 +17,7 @@ import { saveBlob } from '../files/save';
 import { mergeProgress, nextMissed, onProgress, progress, progressFile, readProgressFile, record, setProgress, unitKey, type Event } from './progress';
 import { markSeen, recentOf } from './recent';
 import { sourceText } from './source';
+import { freshTold, settleEvents, type Told } from './settle';
 import { linkCall, StepsView, type IntegralAsk } from './StepsView';
 import type { LearnStrings } from './strings';
 
@@ -83,7 +84,7 @@ export function Practice({
   const [, redraw] = useReducer((n: number) => n + 1, 0);
   useEffect(() => onProgress(redraw), []);
   /** what this problem has put in the record so far, so each counts once */
-  const told = useRef<{ tried: boolean; right: boolean; missed: boolean; retry: boolean; retryOf: string | null; checked: boolean; diagnosed: boolean; diagnosedTold: boolean }>({ tried: false, right: false, missed: false, retry: false, retryOf: null, checked: false, diagnosed: false, diagnosedTold: false });
+  const told = useRef<Told>(freshTold());
   /** a retried problem is fixed under the name it was missed by, even when the retry was another problem of its kind */
   const tell = (e: Event) => setProgress(record(progress(), level, topic, e === 'fixed' ? (told.current.retryOf ?? problem.template) : problem.template, e));
   const fileRef = useRef<HTMLInputElement>(null);
@@ -109,7 +110,7 @@ export function Practice({
       // kept for this visit
     }
     setProblem(newProblem(t, l));
-    told.current = { tried: false, right: false, missed: false, retry: false, retryOf: null, checked: false, diagnosed: false, diagnosedTold: false };
+    told.current = freshTold();
     setInput('');
     setVerdict(null);
     setRevealed(false);
@@ -133,7 +134,7 @@ export function Practice({
     const p = makeProblem(retryOf ?? missedKind, Math.floor(Math.random() * 2 ** 31));
     markSeen(level, topic, problemKey(p));
     setProblem(p);
-    told.current = { tried: false, right: false, missed: false, retry: true, retryOf: missedKind, checked: false, diagnosed: false, diagnosedTold: false };
+    told.current = freshTold(missedKind);
     setInput('');
     setVerdict(null);
     setRevealed(false);
@@ -164,12 +165,8 @@ export function Practice({
     setChecks((n) => n + 1);
     if (v.correct === false && v.reason === 'empty') return;
     const t = told.current;
-    if (!t.tried) tell('tried');
-    const hinted = v.correct && !revealed && hints > 0;
-    if (v.correct && !revealed && !t.right) tell(hinted ? 'hinted' : 'right');
-    if (v.correct && !revealed && t.diagnosed && !t.diagnosedTold) tell('diagnosed-fixed');
-    if (v.correct && t.retry && !t.checked) tell('fixed');
-    if (!v.correct && !t.missed) tell('missed');
+    const { events, scoreRight } = settleEvents({ correct: v.correct, revealed, hints, solved: score.solved, told: t });
+    for (const e of events) tell(e);
     told.current = {
       ...t,
       tried: true,
@@ -180,7 +177,7 @@ export function Practice({
       diagnosedTold: t.diagnosedTold || (v.correct && t.diagnosed),
     };
     setScore((sc) => ({
-      right: sc.right + (v.correct && !sc.solved && !revealed && hints === 0 ? 1 : 0),
+      right: sc.right + (scoreRight ? 1 : 0),
       tried: sc.tried + (sc.counted ? 0 : 1),
       counted: true,
       solved: sc.solved || v.correct,
@@ -300,7 +297,10 @@ export function Practice({
           <button type="button" className="btn btn--primary" onClick={check}>
             {s.check}
           </button>
-          <button type="button" className="btn" aria-expanded={steps} onClick={() => setSteps((v) => !v)}>
+          <button type="button" className="btn" aria-expanded={steps} onClick={() => {
+              if (!steps && !score.solved) told.current = { ...told.current, aided: true };
+              setSteps((v) => !v);
+            }}>
             {steps ? s.hideSteps : s.showSteps}
           </button>
           {hintTotal > 0 && !steps && (

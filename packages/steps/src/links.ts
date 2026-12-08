@@ -15,7 +15,11 @@ export function lineLinks(line: string): { text: string; links: LineLink[] } {
   if (!line.includes('{{')) return { text: line, links: [] };
   const links: LineLink[] = [];
   const text = line.replace(MARK, (_, kind: string, body: string) => {
-    links.push(read(kind, body.trim()));
+    try {
+      links.push(read(kind, body.trim()));
+    } catch {
+      // a malformed mark is skipped; its text is still stripped
+    }
     return '';
   });
   return { text: text.trim(), links };

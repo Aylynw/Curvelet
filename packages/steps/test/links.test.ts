@@ -110,3 +110,11 @@ describe('graph marks', () => {
     for (const x of AT) expect(evalAt(diffSteps(f!, 'x').result, x)).toBeCloseTo(evalAt(fp!, x), 9);
   });
 });
+
+describe('lineLinks with a malformed mark', () => {
+  it('skips the link and keeps the stripped text', () => {
+    const r = lineLinks('f 의 도함수 {{d:(((}} 와 {{s:x+1}} 끝 {{g:x^2}}');
+    expect(r.text).toBe('f 의 도함수 와 끝');
+    expect(r.links).toEqual([{ kind: 'graph', lines: ['x^2'] }]);
+  });
+});

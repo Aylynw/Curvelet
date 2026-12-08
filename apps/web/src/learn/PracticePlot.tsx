@@ -32,6 +32,7 @@ export function PracticePlot({
   /** points to ring: the meeting points or turns a k problem counts */
   marks?: { x: number; y: number }[];
 }) {
+  const clipId = `practice-plot-clip-${useId().replace(/:/g, '')}`;
   const { path, otherPaths, turns, rings, axes } = useMemo(() => {
     const { xmin, xmax, ymin, ymax } = view;
     const px = (x: number) => ((x - xmin) / (xmax - xmin)) * W;
@@ -64,16 +65,16 @@ export function PracticePlot({
   return (
     <svg className="practice-plot" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} preserveAspectRatio="xMidYMid meet">
       <defs>
-        <clipPath id="practice-plot-clip">
+        <clipPath id={clipId}>
           <rect width={W} height={H} />
         </clipPath>
       </defs>
       {axes.x !== null && <line className="practice-plot__axis" x1={0} x2={W} y1={axes.x} y2={axes.x} />}
       {axes.y !== null && <line className="practice-plot__axis" x1={axes.y} x2={axes.y} y1={0} y2={H} />}
       {otherPaths.map((d, k) => (
-        <path key={k} className="practice-plot__curve practice-plot__curve--other" d={d} clipPath="url(#practice-plot-clip)" />
+        <path key={k} className="practice-plot__curve practice-plot__curve--other" d={d} clipPath={`url(#${clipId})`} />
       ))}
-      <path className="practice-plot__curve" d={path} clipPath="url(#practice-plot-clip)" />
+      <path className="practice-plot__curve" d={path} clipPath={`url(#${clipId})`} />
       {turns.map((t, k) => (
         <circle key={k} className="practice-plot__turn" cx={t.x} cy={t.y} r={4} />
       ))}
