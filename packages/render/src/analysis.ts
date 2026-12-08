@@ -184,7 +184,12 @@ export function pointsOfInterest(graphables: Graphable[], v: Viewport, selected:
     // where the two are one curve (y = x and an inequality's edge y ≤ x), every point "meets": those are an overlap, not intersections
     const step = 2 / v.scale;
     const runs = sameRuns(f, h, v);
-    for (const x of roots((t) => f(t) - h(t), v)) {
+    const gap = (t: number) => f(t) - h(t);
+    // crossings change the sign of the gap; a line that only touches the curve (y = k at a turn) is a turn of the gap at 0
+    const touches = extrema(gap, v)
+      .map((e) => e.x)
+      .filter((x) => Math.abs(gap(x)) < 1e-9 * Math.max(1, Math.abs(f(x))));
+    for (const x of [...roots(gap, v), ...touches]) {
       if (runs.some(([lo, hi]) => x >= lo - step && x <= hi + step)) continue;
       add(x, 'intersection', [g.id, other.id]);
     }

@@ -219,6 +219,18 @@ describe('points of interest', () => {
     expect(pois.some((p) => p.kind === 'x-intercept' && p.x === 1)).toBe(true);
   });
 
+  it('counts a line that touches the curve as an intersection', () => {
+    // y = x^3 - 3x against y = k: 1, 2, 3, 2, 1 meeting points as k goes up through -2 and 2,
+    // in a view whose sampling grid does not land on the touching points
+    const off: Viewport = { ...V, cx: 0.013 };
+    const counts = [-3, -2, 0, 2, 3].map((k) =>
+      pointsOfInterest(graphs('y = x^3 - 3x', 'y = k', `k = ${k}`), off, '1').filter((p) => p.kind === 'intersection').map((p) => p.x),
+    );
+    expect(counts).toEqual([[expect.closeTo(-2.1038, 3)], [-2, 1], [expect.closeTo(-1.732, 3), 0, expect.closeTo(1.732, 3)], [-1, 2], [expect.closeTo(2.1038, 3)]]);
+    // a line that misses the curve still has none
+    expect(pointsOfInterest(graphs('y = x^2 + 1', 'y = 0.999'), off, '1').filter((p) => p.kind === 'intersection')).toEqual([]);
+  });
+
   it('does not mistake a pole for a root', () => {
     expect(pointsOfInterest(graphs('y = 1/x'), V, '1').filter((p) => p.kind === 'x-intercept')).toEqual([]);
   });
