@@ -1,6 +1,17 @@
 import { parseExpression } from '@math/engine';
 import { describe, expect, it } from 'vitest';
-import { hintCount, makeProblem, TEMPLATES } from '../src';
+import { diffSteps, flattenDiff, hintCount, hintRows, makeProblem, TEMPLATES } from '../src';
+
+describe('hint order', () => {
+  it('opens the innermost step first and the final result last', () => {
+    const p = makeProblem('derivative-chain', 3);
+    const rows = flattenDiff(diffSteps(p.target[0]!, 'x'));
+    expect(rows.length).toBeGreaterThan(1);
+    expect(hintRows(rows, 1)[0]).not.toBe(rows[0]);
+    expect(hintRows(rows, rows.length).at(-1)).toBe(rows[0]);
+    expect(hintRows(rows)).toBe(rows);
+  });
+});
 
 describe('hint count', () => {
   it('is the lines of working the screen lists', () => {

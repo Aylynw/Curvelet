@@ -165,7 +165,7 @@ export function Practice({
     if (!t.tried) tell('tried');
     const hinted = v.correct && !revealed && hints > 0;
     if (v.correct && !revealed && !t.right) tell(hinted ? 'hinted' : 'right');
-    if (v.correct && t.diagnosed && !t.diagnosedTold) tell('diagnosed-fixed');
+    if (v.correct && !revealed && t.diagnosed && !t.diagnosedTold) tell('diagnosed-fixed');
     if (v.correct && t.retry && !t.checked) tell('fixed');
     if (!v.correct && !t.missed) tell('missed');
     told.current = {
@@ -178,7 +178,7 @@ export function Practice({
       diagnosedTold: t.diagnosedTold || (v.correct && t.diagnosed),
     };
     setScore((sc) => ({
-      right: sc.right + (v.correct && !sc.solved && !revealed ? 1 : 0),
+      right: sc.right + (v.correct && !sc.solved && !revealed && hints === 0 ? 1 : 0),
       tried: sc.tried + (sc.counted ? 0 : 1),
       counted: true,
       solved: sc.solved || v.correct,
@@ -298,8 +298,13 @@ export function Practice({
           <button type="button" className="btn" aria-expanded={steps} onClick={() => setSteps((v) => !v)}>
             {steps ? s.hideSteps : s.showSteps}
           </button>
-          {hintTotal > 0 && (
-            <button type="button" className="btn" disabled={hints >= hintTotal} onClick={() => setHints((n) => Math.min(n + 1, hintTotal))}>
+          {hintTotal > 0 && !steps && (
+            <button
+              type="button"
+              className="btn"
+              aria-disabled={hints >= hintTotal ? true : undefined}
+              onClick={() => hints < hintTotal && setHints((n) => Math.min(n + 1, hintTotal))}
+            >
               {s.nextHint}
             </button>
           )}
@@ -352,6 +357,7 @@ export function Practice({
             {problem.topic === 'integral' && ' + C'}
           </p>
         )}
+        <div aria-live="polite">
         {(steps || hints > 0) &&
           (exam ? (
             <section className="practice__solution" aria-label={s.solutionTitle}>
@@ -367,6 +373,7 @@ export function Practice({
           ) : (
             <StepsView call={call} settings={settings} s={s} askIntegral={askIntegral} onAnswer={onAnswer} maxSteps={steps ? undefined : hints} />
           ))}
+        </div>
 
         <div className="practice__sheet">
           <button

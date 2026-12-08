@@ -1,5 +1,5 @@
 import { parseExpression, printNode, type EvalSettings, type IntegralStep, type Node, type SymbolicAnswer } from '@math/engine';
-import { diffSteps, flattenDiff, integralSteps, NoSteps, solveSteps, type DiffStep, type EqStep } from '@math/steps';
+import { diffSteps, flattenDiff, hintRows, integralSteps, NoSteps, solveSteps, type DiffStep, type EqStep } from '@math/steps';
 import { Fragment, useEffect, useReducer, type ReactNode } from 'react';
 import { LatexText, MathText } from '../components/MathText';
 import { textToLatex } from '../math/latex';
@@ -160,7 +160,7 @@ function diffNote(st: DiffStep, s: LearnStrings): string {
 }
 
 function DiffList({ step, x, s, max }: { step: DiffStep; x: string; s: LearnStrings; max?: number }) {
-  const rows = flattenDiff(step).slice(0, max);
+  const rows = hintRows(flattenDiff(step), max);
   return (
     <ol className="steps__list">
       {rows.map(({ step: st, depth }, k) => (
@@ -256,7 +256,7 @@ function flattenInt(step: IntegralStep, v: string, depth: number): { step: Integ
 function IntList({ step, x, s, max }: { step: IntegralStep; x: string; s: LearnStrings; max?: number }) {
   return (
     <ol className="steps__list">
-      {flattenInt(step, x, 0).slice(0, max).map(({ step: st, v, depth }, k) => (
+      {hintRows(flattenInt(step, x, 0), max).map(({ step: st, v, depth }, k) => (
         <li key={k} className="steps__row" style={{ '--depth': depth } as React.CSSProperties} data-nested={depth > 0 || undefined}>
           <span className="steps__line">
             <LatexText

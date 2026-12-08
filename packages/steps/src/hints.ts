@@ -26,3 +26,12 @@ export function hintCount(p: Problem, lang: 'en' | 'ko'): number {
     throw e;
   }
 }
+
+/**
+ * The rows of a derivative or integral's working to show. In full they run
+ * top-down, the first row being the final result; one hint at a time they run
+ * from the innermost step up, so the result is the last line opened.
+ */
+export function hintRows<T>(rows: T[], max?: number): T[] {
+  return max === undefined ? rows : [...rows].reverse().slice(0, max);
+}

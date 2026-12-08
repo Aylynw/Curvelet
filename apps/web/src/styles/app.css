@@ -21,7 +21,7 @@ body { background: var(--color-bg); font-size: var(--text-md); }
 .btn--small { min-height: var(--control); padding: 0 var(--space-xs); font-size: var(--text-sm); }
 .btn--primary { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-accent-ink); }
 .btn--quiet { border-color: transparent; background: transparent; color: var(--color-ink-2); }
-.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
 .icon-btn { display: inline-grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: var(--radius); color: var(--color-ink-2); }
 .icon-btn[aria-pressed="true"] { background: var(--color-accent-soft); color: var(--color-accent); }
 .segmented { display: inline-flex; padding: var(--space-3xs); gap: var(--space-3xs); border-radius: var(--radius); background: var(--color-paper-3); }
