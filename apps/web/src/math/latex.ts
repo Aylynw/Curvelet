@@ -362,6 +362,8 @@ export function textToLatex(text: string, { display = false }: { display?: boole
     for (;;) {
       if (isOp('^')) {
         i++;
+        // (Σ f)^2: without brackets the power would belong to f
+        if (/^\\(?:sum|prod)_/.test(tex)) bare = true;
         tex = `${bare ? `(${tex})` : tex}^{${operand()}}`;
         bare = false;
       } else if (isOp('!')) {
@@ -472,6 +474,8 @@ const SYMBOL: Record<string, string> = {
 const SPACES = new Set(['\\:', '\\,', '\\;', '\\ ', '~', '\\quad', '\\qquad', '\\>', '\\!']);
 const WORD_CMD: Record<string, string> = { '\\pi': 'pi', '\\tau': 'tau', '\\infty': 'inf', '\\exponentialE': 'e', '\\imaginaryI': 'i', '\\differentialD': 'd' };
 
+/** what ends an operator's body: a top-level relation or comma */
+const ENDS = ['=', '<', '>', ',', '\\le', '\\ge', '\\leq', '\\geq', '\\ne', '\\neq', '\\lt', '\\gt'];
 const OPENERS = new Set(['{', '\\left', '\\begin', '(', '[', '\\lbrack', '\\{', '\\lbrace']);
 const CLOSERS = new Set(['}', '\\right', '\\end', ')', ']', '\\rbrack', '\\}', '\\rbrace']);
 
@@ -534,7 +538,7 @@ class LatexReader {
    * What an operator like d/dx, lim or Σ applies to: a \left( … \right) group,
    * or else everything up to a top-level relation or comma.
    */
-  body(): string {
+  body(big = false): string {
     if (this.peek() === '\\left') {
       const at = this.i;
       this.next();
@@ -549,13 +553,18 @@ class LatexReader {
           else if (t === '\\right' && --depth === 0) {
             const inner = this.s.slice(start, before);
             this.next(); // the closing delimiter
+            // Σ (1/2)^n: the power belongs to the term, which runs to the next + or −
+            if (big && this.peek() === '^') {
+              this.i = at;
+              return this.until([...ENDS, '+', '-']);
+            }
             return inner;
           }
         }
       }
       this.i = at;
     }
-    return this.until(['=', '<', '>', ',', '\\le', '\\ge', '\\leq', '\\geq', '\\ne', '\\neq', '\\lt', '\\gt']);
+    return this.until(ENDS);
   }
   /** raw LaTeX up to one of `stops` at depth 0 (not consumed) */
   until(stops: string[]): string {
@@ -627,7 +636,7 @@ function convert(latex: string): Piece[] {
       const fn = t === '\\sum' ? 'sum' : 'prod';
       const { sub, sup } = r.limits();
       const m = /^\s*([a-zA-Z])\s*=\s*(.*)$/s.exec(sub ?? '');
-      const body = toText(r.body());
+      const body = toText(r.body(true));
       // Σ over a range; with the bounds still empty, the sum (or product) of a list
       push(m && m[2]!.trim() && sup?.trim() ? `${fn}(seq(${body}, ${m[1]}, ${toText(m[2]!)}, ${toText(sup)}))` : `${fn}(${body})`, 'cmd');
       continue;

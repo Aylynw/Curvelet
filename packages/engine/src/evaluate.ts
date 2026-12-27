@@ -3,6 +3,7 @@ import { CONSTANTS, FUNCTIONS, VALUE_FUNCTIONS, factorial, logBase, type EvalSet
 import { Complex } from './complex';
 import { transpose } from './matrix';
 import { GEOMETRY_FUNCTIONS } from './geometry';
+import { MAX_TERMS, series } from './series';
 import { STATS_FUNCTIONS, evalFit } from './stats';
 import { SYMBOLIC_OPS } from './symbolic';
 import { binary, kindName, list, mapScalar, matrix, negate, num, scalars, type Value } from './value';
@@ -231,6 +232,10 @@ class Evaluator {
     if (name === 'piecewise' || name === 'if') return this.piecewise(node.args, env);
     if (name === 'and' || name === 'or') throw new MathError(`${name} joins conditions inside cases, like {x > 0 and x < 2: 1, 0}`);
     if (name === 'seq') return this.seq(node, env);
+    if (name === 'sum' || name === 'prod') {
+      const endless = this.endless(name, node.args, env);
+      if (endless) return endless;
+    }
     if (name === 'plusminus' && node.args.length === 2) {
       const a = this.eval(node.args[0]!, env);
       const b = this.eval(node.args[1]!, env);
@@ -308,7 +313,7 @@ class Evaluator {
     const step = s ? this.realArg(s, env, 'seq') : 1;
     if (step === 0 || Math.sign(to - from) * Math.sign(step) < 0) throw new MathError('seq: the step must head from the start towards the end');
     const count = Math.floor((to - from) / step + 1e-9) + 1;
-    if (count > LIMIT) throw new MathError(`seq makes at most ${LIMIT} terms`);
+    if (count > MAX_TERMS) throw new MathError(`seq makes at most ${MAX_TERMS} terms`);
     const items: Complex[] = [];
     for (let k = 0; k < count; k++) {
       const n = num(from + k * step);
@@ -318,6 +323,27 @@ class Evaluator {
       items.push(v.z);
     }
     return list(items);
+  }
+
+  /** Σ or Π of seq(…) with an infinite end, or null when it is an ordinary sum of a list */
+  private endless(op: 'sum' | 'prod', args: Node[], env: Env): Value | null {
+    const seq = args[0];
+    if (args.length !== 1 || seq?.type !== 'call' || seq.name !== 'seq' || seq.args.length < 4) return null;
+    const [expr, variable, a, b, s] = seq.args;
+    if (variable?.type !== 'ident') return null;
+    const from = this.realArg(a, env, op);
+    const to = this.realArg(b, env, op);
+    if (Number.isFinite(from) && Number.isFinite(to)) return null;
+    const term = (k: number): number => {
+      const n = num(k);
+      const v = this.eval(expr!, { value: (name) => (name === variable.name ? n : env.value(name)), func: (name) => env.func(name) });
+      if (v.kind !== 'num') throw new MathError('seq: each term must be a number');
+      if (!v.z.isReal()) throw new MathError('An infinite sum or product needs real terms');
+      return v.z.re;
+    };
+    const out = series(op, term, from, to, s ? this.realArg(s, env, op) : 1, 1e-10);
+    if (Number.isNaN(out)) throw new MathError(op === 'sum' ? 'This infinite sum does not converge, or converges too slowly to work out' : 'This infinite product does not converge, or converges too slowly to work out');
+    return num(out);
   }
 
   /** A function given by name, for iterate and cobweb: a definition, a built-in like cos, or a fit. */

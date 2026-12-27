@@ -2,6 +2,7 @@ import { liftPower, MathError, type Node } from './ast';
 import { factorial, logBase, type AngleUnit } from './builtins';
 import { Complex } from './complex';
 import { compareReal, splitName } from './evaluate';
+import { series } from './series';
 import { binomPdf, chiSqPdf, normalPdf, poissonPdf, tPdf } from './stats';
 import { substitute } from './symbolic';
 
@@ -161,6 +162,26 @@ function compile(node: Node, ctx: CompileContext, fns: Record<string, (a: number
         return (v) => {
           for (let k = 0; k < conds.length; k++) if (conds[k]!(v)) return values[k]!(v);
           return rest ? rest(v) : NaN;
+        };
+      }
+      const terms = node.args[0];
+      if ((node.name === 'sum' || node.name === 'prod') && node.args.length === 1 && terms?.type === 'call' && terms.name === 'seq') {
+        // Σ and Π: the index is one more variable, there only for the term
+        const [term, index, from, to, step] = terms.args;
+        if (!term || index?.type !== 'ident' || !from || !to || terms.args.length > 5) {
+          throw new MathError('Write seq(expression, n, from, to), like seq(n^2, n, 1, 10)');
+        }
+        const op = node.name;
+        const at = ctx.vars.length;
+        // an index named like an outer variable hides it
+        const f = compile(term, { ...ctx, vars: [...ctx.vars.map((n) => (n === index.name ? '' : n)), index.name] }, fns, depth);
+        const [lo, hi, by] = [c(from), c(to), step ? c(step) : () => 1];
+        return (v) => {
+          const inner = [...v, 0];
+          return series(op, (k) => {
+            inner[at] = k;
+            return f(inner);
+          }, lo(v), hi(v), by(v));
         };
       }
       const args = node.args.map(c);

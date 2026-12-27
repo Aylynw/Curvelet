@@ -213,6 +213,12 @@ describe('points of interest', () => {
     expect(overlaps(graphs('y = x^2 - 2x', 'y = x'), V, '1')).toEqual([]);
   });
 
+  it('cot x and its sum of fractions are one curve, not a run of intersections', () => {
+    const gs = graphs('y = cot(x)', 'y = sum(seq(1/(x + k pi), k, -inf, inf))');
+    expect(pointsOfInterest(gs, V, '2').filter((p) => p.kind === 'intersection')).toEqual([]);
+    expect(overlaps(gs, V, '2')).toHaveLength(1);
+  });
+
   it('finds a maximum and a root where the curve only touches the axis', () => {
     const pois = pointsOfInterest(graphs('y = -(x - 1)^2'), V, '1');
     expect(pois.filter((p) => p.kind === 'max')).toEqual([{ x: 1, y: 0, kind: 'max', ids: ['1'] }]);

@@ -90,8 +90,21 @@ export function substitute(node: Node, values: Map<string, Node>): Node {
       return { ...node, items: node.items.map(sub) };
     case 'tuple':
       return { ...node, items: [sub(node.items[0]), sub(node.items[1])] };
-    case 'call':
+    case 'call': {
+      const [term, index, ...rest] = node.args;
+      if (node.name === 'seq' && term && index?.type === 'ident') {
+        // the index belongs to the term: it isn't replaced, and gets another name if one put in uses it
+        const inner = new Map([...values].filter(([name]) => name !== index.name));
+        let name = index.name;
+        const taken = JSON.stringify([term, ...inner.values()]);
+        if (JSON.stringify([...inner.values()]).includes(`"name":"${name}"`)) {
+          for (let k = 1; taken.includes(`"name":"${name}"`); k++) name = `${index.name}_${k}`;
+          inner.set(index.name, { type: 'ident', name });
+        }
+        return { ...node, args: [substitute(term, inner), { ...index, name }, ...rest.map(sub)] };
+      }
       return { ...node, args: node.args.map(sub) };
+    }
   }
 }
 

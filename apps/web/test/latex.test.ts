@@ -163,6 +163,11 @@ describe('textbook forms', () => {
     expect(latexToText('\\sum_{n=\\placeholder{}}^{\\placeholder{}}\\lbrack 1,2,3\\rbrack')).toBe('sum([1, 2, 3])');
     expect(latexToText('\\sum_{n=1}^{10}n^2')).toBe('sum(seq(n^2, n, 1, 10))');
     expect(latexToText('\\prod_{k=1}^{5}k')).toBe('prod(seq(k, k, 1, 5))');
+    // a power on the term's brackets stays inside the sum
+    expect(latexToText('\\sum_{n=1}^{\\infty}\\left(\\frac{1}{2}\\right)^{n}')).toBe('sum(seq((1/2)^n, n, 1, inf))');
+    expect(latexToText('\\sum_{n=1}^{3}\\left(x+1\\right)^{n}+1')).toBe('sum(seq((x + 1)^n, n, 1, 3)) + 1');
+    expect(latexToText(textToLatex('sum(seq(n, n, 1, 3))^2'))).toBe('(sum(seq(n, n, 1, 3)))^2');
+    expect(latexToText('y=\\sum_{k=-\\infty}^{\\infty}\\frac{1}{x+k\\pi}')).toBe('y = sum(seq(1/(x + k pi), k, -inf, inf))');
     expect(latexToText('\\lim_{x\\to 0}\\frac{\\sin(x)}{x}')).toBe('limit(sin(x)/x, x, 0)');
     // a plain fraction with d in it stays a fraction
     expect(latexToText('\\frac{d}{2}')).toBe('d/2');

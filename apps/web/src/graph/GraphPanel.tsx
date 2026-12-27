@@ -558,10 +558,14 @@ export function GraphPanel({
       const pa = pieces.get(a);
       const pb = pieces.get(b);
       if (!pa?.length || !pb?.length) continue;
+      // y = cot x and its sum of fractions are one curve: the two drawings cross all along it, but nothing meets there
+      const same = overlaps(graphables.filter((g) => g.id === a || g.id === b), viewport, a);
+      const slack = 2 / viewport.scale;
       for (const q of crossingsWith(pa, pb, 30)) {
         let [x, y] = planeAt(viewport, q.x, q.y) as [number, number];
         // worked out exactly from what the two are (curves, sides, lines, circles), when it can be
         const [pa2, pb2] = [primOf(a, { x, y }), primOf(b, { x, y })];
+        if (same.some((o) => x >= o.from - slack && x <= o.to + slack)) continue;
         const exact = pa2 && pb2 ? exactCrossing(pa2, pb2, { x, y }, 3 / viewport.scale) : null;
         if (exact && Number.isFinite(exact.x) && Number.isFinite(exact.y) && Math.hypot(exact.x - x, exact.y - y) * viewport.scale < 6) [x, y] = [exact.x, exact.y];
         const clean = (v: number) => (Math.abs(v - Math.round(v * 1e9) / 1e9) < 1e-10 ? Math.round(v * 1e9) / 1e9 : v);
