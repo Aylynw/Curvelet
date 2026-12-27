@@ -1,6 +1,6 @@
 [package]
 name = "curvelet"
-version = "0.3.0"
+version = "0.4.0"
 description = "Graphing, symbolic math, geometry and worksheets, offline"
 edition = "2021"
 
