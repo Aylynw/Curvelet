@@ -5,20 +5,26 @@ export type EngineState = 'idle' | 'loading' | 'ready';
 
 const TIME_LIMIT_MS = 30_000;
 
+export interface WorkerRuntime extends CasRuntime {
+  /** loads SymPy ahead of the first request; does nothing if it has started already */
+  warmUp(): void;
+}
+
 /**
- * SymPy in a Web Worker. Starts the worker on the first request (Pyodide and
- * SymPy load once, then stay cached by the browser). A request that runs past
+ * SymPy in a Web Worker. Starts the worker on warmUp or the first request (Pyodide
+ * and SymPy load once, then stay cached by the browser). A request that runs past
  * the time limit restarts the worker, since Python can't be interrupted from outside.
  */
-export function createWorkerRuntime(onState: (s: EngineState) => void): CasRuntime {
+export function createWorkerRuntime(onState: (s: EngineState) => void): WorkerRuntime {
   let worker: Worker | null = null;
   let nextId = 1;
   const waiting = new Map<number, { done: (a: SymbolicAnswer) => void; timer: ReturnType<typeof setTimeout> }>();
 
   const start = () => {
     const w = new Worker(new URL('./cas.worker.ts', import.meta.url), { type: 'module' });
-    w.onmessage = (e: MessageEvent<{ type: 'ready' } | { type: 'answer'; id: number; answer: SymbolicAnswer }>) => {
+    w.onmessage = (e: MessageEvent<{ type: 'ready' } | { type: 'failed' } | { type: 'answer'; id: number; answer: SymbolicAnswer }>) => {
       if (e.data.type === 'ready') return onState('ready');
+      if (e.data.type === 'failed') return onState('idle');
       const job = waiting.get(e.data.id);
       if (!job) return;
       clearTimeout(job.timer);
@@ -41,6 +47,11 @@ export function createWorkerRuntime(onState: (s: EngineState) => void): CasRunti
   };
 
   return {
+    warmUp() {
+      if (worker) return;
+      worker = start();
+      worker.postMessage({ type: 'warm' });
+    },
     run(op, sources, complex) {
       worker ??= start();
       const id = nextId++;
@@ -51,7 +62,7 @@ export function createWorkerRuntime(onState: (s: EngineState) => void): CasRunti
           restart();
         }, TIME_LIMIT_MS);
         waiting.set(id, { done, timer });
-        worker!.postMessage({ id, op, sources, complex });
+        worker!.postMessage({ type: 'run', id, op, sources, complex });
       });
     },
   };

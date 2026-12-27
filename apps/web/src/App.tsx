@@ -2,6 +2,7 @@ import { checkDesktopUpdate, installDesktopUpdate } from './files/desktopUpdate'
 import { CasResolver } from '@math/cas';
 import { DEFAULT_SETTINGS, Workspace, type EvalSettings } from '@math/engine';
 import { Suspense, lazy, useCallback, useEffect, useMemo, useReducer, useRef, useState, type KeyboardEvent } from 'react';
+import { scheduleWarmUp } from './cas/warmUp';
 import { createWorkerRuntime, type EngineState } from './cas/workerRuntime';
 import { quickDerivative } from './cas/quickDerivative';
 import { ChunkBoundary, lazyRetry } from './components/ChunkBoundary';
@@ -304,12 +305,15 @@ export function App() {
 
   // SymPy runs in a worker; the resolver caches its answers for the workspace
   // the engine's status can change while another component renders (the calculator asks it then), so it is set just after
+  const runtime = useMemo(() => createWorkerRuntime((st) => queueMicrotask(() => setEngine(st))), []);
+  // loaded in the background after the app opens, so the first symbolic answer doesn't wait for it
+  useEffect(() => scheduleWarmUp(() => runtime.warmUp()), [runtime]);
   const resolver = useMemo(() => {
-    const r = new CasResolver(createWorkerRuntime((st) => queueMicrotask(() => setEngine(st))));
+    const r = new CasResolver(runtime);
     // f'(x) draws at once, without waiting for SymPy
     r.derivative = quickDerivative;
     return r;
-  }, []);
+  }, [runtime]);
 
   // the engine workspace, kept in step with `lines`
   const ws = useMemo(() => {

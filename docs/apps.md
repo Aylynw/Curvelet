@@ -8,7 +8,7 @@ One web build (`apps/web/dist`) runs everywhere: as an installable web app, insi
 npm run build:web
 ```
 
-Upload `apps/web/dist` to any static host over HTTPS. Paths are relative, so it also works from a sub-folder. The service worker (`sw.js`) stores the app on the first visit and the symbolic engine the first time it loads; after that the app opens without a connection. When a new version is uploaded, open copies show "A new version is ready" with a button to reload.
+Upload `apps/web/dist` to any static host over HTTPS. Paths are relative, so it also works from a sub-folder. The service worker (`sw.js`) stores the app on the first visit and the symbolic engine when it loads, in the background shortly after the app opens (about 17 MB; on a connection the browser reports as metered or slow, when first needed); after that the app opens without a connection. When a new version is uploaded, open copies show "A new version is ready" with a button to reload.
 
 Share links from the iOS, Android and desktop apps point at the web version. Set its address when building:
 

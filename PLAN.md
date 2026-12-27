@@ -139,7 +139,7 @@ A **figure mode** that renders any graph or geometry construction in the visual 
 | UI | React | Ecosystem and component libraries |
 | Math input / display | MathLive (input), KaTeX (display) | Mature and free to use |
 | Numeric engine | Own parser and evaluator (real, complex, matrix) | Instant results, full control over `let`/`const` |
-| Symbolic engine | SymPy via Pyodide in a Web Worker, loaded only when needed | Strong integrals, factoring and solving; BSD license |
+| Symbolic engine | SymPy via Pyodide in a Web Worker, loaded in the background after the app opens (on a metered or slow web connection, when first needed) | Strong integrals, factoring and solving; BSD license |
 | 2D render | Canvas (interactive) + SVG renderer (export / figure mode) | Smooth on screen, sharp in exports |
 | 3D render | three.js / WebGL; domain coloring as a GPU shader | Speed |
 | Storage | IndexedDB (local), compressed state in the URL (sharing) | Works offline, no server needed |

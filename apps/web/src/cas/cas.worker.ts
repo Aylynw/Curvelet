@@ -17,7 +17,19 @@ async function init(): Promise<Run> {
   return py.globals.get('run') as Run;
 }
 
-self.onmessage = async (e: MessageEvent<{ id: number; op: string; sources: string[]; complex: boolean }>) => {
+type Request = { type: 'warm' } | { type: 'run'; id: number; op: string; sources: string[]; complex: boolean };
+
+self.onmessage = async (e: MessageEvent<Request>) => {
+  if (e.data.type === 'warm') {
+    try {
+      await (ready ??= init());
+    } catch {
+      // nobody is waiting for an answer: the next request tries again and reports what went wrong
+      ready = null;
+      self.postMessage({ type: 'failed' });
+    }
+    return;
+  }
   const { id, op, sources, complex } = e.data;
   try {
     ready ??= init();

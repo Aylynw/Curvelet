@@ -15,8 +15,8 @@ function walk(dir: string, root = dir): string[] {
 /**
  * Writes dist/sw.js after the build: the service worker that makes the app
  * work offline. The app itself (HTML, scripts, styles, fonts, icons) is
- * stored when it installs; Pyodide (17 MB) is stored the first time the
- * symbolic engine loads it, so the first visit isn't slowed by it. The
+ * stored when it installs; Pyodide (17 MB) is stored when the
+ * symbolic engine loads it, after the app has opened, so opening isn't slowed by it. The
  * version is a hash of the file list and contents, so a new build replaces
  * the old cache.
  */
